@@ -1,0 +1,96 @@
+// lib/shared/widgets/app_input.dart
+import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:flutter/material.dart';
+
+class AppInput extends StatelessWidget {
+  final String label;
+  final String? description;
+  final String? hintText;
+  final String? errorText;
+  final TextEditingController? controller;
+  final TextInputType keyboardType;
+  final int maxLines;
+  final bool enabled;
+  final ValueChanged<String>? onChanged;
+
+  const AppInput({
+    super.key,
+    required this.label,
+    this.description,
+    this.hintText,
+    this.errorText,
+    this.controller,
+    this.keyboardType = TextInputType.text,
+    this.maxLines = 1,
+    this.enabled = true,
+    this.onChanged,
+  });
+
+  OutlineInputBorder _errorBorder(AppCustomColors colors) {
+    return OutlineInputBorder(
+      borderSide: BorderSide(color: colors.negative, width: 1),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
+    final hasError = errorText != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.textBodyLargeBold.copyWith(color: colors.textPrimary),
+        ),
+
+        if (description != null) ...[
+          Text(
+            description!,
+            style: AppTypography.textBodySmall.copyWith(color: colors.textSecondary),
+          ),
+        ],
+
+        const SizedBox(height: AppSpacing.s3),
+
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          maxLines: maxLines,
+          enabled: enabled,
+          onChanged: onChanged,
+          style: AppTypography.textBody.copyWith(color: colors.textPrimary),
+          decoration: InputDecoration(
+            hintText: hintText,
+            errorText: null,
+            enabledBorder: hasError ? _errorBorder(colors) : null,
+            focusedBorder: hasError ? _errorBorder(colors) : null,
+            errorBorder: hasError ? _errorBorder(colors) : null,
+            focusedErrorBorder: hasError ? _errorBorder(colors) : null,
+            enabled: enabled,
+          ),
+        ),
+
+        // Ошибка (если есть)
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.s1),
+          Row(
+            children: [
+              Icon(Icons.error_outline, size: 20, color: colors.negative),
+              const SizedBox(width: AppSpacing.s2),
+              Expanded(
+                child: Text(
+                  errorText!,
+                  style: AppTypography.textBodySmall.copyWith(color: colors.negative),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

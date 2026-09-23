@@ -117,5 +117,16 @@ class AppTheme {
       showDragHandle: true,
       dragHandleSize: Size(160, 4),
     ),
+
+    inputDecorationTheme: InputDecorationThemeData(
+      hintStyle: AppTypography.textBody.copyWith(color: AppColors.textSecondary, letterSpacing: 0),
+      hintFadeDuration: Duration(milliseconds: 200),
+      hintMaxLines: 1,
+      errorStyle: AppTypography.textBodySmall.copyWith(color: AppColors.negative),
+      filled: true,
+      fillColor: AppColors.bgActions,
+      border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: AppRadii.smAll),
+      contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.s3, horizontal: AppSpacing.s4),
+    ),
   );
 }
