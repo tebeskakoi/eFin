@@ -19,45 +19,49 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      appBar: AppBar(title: const Text('Фонды')),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(left: AppSpacing.s4, right: AppSpacing.s4, top: AppSpacing.s2),
-        child: Column(
-          children: [
-            SectionHeader(
-              label: "Активные фонды",
-              actions: [
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: InkWell(
-                    onTap: _showCreateFundSheet,
-                    splashColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    child: Center(
-                      child: IconButton(onPressed: _showCreateFundSheet, icon: Icon(Icons.add_rounded,)),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        extendBody: true,
+        appBar: AppBar(title: const Text('Фонды')),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.only(left: AppSpacing.s4, right: AppSpacing.s4, top: AppSpacing.s2),
+          child: Column(
+            children: [
+              SectionHeader(
+                label: "Активные фонды",
+                actions: [
+                  SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: InkWell(
+                      onTap: _showCreateFundSheet,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      child: Center(
+                        child: IconButton(onPressed: _showCreateFundSheet, icon: Icon(Icons.add_rounded,)),
+                      )
                     )
-                  )
-                ),
-              ],
-            ),
-          ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s8,
-          horizontal: AppSpacing.s4,
-        ),
-        child: BottomNavBar(
-          currentTab: _currentTab,
-          onTabSelected: (tab) {
-            setState(() => _currentTab = tab);
-          },
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.s8,
+            horizontal: AppSpacing.s4,
+          ),
+          child: BottomNavBar(
+            currentTab: _currentTab,
+            onTabSelected: (tab) {
+              setState(() => _currentTab = tab);
+            },
+          ),
         ),
       ),
     );
