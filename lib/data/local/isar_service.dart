@@ -75,6 +75,28 @@ class IsarService {
       await _isar.funds.put(fund);
     });
   }
+
+  // Получить список всех фондов
+  Future<List<Fund>> getFunds({
+    required String workspaceId,
+    bool isArchived = false,
+  }) async {
+    final base = _isar.funds.where().workspaceIdEqualTo(workspaceId);
+
+    if (isArchived) {
+      return base
+          .filter()
+          .archivedAtIsNotNull()
+          .sortByCreatedAtDesc()
+          .findAll();
+    }
+
+    return base
+        .filter()
+        .archivedAtIsNull()
+        .sortByCreatedAtDesc()
+        .findAll();
+  }
 }
 
 final isarServiceProvider = Provider<IsarService>((ref) => IsarService());

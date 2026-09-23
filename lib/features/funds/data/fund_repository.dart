@@ -10,6 +10,7 @@ enum FundError {
   nameTooLong,
   percentOutOfRange,
   emptyActiveWorkspace,
+  overallPercentNot100,
   databaseError,
 }
 
@@ -33,6 +34,13 @@ class FundRepository extends BaseRepository<FundError> {
     if (trimmedName.isEmpty) return FundError.emptyName;
     if (trimmedName.length > 50) return FundError.nameTooLong;
     if (percent < 0 || percent > _maxPercent) return FundError.percentOutOfRange;
+
+    final List<Fund> fundsList = await _isarService.getFunds(workspaceId: workspaceUuid);
+    int totalPercent = percent;
+    for (var fund in fundsList) {
+      totalPercent += fund.distributionPercent;
+    }
+    if (totalPercent != 100) return FundError.overallPercentNot100;
 
     return safeWrite(() async {
       await _isarService.putFund(Fund()
