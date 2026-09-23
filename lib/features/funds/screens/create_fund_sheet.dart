@@ -1,11 +1,14 @@
 // lib/features/funds/screens/create_fund_sheet.dart
+import 'dart:ffi';
 import 'dart:math';
 
+import 'package:efin/core/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreateFundSheet extends ConsumerStatefulWidget {
@@ -17,7 +20,9 @@ class CreateFundSheet extends ConsumerStatefulWidget {
 
 class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   final _nameController = TextEditingController();
+  final _percentController = TextEditingController();
   String? _nameError;
+  String? _percentError;
 
   @override
   void dispose() {
@@ -45,8 +50,21 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
               Text('Создание фонда', style: AppTypography.textH1,),
               SingleChildScrollView(
                 child: Column(
+                  spacing: AppSpacing.s4,
                   children: [
-                    AppInput(label: 'Название', hintText: 'Введите текст', controller: _nameController, errorText: _nameError,)
+                    AppInput(label: 'Название', hintText: 'Введите текст', controller: _nameController, errorText: _nameError,),
+                    AppInput(
+                      label: 'Доля',
+                      description: 'Именно тут решается какая часть дохода будет отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
+                      hintText: 'Введите число',
+                      controller: _percentController,
+                      errorText: _percentError,
+                      suffixText: '%',
+                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        PercentInputFormatter(),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -64,9 +82,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   Future<void> _nextButtonOnPressed() async {
     final fundRepo = ref.read(fundRepositoryProvider);
     final name = _nameController.text;
+    final percentText = _percentController.text.replaceAll(',', '.');
+    final percent = double.parse(percentText) * 100;
 
     if (!mounted) return;
-    final err = await fundRepo.create(name: name, percent: 0);
+    final err = await fundRepo.create(name: name, percent: percent.toInt());
     if (err == FundError.emptyName) {
       setState(() {
         _nameError = 'Введите название фонда';
@@ -74,6 +94,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     } else if (err == FundError.nameTooLong) {
       setState(() {
         _nameError = 'Название должно содержать до 50 символов';
+      });
+    } else if (err == FundError.percentOutOfRange) {
+      setState(() {
+        _percentError = 'Количество процентов должно быть от 0 до 100 включительно';
       });
     }
 

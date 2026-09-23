@@ -3,6 +3,7 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppInput extends StatelessWidget {
   final String? label;
@@ -15,6 +16,7 @@ class AppInput extends StatelessWidget {
   final int maxLines;
   final bool enabled;
   final ValueChanged<String>? onChanged;
+  final List<TextInputFormatter>? inputFormatters;
 
   const AppInput({
     super.key,
@@ -28,6 +30,7 @@ class AppInput extends StatelessWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.onChanged,
+    this.inputFormatters,
   });
 
   OutlineInputBorder _errorBorder(AppCustomColors colors) {
@@ -68,6 +71,7 @@ class AppInput extends StatelessWidget {
           maxLines: maxLines,
           enabled: enabled,
           onChanged: onChanged,
+          inputFormatters: inputFormatters,
           style: AppTypography.textBody.copyWith(color: colors.textPrimary),
           decoration: InputDecoration(
             suffixIcon: suffixText != null
