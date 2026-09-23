@@ -5,9 +5,10 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
 
 class AppInput extends StatelessWidget {
-  final String label;
+  final String? label;
   final String? description;
   final String? hintText;
+  final String? suffixText;
   final String? errorText;
   final TextEditingController? controller;
   final TextInputType keyboardType;
@@ -17,9 +18,10 @@ class AppInput extends StatelessWidget {
 
   const AppInput({
     super.key,
-    required this.label,
+    this.label,
     this.description,
     this.hintText,
+    this.suffixText,
     this.errorText,
     this.controller,
     this.keyboardType = TextInputType.text,
@@ -42,10 +44,12 @@ class AppInput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTypography.textBodyLargeBold.copyWith(color: colors.textPrimary),
-        ),
+        if (label != null) ...[
+          Text(
+            label!,
+            style: AppTypography.textBodyLargeBold.copyWith(color: colors.textPrimary),
+          ),
+        ],
 
         if (description != null) ...[
           Text(
@@ -54,7 +58,9 @@ class AppInput extends StatelessWidget {
           ),
         ],
 
-        const SizedBox(height: AppSpacing.s3),
+        if (label != null) ...[
+          const SizedBox(height: AppSpacing.s3),
+        ],
 
         TextField(
           controller: controller,
@@ -64,6 +70,19 @@ class AppInput extends StatelessWidget {
           onChanged: onChanged,
           style: AppTypography.textBody.copyWith(color: colors.textPrimary),
           decoration: InputDecoration(
+            suffixIcon: suffixText != null
+                ? Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.s4),
+                    child: Text(
+                      suffixText!,
+                      style: AppTypography.textBodyBold.copyWith(color: colors.textPrimary),
+                    ),
+                  )
+                : null,
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
             hintText: hintText,
             errorText: null,
             enabledBorder: hasError ? _errorBorder(colors) : null,
