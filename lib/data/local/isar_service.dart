@@ -76,6 +76,13 @@ class IsarService {
     });
   }
 
+  // Создать или обновить несколько фондов
+  Future<void> putFunds(List<Fund> funds) async {
+    await _isar.writeTxn(() async {
+      await _isar.funds.putAll(funds);
+    });
+  }
+
   // Получить список всех фондов
   Future<List<Fund>> getFunds({
     required String workspaceId,
