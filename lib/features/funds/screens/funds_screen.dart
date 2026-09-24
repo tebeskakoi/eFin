@@ -1,6 +1,7 @@
 // lib/features/funds/screens/funds_screen.dart
 import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/shared/widgets/app_fab.dart';
 import 'package:efin/shared/widgets/bottom_nav_bar.dart';
 import 'package:efin/shared/widgets/section_header.dart';
 import 'package:flutter/material.dart';
@@ -51,10 +52,12 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
             ],
           ),
         ),
+        floatingActionButton: AppFab(icon: Icons.add_rounded, onTap: _showCreateFundSheet),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.s8,
-            horizontal: AppSpacing.s4,
+          padding: const EdgeInsets.only(
+            bottom: AppSpacing.s8,
+            left: AppSpacing.s4,
+            right: AppSpacing.s4
           ),
           child: BottomNavBar(
             currentTab: _currentTab,
