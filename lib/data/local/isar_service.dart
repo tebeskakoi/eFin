@@ -1,5 +1,7 @@
 // lib/data/local/isar_service.dart
 import 'package:efin/data/local/models/account.dart';
+import 'package:efin/data/local/models/transaction.dart';
+import 'package:efin/data/local/models/transaction_fund.dart';
 import 'package:efin/data/local/models/user.dart';
 import 'package:efin/data/local/models/workspace.dart';
 import 'package:isar/isar.dart';
@@ -14,7 +16,7 @@ class IsarService {
     // Получаем папку для хранения данных приложения
     final dir = await getApplicationDocumentsDirectory();
     _isar = await Isar.open(
-      [UserSchema, WorkspaceSchema, AccountSchema, FundSchema],
+      [UserSchema, WorkspaceSchema, AccountSchema, FundSchema, TransactionSchema, TransactionFundSchema],
       directory: dir.path,
     );
   }
@@ -103,6 +105,16 @@ class IsarService {
         .archivedAtIsNull()
         .sortByCreatedAtDesc()
         .findAll();
+  }
+
+  // --- CRUD операции для Транзакции ---
+
+  // Создать или обновить транзакцию и связки транзакций с фондами
+  Future<void> putTransactionWithFunds(Transaction transaction, List<TransactionFund> transactionFund) async {
+    await _isar.writeTxn(() async {
+      await _isar.transactions.put(transaction);
+      await _isar.transactionFunds.putAll(transactionFund);
+    });
   }
 }
 
