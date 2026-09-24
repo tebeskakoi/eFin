@@ -1,6 +1,7 @@
 // lib/features/funds/screens/funds_screen.dart
 import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
 import 'package:efin/shared/widgets/app_fab.dart';
 import 'package:efin/shared/widgets/bottom_nav_bar.dart';
 import 'package:efin/shared/widgets/section_header.dart';
@@ -52,7 +53,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
             ],
           ),
         ),
-        floatingActionButton: AppFab(icon: Icons.add_rounded, onTap: _showCreateFundSheet),
+        floatingActionButton: AppFab(icon: Icons.add_rounded, onTap: _showCreateTransactionSheet),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
             bottom: AppSpacing.s8,
@@ -75,6 +76,14 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) => const CreateFundSheet(),
+    );
+  }
+
+  void _showCreateTransactionSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const CreateTransactionSheet(),
     );
   }
 }

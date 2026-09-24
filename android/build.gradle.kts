@@ -12,19 +12,15 @@ val newBuildDir: Directory =
 rootProject.layout.buildDirectory.value(newBuildDir)
 
 subprojects {
-    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
-    project.layout.buildDirectory.value(newSubprojectBuildDir)
-
     afterEvaluate {
-        // Для библиотечных модулей (включая isar_flutter_libs)
         extensions.findByType<com.android.build.gradle.LibraryExtension>()?.apply {
-            if (namespace == null) {
-                namespace = "dev.isar.isar_flutter_libs"
+            if (namespace.isNullOrEmpty()) {
+                namespace = group.toString().replace(":", ".")
             }
+            compileSdk = 36
         }
-        // Для модулей приложений (на случай, если понадобится)
         extensions.findByType<com.android.build.gradle.AppExtension>()?.apply {
-            if (namespace == null) {
+            if (namespace.isNullOrEmpty()) {
                 namespace = group.toString()
             }
         }
