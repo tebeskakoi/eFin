@@ -1,3 +1,4 @@
+import 'package:efin/core/result.dart';
 import 'package:efin/data/local/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,20 @@ class FundRepository extends BaseRepository<FundError> {
 
   FundRepository(this._isarService, this._prefs)
       : super(FundError.databaseError);
+  
+  Future<Result<List<Fund>>> get() async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) {
+      return const Failure(FundError.emptyActiveWorkspace);
+    }
+
+    try {
+      final funds = await _isarService.getFunds(workspaceId: workspaceUuid);
+      return Success(funds);
+    } catch (e) {
+      return const Failure(FundError.databaseError);
+    }
+  }
 
   Future<FundError?> create({
     required String name,

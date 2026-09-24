@@ -10,11 +10,13 @@ class FundEditPercentCard extends StatelessWidget {
   final String fundName;
   final bool isHighlighted;
   final TextEditingController controller;
+  final FocusNode? focusNode;
 
   const FundEditPercentCard({
     super.key,
     required this.fundName,
     required this.controller,
+    this.focusNode,
     this.isHighlighted = false,
   });
 
@@ -41,11 +43,12 @@ class FundEditPercentCard extends StatelessWidget {
           SizedBox(
             width: 120,
             child: AppInput(
-              hintText: '100,00',
+              hintText: '0,00',
               suffixText: '%',
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [PercentInputFormatter()],
               controller: controller,
+              focusNode: focusNode,
             ),
           )
         ],

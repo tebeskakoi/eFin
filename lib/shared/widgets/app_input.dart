@@ -12,6 +12,7 @@ class AppInput extends StatelessWidget {
   final String? suffixText;
   final String? errorText;
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final TextInputType keyboardType;
   final int maxLines;
   final bool enabled;
@@ -26,6 +27,7 @@ class AppInput extends StatelessWidget {
     this.suffixText,
     this.errorText,
     this.controller,
+    this.focusNode,
     this.keyboardType = TextInputType.text,
     this.maxLines = 1,
     this.enabled = true,
@@ -67,6 +69,7 @@ class AppInput extends StatelessWidget {
 
         TextField(
           controller: controller,
+          focusNode: focusNode,
           keyboardType: keyboardType,
           maxLines: maxLines,
           enabled: enabled,

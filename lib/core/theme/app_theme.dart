@@ -66,7 +66,7 @@ class AppTheme {
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
         elevation: 0,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s3),
+        padding: EdgeInsets.all(AppSpacing.s4),
         iconSize: 24,
         textStyle: AppTypography.button,
         alignment: AlignmentGeometry.center,
