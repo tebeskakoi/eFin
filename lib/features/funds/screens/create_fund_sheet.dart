@@ -38,7 +38,6 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     super.initState();
     _percentController.addListener(_onPercentChanged);
     _percentFocus.addListener(_onPercentFocusChanged);
-
   }
 
   @override

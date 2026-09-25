@@ -8,6 +8,8 @@ import 'package:uuid/uuid.dart';
 import '../../../data/local/isar_service.dart';
 
 enum TransactionError {
+  amountLessZero,
+  amountTooLarge,
   emptyActiveWorkspace,
   databaseError,
 }
@@ -21,9 +23,13 @@ class TransactionRepository extends BaseRepository<TransactionError> {
 
   Future<TransactionError?> create({
     required TransactionType txType,
+    required int amount,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
+
+    if (amount < 1) return TransactionError.amountLessZero;
+    if (amount > 99999999999999) return TransactionError.amountTooLarge;
 
     final funds = await _isarService.getFunds(workspaceId: workspaceUuid);
     if (funds.isEmpty) return TransactionError.databaseError;
@@ -35,7 +41,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..uuid = const Uuid().v4()
         ..workspaceId = workspaceUuid
         ..type = txType
-        ..amount = 0
+        ..amount = amount
         ..currencyCode = "RUB"
         ..accountId = accounts[0].uuid
         ..date = now
