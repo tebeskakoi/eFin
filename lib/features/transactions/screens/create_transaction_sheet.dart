@@ -3,8 +3,14 @@ import 'dart:math';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
+import 'package:efin/shared/widgets/app_segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+enum TxType {
+  income,
+  expense,
+}
 
 class CreateTransactionSheet extends ConsumerStatefulWidget {
   const CreateTransactionSheet({super.key});
@@ -14,6 +20,8 @@ class CreateTransactionSheet extends ConsumerStatefulWidget {
 }
 
 class _CreateTransactionSheetState extends ConsumerState<CreateTransactionSheet> {
+  TxType _type = TxType.expense;
+
   Future<void> _onCreate() async {
     final repo = ref.read(transactionRepositoryProvider);
     final error = await repo.create();
@@ -44,14 +52,14 @@ class _CreateTransactionSheetState extends ConsumerState<CreateTransactionSheet>
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
-            child:_buildStepIncomeAndExpense(),
+            child:_buildViewIncomeAndExpense(),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStepIncomeAndExpense() {
+  Widget _buildViewIncomeAndExpense() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +70,16 @@ class _CreateTransactionSheetState extends ConsumerState<CreateTransactionSheet>
           child: SingleChildScrollView(
             child: Column(
               spacing: AppSpacing.s4,
-              children: [],
+              children: [
+                AppSegmentedControl(
+                  segments: const {
+                    TxType.expense: "Расход",
+                    TxType.income: "Доход",
+                  },
+                  activeSegment: _type,
+                  onSelectionChanged: (value) => setState(() => _type = value),
+                )
+              ],
             ),
           ),
         ),
