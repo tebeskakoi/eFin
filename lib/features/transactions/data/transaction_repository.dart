@@ -19,7 +19,9 @@ class TransactionRepository extends BaseRepository<TransactionError> {
   TransactionRepository(this._isarService, this._prefs)
       : super(TransactionError.databaseError);
 
-  Future<TransactionError?> create() async {
+  Future<TransactionError?> create({
+    required TransactionType txType,
+  }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
 
@@ -32,7 +34,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     final tx = Transaction()
         ..uuid = const Uuid().v4()
         ..workspaceId = workspaceUuid
-        ..type = TransactionType.income
+        ..type = txType
         ..amount = 0
         ..currencyCode = "RUB"
         ..accountId = accounts[0].uuid

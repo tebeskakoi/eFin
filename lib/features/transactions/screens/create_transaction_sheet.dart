@@ -1,16 +1,12 @@
 import 'dart:math';
 
+import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-enum TxType {
-  income,
-  expense,
-}
 
 class CreateTransactionSheet extends ConsumerStatefulWidget {
   const CreateTransactionSheet({super.key});
@@ -20,11 +16,11 @@ class CreateTransactionSheet extends ConsumerStatefulWidget {
 }
 
 class _CreateTransactionSheetState extends ConsumerState<CreateTransactionSheet> {
-  TxType _type = TxType.expense;
+  TransactionType _type = TransactionType.expense;
 
   Future<void> _onCreate() async {
     final repo = ref.read(transactionRepositoryProvider);
-    final error = await repo.create();
+    final error = await repo.create(txType: _type);
 
     if (!mounted) return;
     if (error != null) return;
@@ -73,8 +69,8 @@ class _CreateTransactionSheetState extends ConsumerState<CreateTransactionSheet>
               children: [
                 AppSegmentedControl(
                   segments: const {
-                    TxType.expense: "Расход",
-                    TxType.income: "Доход",
+                    TransactionType.expense: "Расход",
+                    TransactionType.income: "Доход",
                   },
                   activeSegment: _type,
                   onSelectionChanged: (value) => setState(() => _type = value),
