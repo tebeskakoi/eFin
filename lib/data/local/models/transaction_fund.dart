@@ -14,6 +14,6 @@ class TransactionFund {
 
   @Index()
   late String fundId;
-  
+
   late int amount;
 }

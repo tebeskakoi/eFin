@@ -3,11 +3,13 @@ sealed class Result<T> {
 }
 
 final class Success<T> extends Result<T> {
-  final T value;
   const Success(this.value);
+
+  final T value;
 }
 
 final class Failure<T> extends Result<T> {
-  final dynamic error;
   const Failure(this.error);
+
+  final Object error;
 }

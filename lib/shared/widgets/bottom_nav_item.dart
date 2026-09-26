@@ -28,23 +28,20 @@ class BottomNavItem extends StatelessWidget {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          color: Colors.transparent, // isActive ? colors.bgSelectedBottomMenu : Colors.transparent
+          color: Colors.transparent,
           borderRadius: AppRadii.fullAll,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: colors.bgPrimary,
-              size: 30,
-            ),
-            Text(label,
+            Icon(icon, color: colors.bgPrimary, size: 30),
+            Text(
+              label,
               style: AppTypography.micro.copyWith(color: colors.bgPrimary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            )
+            ),
           ],
         ),
       ),

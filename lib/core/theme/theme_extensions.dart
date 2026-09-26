@@ -1,5 +1,5 @@
-// lib/core/theme/theme_extensions.dart
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 class AppCustomColors extends ThemeExtension<AppCustomColors> {
@@ -54,10 +54,20 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
 
   @override
   AppCustomColors copyWith({
-    Color? primary, Color? secondary, Color? negative, Color? lightNegative,
-    Color? positive, Color? lightPositive, Color? textPrimary, Color? textSecondary,
-    Color? bgActions, Color? bgBlocks, Color? bgPrimary, Color? bgSelectedBottomMenu,
-    Color? bgDarkTheme, Color? bgEffect,
+    Color? primary,
+    Color? secondary,
+    Color? negative,
+    Color? lightNegative,
+    Color? positive,
+    Color? lightPositive,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? bgActions,
+    Color? bgBlocks,
+    Color? bgPrimary,
+    Color? bgSelectedBottomMenu,
+    Color? bgDarkTheme,
+    Color? bgEffect,
   }) {
     return AppCustomColors(
       primary: primary ?? this.primary,
@@ -92,7 +102,11 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       bgActions: Color.lerp(bgActions, other.bgActions, t)!,
       bgBlocks: Color.lerp(bgBlocks, other.bgBlocks, t)!,
       bgPrimary: Color.lerp(bgPrimary, other.bgPrimary, t)!,
-      bgSelectedBottomMenu: Color.lerp(bgSelectedBottomMenu, other.bgSelectedBottomMenu, t)!,
+      bgSelectedBottomMenu: Color.lerp(
+        bgSelectedBottomMenu,
+        other.bgSelectedBottomMenu,
+        t,
+      )!,
       bgDarkTheme: Color.lerp(bgDarkTheme, other.bgDarkTheme, t)!,
       bgEffect: Color.lerp(bgEffect, other.bgEffect, t)!,
     );

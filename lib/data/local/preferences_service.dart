@@ -8,8 +8,7 @@ class PreferencesService {
 
   PreferencesService(this._prefs);
 
-  String? get activeWorkspaceUuid =>
-      _prefs.getString(_keyActiveWorkspaceUuid);
+  String? get activeWorkspaceUuid => _prefs.getString(_keyActiveWorkspaceUuid);
 
   Future<void> setActiveWorkspaceUuid(String uuid) async {
     await _prefs.setString(_keyActiveWorkspaceUuid, uuid);

@@ -1,4 +1,3 @@
-// lib/features/funds/screens/funds_screen.dart
 import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
@@ -7,6 +6,7 @@ import 'package:efin/shared/widgets/bottom_nav_bar.dart';
 import 'package:efin/shared/widgets/section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'create_fund_sheet.dart';
 
 class FundsScreen extends ConsumerStatefulWidget {
@@ -28,7 +28,11 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
         extendBody: true,
         appBar: AppBar(title: const Text('Фонды')),
         body: SingleChildScrollView(
-          padding: EdgeInsets.only(left: AppSpacing.s4, right: AppSpacing.s4, top: AppSpacing.s2),
+          padding: EdgeInsets.only(
+            left: AppSpacing.s4,
+            right: AppSpacing.s4,
+            top: AppSpacing.s2,
+          ),
           child: Column(
             children: [
               SectionHeader(
@@ -44,21 +48,27 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
                       focusColor: Colors.transparent,
                       hoverColor: Colors.transparent,
                       child: Center(
-                        child: IconButton(onPressed: _showCreateFundSheet, icon: Icon(Icons.add_rounded,)),
-                      )
-                    )
+                        child: IconButton(
+                          onPressed: _showCreateFundSheet,
+                          icon: Icon(Icons.add_rounded),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ],
           ),
         ),
-        floatingActionButton: AppFab(icon: Icons.add_rounded, onTap: _showCreateTransactionSheet),
+        floatingActionButton: AppFab(
+          icon: Icons.add_rounded,
+          onTap: _showCreateTransactionSheet,
+        ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
             bottom: AppSpacing.s8,
             left: AppSpacing.s4,
-            right: AppSpacing.s4
+            right: AppSpacing.s4,
           ),
           child: BottomNavBar(
             currentTab: _currentTab,

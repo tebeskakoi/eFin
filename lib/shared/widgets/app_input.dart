@@ -1,4 +1,3 @@
-// lib/shared/widgets/app_input.dart
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
@@ -52,20 +51,22 @@ class AppInput extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: AppTypography.textBodyLargeBold.copyWith(color: colors.textPrimary),
+            style: AppTypography.textBodyLargeBold.copyWith(
+              color: colors.textPrimary,
+            ),
           ),
         ],
 
         if (description != null) ...[
           Text(
             description!,
-            style: AppTypography.textBodySmall.copyWith(color: colors.textSecondary),
+            style: AppTypography.textBodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
           ),
         ],
 
-        if (label != null) ...[
-          const SizedBox(height: AppSpacing.s3),
-        ],
+        if (label != null) ...[const SizedBox(height: AppSpacing.s3)],
 
         TextField(
           controller: controller,
@@ -82,7 +83,9 @@ class AppInput extends StatelessWidget {
                     padding: const EdgeInsets.only(right: AppSpacing.s4),
                     child: Text(
                       suffixText!,
-                      style: AppTypography.textBodyBold.copyWith(color: colors.textPrimary),
+                      style: AppTypography.textBodyBold.copyWith(
+                        color: colors.textPrimary,
+                      ),
                     ),
                   )
                 : null,
@@ -100,7 +103,6 @@ class AppInput extends StatelessWidget {
           ),
         ),
 
-        // Ошибка (если есть)
         if (hasError) ...[
           const SizedBox(height: AppSpacing.s1),
           Row(
@@ -110,7 +112,9 @@ class AppInput extends StatelessWidget {
               Expanded(
                 child: Text(
                   errorText!,
-                  style: AppTypography.textBodySmall.copyWith(color: colors.negative),
+                  style: AppTypography.textBodySmall.copyWith(
+                    color: colors.negative,
+                  ),
                 ),
               ),
             ],

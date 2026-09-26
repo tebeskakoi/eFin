@@ -15,7 +15,7 @@ class Account {
 
   @enumerated
   late AccountType type;
-  
+
   late String name;
 
   String? iconCode;

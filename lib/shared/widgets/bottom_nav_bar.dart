@@ -27,10 +27,10 @@ class BottomNavBar extends StatelessWidget {
                 label: tab.label,
                 isActive: tab == currentTab,
                 onTap: () => onTabSelected(tab),
-              )
-            )
+              ),
+            ),
         ],
-      )
+      ),
     );
   }
 }

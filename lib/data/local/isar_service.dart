@@ -1,91 +1,72 @@
-// lib/data/local/isar_service.dart
 import 'package:efin/data/local/models/account.dart';
+import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
 import 'package:efin/data/local/models/user.dart';
 import 'package:efin/data/local/models/workspace.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'models/fund.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class IsarService {
   late final Isar _isar;
+  Future<void>? _initialization;
 
-  Future<void> init() async {
-    // Получаем папку для хранения данных приложения
+  /// Opens the local database once and shares that initialization work.
+  Future<void> init() => _initialization ??= _initialize();
+
+  Future<void> _initialize() async {
     final dir = await getApplicationDocumentsDirectory();
-    _isar = await Isar.open(
-      [UserSchema, WorkspaceSchema, AccountSchema, FundSchema, TransactionSchema, TransactionFundSchema],
-      directory: dir.path,
-    );
+    _isar = await Isar.open([
+      UserSchema,
+      WorkspaceSchema,
+      AccountSchema,
+      FundSchema,
+      TransactionSchema,
+      TransactionFundSchema,
+    ], directory: dir.path);
   }
 
-  // --- CRUD операции для Пользователя ---
+  Future<void> _write<T>(Future<T> Function() action) async {
+    await _isar.writeTxn(action);
+  }
 
-  // Создать или обновить пользователя
   Future<void> putUser(User user) async {
-    await _isar.writeTxn(() async {
-      await _isar.users.put(user);
-    });
+    await _write(() => _isar.users.put(user));
   }
 
-  // Получить пользователя по id
   Future<User?> getUser(int id) async {
     return _isar.users.get(id);
   }
 
-  // --- CRUD операции для Пространства ---
-
-  // Создать или обновить пространство
   Future<void> putWorkspace(Workspace workspace) async {
-    await _isar.writeTxn(() async {
-      await _isar.workspaces.put(workspace);
-    });
+    await _write(() => _isar.workspaces.put(workspace));
   }
 
-  // Получить пространство по uuid
   Future<Workspace?> getWorkspaceByUUID(String uuid) async {
     return _isar.workspaces.where().uuidEqualTo(uuid).findFirst();
   }
 
-  // --- CRUD операции для Счёта ---
-
-  // Создать или обновить счёт
   Future<void> putAccount(Account account) async {
-    await _isar.writeTxn(() async {
-      await _isar.accounts.put(account);
-    });
+    await _write(() => _isar.accounts.put(account));
   }
 
-  // Получить список всех счетов
-  Future<List<Account>> getAccounts({ String? workspaceId, }) async {
+  Future<List<Account>> getAccounts({String? workspaceId}) async {
     final query = _isar.accounts.where();
-
-    final filtered = workspaceId != null
+    final filteredQuery = workspaceId != null
         ? query.workspaceIdEqualTo(workspaceId)
         : query;
-
-    return filtered.findAll();
+    return filteredQuery.findAll();
   }
 
-  // --- CRUD операции для Фонда ---
-
-  // Создать или обновить фонд
   Future<void> putFund(Fund fund) async {
-    await _isar.writeTxn(() async {
-      await _isar.funds.put(fund);
-    });
+    await _write(() => _isar.funds.put(fund));
   }
 
-  // Создать или обновить несколько фондов
   Future<void> putFunds(List<Fund> funds) async {
-    await _isar.writeTxn(() async {
-      await _isar.funds.putAll(funds);
-    });
+    await _write(() => _isar.funds.putAll(funds));
   }
 
-  // Получить список всех фондов
   Future<List<Fund>> getFunds({
     required String workspaceId,
     bool isArchived = false,
@@ -100,20 +81,16 @@ class IsarService {
           .findAll();
     }
 
-    return base
-        .filter()
-        .archivedAtIsNull()
-        .sortByCreatedAtDesc()
-        .findAll();
+    return base.filter().archivedAtIsNull().sortByCreatedAtDesc().findAll();
   }
 
-  // --- CRUD операции для Транзакции ---
-
-  // Создать или обновить транзакцию и связки транзакций с фондами
-  Future<void> putTransactionWithFunds(Transaction transaction, List<TransactionFund> transactionFund) async {
-    await _isar.writeTxn(() async {
+  Future<void> putTransactionWithFunds(
+    Transaction transaction,
+    List<TransactionFund> transactionFunds,
+  ) async {
+    await _write(() async {
       await _isar.transactions.put(transaction);
-      await _isar.transactionFunds.putAll(transactionFund);
+      await _isar.transactionFunds.putAll(transactionFunds);
     });
   }
 }

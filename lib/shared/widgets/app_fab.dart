@@ -7,11 +7,7 @@ class AppFab extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const AppFab({
-    super.key,
-    required this.icon,
-    required this.onTap,
-  });
+  const AppFab({super.key, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +20,9 @@ class AppFab extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadii.fullAll,
         child: GlassContainer(
-          child: Icon(icon, size: 24, color: colors.bgPrimary,)
-        )
-      )
+          child: Icon(icon, size: 24, color: colors.bgPrimary),
+        ),
+      ),
     );
   }
 }

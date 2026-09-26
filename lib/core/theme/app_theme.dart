@@ -1,5 +1,7 @@
 import 'theme_extensions.dart';
+
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 import 'app_typography.dart';
 import 'app_radii.dart';
@@ -50,10 +52,7 @@ class AppTheme {
       labelSmall: AppTypography.micro,
     ),
 
-    iconTheme: IconThemeData(
-      size: 24,
-      color: AppColors.textPrimary,
-    ),
+    iconTheme: IconThemeData(size: 24, color: AppColors.textPrimary),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -99,11 +98,17 @@ class AppTheme {
       shadowColor: Colors.transparent,
       toolbarHeight: 56,
       titleSpacing: 32,
-      titleTextStyle: AppTypography.textH1.copyWith(color: AppColors.textPrimary),
+      titleTextStyle: AppTypography.textH1.copyWith(
+        color: AppColors.textPrimary,
+      ),
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.vertical(bottom: Radius.circular(AppRadii.lg))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.vertical(
+          bottom: Radius.circular(AppRadii.lg),
+        ),
+      ),
     ),
 
     bottomSheetTheme: BottomSheetThemeData(
@@ -112,21 +117,36 @@ class AppTheme {
       shadowColor: Colors.transparent,
       modalBarrierColor: AppColors.bgEffect,
       dragHandleColor: AppColors.textPrimary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.vertical(top: Radius.circular(AppRadii.lg))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.vertical(
+          top: Radius.circular(AppRadii.lg),
+        ),
+      ),
       elevation: 0,
       showDragHandle: true,
       dragHandleSize: Size(160, 4),
     ),
 
     inputDecorationTheme: InputDecorationThemeData(
-      hintStyle: AppTypography.textBody.copyWith(color: AppColors.textSecondary, letterSpacing: 0),
+      hintStyle: AppTypography.textBody.copyWith(
+        color: AppColors.textSecondary,
+        letterSpacing: 0,
+      ),
       hintFadeDuration: Duration(milliseconds: 200),
       hintMaxLines: 1,
-      errorStyle: AppTypography.textBodySmall.copyWith(color: AppColors.negative),
+      errorStyle: AppTypography.textBodySmall.copyWith(
+        color: AppColors.negative,
+      ),
       filled: true,
       fillColor: AppColors.bgActions,
-      border: OutlineInputBorder(borderSide: BorderSide.none, borderRadius: AppRadii.smAll),
-      contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.s3, horizontal: AppSpacing.s4),
+      border: OutlineInputBorder(
+        borderSide: BorderSide.none,
+        borderRadius: AppRadii.smAll,
+      ),
+      contentPadding: EdgeInsets.symmetric(
+        vertical: AppSpacing.s3,
+        horizontal: AppSpacing.s4,
+      ),
     ),
   );
 }

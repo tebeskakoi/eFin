@@ -33,9 +33,9 @@ class SectionHeader extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (int i = 0; i < actions.length; i++) ... [
+              for (int i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: AppSpacing.s2),
-                actions[i]
+                actions[i],
               ],
             ],
           ),

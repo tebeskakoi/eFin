@@ -13,7 +13,7 @@ class User {
   late String tag;
 
   String name = "Пользователь";
-  
+
   String? avatarId;
 
   String dateFormat = "D MMMM YYYY";

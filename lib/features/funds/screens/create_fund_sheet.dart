@@ -1,13 +1,13 @@
-import 'dart:math';
-
 import 'package:efin/core/formatters/percent_input_formatter.dart';
 import 'package:efin/core/result.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
+import 'package:efin/shared/widgets/modal_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +19,7 @@ class CreateFundSheet extends ConsumerStatefulWidget {
 }
 
 class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
-  static const _maxPercent = 10000; // 100% в сотых долях
+  static const _maxPercent = 100 * ScaledDecimal.scale;
 
   final _nameController = TextEditingController();
   final _percentController = TextEditingController();
@@ -27,11 +27,9 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   String? _nameError;
   String? _percentError;
 
-  // Шаг 1 — редактирование существующих
   int _step = 0;
   List<Fund> _existingFunds = [];
-  final Map<String, TextEditingController> _percentControllers = {};
-  final Map<String, FocusNode> _percentFocusNodes = {};
+  final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
 
   @override
   void initState() {
@@ -48,8 +46,8 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     _percentController.dispose();
     _percentFocus.removeListener(_onPercentFocusChanged);
     _percentFocus.dispose();
-    
-    _disposePercentControls();
+
+    _disposeExistingFundInputs();
 
     super.dispose();
   }
@@ -64,22 +62,17 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     }
   }
 
-  void _disposePercentControls() {
-    for (final c in _percentControllers.values) {
-      c.dispose();
+  void _disposeExistingFundInputs() {
+    for (final input in _existingFundInputs.values) {
+      input.dispose();
     }
 
-    for (final f in _percentFocusNodes.values) {
-      f.dispose();
-    }
-
-    _percentControllers.clear();
-    _percentFocusNodes.clear();
+    _existingFundInputs.clear();
   }
 
   void _formatAndSet(TextEditingController controller) {
     final parsed = _parsePercent(controller.text);
-    if (parsed == null) return; // невалидное — не трогаем
+    if (parsed == null) return;
     final formatted = _formatPercent(parsed);
     controller.value = TextEditingValue(
       text: formatted,
@@ -88,19 +81,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   }
 
   int? _parsePercent(String text) {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return 0;
-    final normalized = trimmed.replaceAll(',', '.');
-    final value = double.tryParse(normalized);
-    if (value == null || value < 0 || value > 100) return null;
-    return (value * 100).round();
+    return ScaledDecimal.parse(text, emptyValue: 0, minimum: 0, maximum: 100);
   }
 
-  String _formatPercent(int value) {
-    final integer = value ~/ 100;
-    final decimals = value % 100;
-    return '$integer,${decimals.toString().padLeft(2, '0')}';
-  }
+  String _formatPercent(int value) => ScaledDecimal.format(value);
 
   Future<void> _onContinue() async {
     setState(() {
@@ -116,11 +100,17 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       return;
     }
     if (name.length > 50) {
-      setState(() => _nameError = 'Название фонда должно содержать не больше 50 символов');
+      setState(
+        () => _nameError =
+            'Название фонда должно содержать не больше 50 символов',
+      );
       return;
     }
     if (percent == null) {
-      setState(() => _percentError = 'Надо указать долю от 0,00% до 100,00% включительно');
+      setState(
+        () => _percentError =
+            'Надо указать долю от 0,00% до 100,00% включительно',
+      );
       return;
     }
 
@@ -139,11 +129,17 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       return;
     }
     if (error == FundError.nameTooLong) {
-      setState(() => _nameError = 'Название фонда должно содержать не больше 50 символов');
+      setState(
+        () => _nameError =
+            'Название фонда должно содержать не больше 50 символов',
+      );
       return;
     }
     if (error == FundError.percentOutOfRange) {
-      setState(() => _percentError = 'Надо указать долю от 0,00% до 100,00% включительно');
+      setState(
+        () => _percentError =
+            'Надо указать долю от 0,00% до 100,00% включительно',
+      );
       return;
     }
 
@@ -154,32 +150,28 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
   Future<void> _goToStep1(FundRepository repo) async {
     final result = await repo.get();
-    
+
     if (!mounted) return;
 
     final List<Fund> existing;
     switch (result) {
       case Success(value: final funds):
-        existing = funds;
+        existing = List.of(funds);
       case Failure():
         return;
     }
-    existing.sort((b, a) => a.distributionPercent.compareTo(b.distributionPercent));
+    existing.sort(
+      (b, a) => a.distributionPercent.compareTo(b.distributionPercent),
+    );
 
-    _disposePercentControls();
+    _disposeExistingFundInputs();
 
     _existingFunds = existing;
     for (final fund in existing) {
-      _percentControllers[fund.uuid] = TextEditingController(
-        text: _formatPercent(fund.distributionPercent),
-      )..addListener(_onPercentChanged);
-
-      final focus = FocusNode();
-      focus.addListener(() {
-        if (!focus.hasFocus) _formatAndSet(_percentControllers[fund.uuid]!);
-      });
-
-      _percentFocusNodes[fund.uuid] = focus;
+      _existingFundInputs[fund.uuid] = _ExistingFundPercentInput(
+        initialValue: fund.distributionPercent,
+        onChanged: _onPercentChanged,
+      );
     }
 
     FocusScope.of(context).unfocus();
@@ -191,10 +183,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     final percent = _parsePercent(_percentController.text);
     if (percent == null) return;
 
-    // Собираем обновления
     final updates = <FundPercentUpdate>[];
     for (final fund in _existingFunds) {
-      final parsed = _parsePercent(_percentControllers[fund.uuid]!.text);
+      final input = _existingFundInputs[fund.uuid]!;
+      final parsed = _parsePercent(input.controller.text);
       if (parsed == null) return;
       updates.add(FundPercentUpdate(uuid: fund.uuid, percent: parsed));
     }
@@ -214,29 +206,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.of(context).size.height * 0.85;
-    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    final bottomInset = max(0.0, keyboardHeight - AppSpacing.s4);
-
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      behavior: HitTestBehavior.opaque,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.only(
-            left: AppSpacing.s4,
-            right: AppSpacing.s4,
-            bottom: AppSpacing.s8
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: _step == 0 ? _buildStep0() : _buildStep1(),
-          ),
-        ),
-      ),
-    );
+    return ModalFormSheet(child: _step == 0 ? _buildStep0() : _buildStep1());
   }
 
   Widget _buildStep0() {
@@ -259,12 +229,15 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
                 ),
                 AppInput(
                   label: 'Доля',
-                  description: 'Именно тут решается какая часть дохода будет '
+                  description:
+                      'Именно тут решается какая часть дохода будет '
                       'отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
                   hintText: '0,00',
                   controller: _percentController,
                   focusNode: _percentFocus,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   suffixText: '%',
                   inputFormatters: [PercentInputFormatter()],
                   errorText: _percentError,
@@ -276,7 +249,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         const SizedBox(height: AppSpacing.s4),
         ElevatedButton(
           onPressed: _onContinue,
-          child: _percentController.text.trim().isEmpty || _parsePercent(_percentController.text) == 0 ? Text('Создать') : Text('Продолжить'),
+          child:
+              _percentController.text.trim().isEmpty ||
+                  _parsePercent(_percentController.text) == 0
+              ? Text('Создать')
+              : Text('Продолжить'),
         ),
       ],
     );
@@ -285,7 +262,8 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   Widget _buildStep1() {
     int sum = _parsePercent(_percentController.text) ?? 0;
     for (final fund in _existingFunds) {
-      final parsed = _parsePercent(_percentControllers[fund.uuid]!.text);
+      final input = _existingFundInputs[fund.uuid]!;
+      final parsed = _parsePercent(input.controller.text);
       if (parsed != null) sum += parsed;
     }
     final sumValid = sum == _maxPercent;
@@ -312,11 +290,14 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
                   isHighlighted: true,
                 ),
 
-                ..._existingFunds.map((fund) => FundEditPercentCard(
-                  fundName: fund.name,
-                  controller: _percentControllers[fund.uuid]!,
-                  focusNode: _percentFocusNodes[fund.uuid]!,
-                )),
+                ..._existingFunds.map((fund) {
+                  final input = _existingFundInputs[fund.uuid]!;
+                  return FundEditPercentCard(
+                    fundName: fund.name,
+                    controller: input.controller,
+                    focusNode: input.focusNode,
+                  );
+                }),
               ],
             ),
           ),
@@ -330,5 +311,47 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         ),
       ],
     );
+  }
+}
+
+class _ExistingFundPercentInput {
+  _ExistingFundPercentInput({
+    required int initialValue,
+    required this.onChanged,
+  }) : controller = TextEditingController(
+         text: ScaledDecimal.format(initialValue),
+       ),
+       focusNode = FocusNode() {
+         controller.addListener(onChanged);
+         focusNode.addListener(_formatOnFocusLoss);
+       }
+
+  final VoidCallback onChanged;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  void _formatOnFocusLoss() {
+    if (focusNode.hasFocus) return;
+
+    final value = ScaledDecimal.parse(
+      controller.text,
+      emptyValue: 0,
+      minimum: 0,
+      maximum: 100,
+    );
+    if (value == null) return;
+
+    final formatted = ScaledDecimal.format(value);
+    controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+
+  void dispose() {
+    controller.removeListener(onChanged);
+    controller.dispose();
+    focusNode.removeListener(_formatOnFocusLoss);
+    focusNode.dispose();
   }
 }

@@ -16,9 +16,9 @@ class Transaction {
   @enumerated
   @Index()
   late TransactionType type;
-  
+
   late int amount;
-  
+
   late String currencyCode;
 
   @Index()
@@ -33,25 +33,25 @@ class Transaction {
   late DateTime date;
 
   String? counterparty;
-  
+
   String? comment;
-  
+
   String? cashbackRuleId;
-  
+
   int? cashbackAmount;
 
   @Index()
   String? debtId;
 
   String? regularTransactionId;
-  
+
   String? mediaId;
-  
+
   String? refundOfId;
-  
+
   bool isExcludedFromStats = false;
-  
+
   late DateTime createdAt;
-  
+
   late DateTime updatedAt;
 }

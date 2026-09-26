@@ -13,7 +13,7 @@ class Workspace {
   late String ownerId;
 
   late String name;
-  
+
   String? iconCode;
 
   String currencyCode = "RUB";

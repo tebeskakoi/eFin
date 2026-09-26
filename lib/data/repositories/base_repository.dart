@@ -1,16 +1,27 @@
+import 'package:efin/core/result.dart';
+
 abstract class BaseRepository<E extends Enum> {
+  const BaseRepository(this.databaseError);
+
+  /// Error returned when a local data operation cannot be completed.
   final E databaseError;
 
-  BaseRepository(this.databaseError);
-
-  /// Оборачивает операцию записи в try/catch.
-  /// Возвращает null при успехе или error при падении.
+  /// Executes a write operation and converts unexpected failures to [E].
   Future<E?> safeWrite(Future<void> Function() action) async {
     try {
       await action();
       return null;
     } catch (_) {
       return databaseError;
+    }
+  }
+
+  /// Executes a read operation and converts unexpected failures to [Failure].
+  Future<Result<T>> safeRead<T>(Future<T> Function() action) async {
+    try {
+      return Success<T>(await action());
+    } catch (_) {
+      return Failure<T>(databaseError);
     }
   }
 }

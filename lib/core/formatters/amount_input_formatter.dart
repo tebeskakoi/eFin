@@ -1,18 +1,5 @@
-// lib/core/formatters/percent_input_formatter.dart
-import 'package:flutter/services.dart';
+import 'decimal_input_formatter.dart';
 
-class AmountInputFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final text = newValue.text;
-    if (text.isEmpty) return newValue;
-
-    final regex = RegExp(r'^\d{1,12}(,\d{0,2})?$');
-    if (regex.hasMatch(text)) return newValue;
-
-    return oldValue;
-  }
+class AmountInputFormatter extends DecimalInputFormatter {
+  AmountInputFormatter() : super(maxIntegerDigits: 12, fractionDigits: 2);
 }

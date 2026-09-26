@@ -25,10 +25,13 @@ class FundEditPercentCard extends StatelessWidget {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return Container(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.s3, horizontal: AppSpacing.s4),
+      padding: EdgeInsets.symmetric(
+        vertical: AppSpacing.s3,
+        horizontal: AppSpacing.s4,
+      ),
       decoration: BoxDecoration(
         color: isHighlighted ? colors.primary : colors.bgBlocks,
-        borderRadius: AppRadii.smAll
+        borderRadius: AppRadii.smAll,
       ),
       child: Row(
         spacing: AppSpacing.s4,
@@ -50,7 +53,7 @@ class FundEditPercentCard extends StatelessWidget {
               controller: controller,
               focusNode: focusNode,
             ),
-          )
+          ),
         ],
       ),
     );

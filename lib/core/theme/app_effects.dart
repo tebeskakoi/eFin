@@ -1,11 +1,9 @@
 import 'dart:ui';
+
 import 'package:efin/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class AppEffects {
-
-  // ОБЫЧНОЕ РАЗМЫТИЕ ФОНА
-
   static const double blurRadius = 5;
 
   static ImageFilter get blurFilter => ImageFilter.blur(
@@ -14,15 +12,12 @@ class AppEffects {
     tileMode: TileMode.clamp,
   );
 
-  // СТЕКЛО (GLASS)
-
-  /// Градиент для имитации света.
-  /// Источник света под углом -45° → из верхнего-левого угла.
+  /// Gradient that simulates a light source from the top-left corner.
   static LinearGradient get glassLightGradient {
     final base = AppColors.bgEffect;
 
     return LinearGradient(
-      begin: Alignment.topLeft,       // соответствует углу -45°
+      begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
         Color.alphaBlend(Colors.white.withValues(alpha: 0.10), base),
@@ -33,10 +28,7 @@ class AppEffects {
     );
   }
 
-  /// Тонкая светлая рамка по краю — имитирует глубину стекла.
-  static Border get glassBorder => Border.all(
-    color: Colors.white.withValues(alpha: 0.15),
-    width: 0.5,
-  );
-
+  /// A thin highlight around the edge that gives the glass depth.
+  static Border get glassBorder =>
+      Border.all(color: Colors.white.withValues(alpha: 0.15), width: 0.5);
 }

@@ -1,7 +1,1 @@
-enum TransactionType {
-  income, 
-  expense,
-  transfer,
-  fund_transfer,
-  refund,
-}
+enum TransactionType { income, expense, transfer, fund_transfer, refund }
