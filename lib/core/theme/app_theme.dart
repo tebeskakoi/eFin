@@ -173,5 +173,18 @@ class AppTheme {
       secondaryLabelStyle: AppTypography.captionBold.copyWith(color: AppColors.textPrimary),
       showCheckmark: false,
     ),
+
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textPrimary,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        side: BorderSide.none,
+        elevation: 0,
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s1),
+        textStyle: AppTypography.buttonSmall,
+        alignment: Alignment.center,
+      ),
+    )
   );
 }

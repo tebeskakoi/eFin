@@ -13,14 +13,18 @@ class FundChoice extends StatelessWidget {
   final Fund? selectedFund;
   final int amount;
   final TransactionType transactionType;
+  final VoidCallback onTapDistributeFunds;
+  final List<Fund> destributionFunds;
 
   const FundChoice({
     super.key,
     required this.onChoice,
     required this.transactionType,
     required this.amount,
+    required this.onTapDistributeFunds,
     this.funds = const [],
     this.selectedFund,
+    this.destributionFunds = const [],
   });
 
   @override
@@ -32,8 +36,7 @@ class FundChoice extends StatelessWidget {
     );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.s3,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           "Фонд",
@@ -41,38 +44,53 @@ class FundChoice extends StatelessWidget {
             color: colors.textPrimary,
           ),
         ),
-        Wrap(
-          spacing: AppSpacing.s1,
-          runSpacing: AppSpacing.s1,
-          children: [
-            if (transactionType == TransactionType.income)
-              ChoiceChip(
-                label: Text("Все"),
-                selected: selectedFund == null,
-                onSelected: (_) => onChoice(null),
-              ),
-            for (final fund in sortedFunds)
-              ChoiceChip(
-                label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽"),
-                selected: selectedFund != null && selectedFund!.uuid == fund.uuid,
-                onSelected: (_) => onChoice(fund),
-              )
-          ],
-        ),
+        const SizedBox(height: AppSpacing.s3),
+        if (destributionFunds.isEmpty)
+          Wrap(
+            spacing: AppSpacing.s1,
+            runSpacing: AppSpacing.s1,
+            children: [
+              if (transactionType == TransactionType.income)
+                ChoiceChip(
+                  label: Text("Все"),
+                  selected: selectedFund == null,
+                  onSelected: (_) => onChoice(null),
+                ),
+              for (final fund in sortedFunds)
+                ChoiceChip(
+                  label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽"),
+                  selected: selectedFund != null && selectedFund!.uuid == fund.uuid,
+                  onSelected: (_) => onChoice(fund),
+                )
+            ],
+          ),
+        if (destributionFunds.isEmpty) const SizedBox(height: AppSpacing.s3),
         Column(
           spacing: AppSpacing.s1,
           children: [
-            if (selectedFund != null && amount != 0)
+            if (selectedFund != null && amount != 0 && destributionFunds.isEmpty)
               FundInfluenceCard(
+                key: ValueKey('selected-${selectedFund!.uuid}'),
                 fundName: selectedFund!.name,
                 transactionType: transactionType,
                 influenceAmount: amount,
                 influencePercent: 10000
               ),
-            if (transactionType == TransactionType.income && selectedFund == null && amount != 0)
+            if (transactionType == TransactionType.income && selectedFund == null && amount != 0 && destributionFunds.isEmpty)
               for (final fund in funds)
                 if (fund.distributionPercent != 0)
                   FundInfluenceCard(
+                    key: ValueKey('fund-${fund.uuid}'),
+                    fundName: fund.name,
+                    influenceAmount: (amount / 10000 * fund.distributionPercent).round(),
+                    influencePercent: fund.distributionPercent,
+                    transactionType: transactionType
+                  ),
+            if (destributionFunds.isNotEmpty)
+              for (final fund in destributionFunds)
+                if (fund.distributionPercent != 0)
+                  FundInfluenceCard(
+                    key: ValueKey('fundd-${fund.uuid}'),
                     fundName: fund.name,
                     influenceAmount: (amount / 10000 * fund.distributionPercent).round(),
                     influencePercent: fund.distributionPercent,
@@ -80,6 +98,11 @@ class FundChoice extends StatelessWidget {
                   ),
           ],
         ),
+        const SizedBox(height: AppSpacing.s2),
+        TextButton(
+          onPressed: onTapDistributeFunds,
+          child: Text("Распределить по фондам"),
+        )
       ],
     );
   }
