@@ -20,6 +20,9 @@ class Fund {
 
   int distributionPercent = 0;
 
+  @ignore
+  int? balance;
+
   DateTime? archivedAt;
 
   late DateTime createdAt;
@@ -27,20 +30,19 @@ class Fund {
   late DateTime updatedAt;
 
   Fund copyWith({
-    Id? id,
-    String? uuid,
     String? workspaceId,
     String? name,
     String? description,
     String? iconCode,
     int? distributionPercent,
+    int? balance,
     DateTime? archivedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
     return Fund()
-      ..id = id ?? this.id
-      ..uuid = uuid ?? this.uuid
+      ..id = id
+      ..uuid = uuid
       ..workspaceId = workspaceId ?? this.workspaceId
       ..name = name ?? this.name
       ..description = description ?? this.description
@@ -48,6 +50,7 @@ class Fund {
       ..distributionPercent = distributionPercent ?? this.distributionPercent
       ..archivedAt = archivedAt ?? this.archivedAt
       ..createdAt = createdAt ?? this.createdAt
-      ..updatedAt = updatedAt ?? this.updatedAt;
+      ..updatedAt = updatedAt ?? this.updatedAt
+      ..balance = balance ?? this.balance;
   }
 }

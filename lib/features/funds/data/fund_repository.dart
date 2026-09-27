@@ -32,13 +32,36 @@ class FundRepository extends BaseRepository<FundError> {
   FundRepository(this._isarService, this._prefs)
     : super(FundError.databaseError);
 
-  Future<Result<List<Fund>>> get() async {
+  Future<Result<List<Fund>>> get({
+    bool includeBalance = false,
+  }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
       return const Failure(FundError.emptyActiveWorkspace);
     }
 
-    return safeRead(() => _isarService.getFunds(workspaceId: workspaceUuid));
+    try {
+      final funds = await _isarService.getFunds(workspaceId: workspaceUuid);
+
+      if (includeBalance) {
+        final fundIds = funds.map((f) => f.uuid).toList();
+        final transactionFunds = await _isarService.getTransactionFunds(fundIds);
+
+        final balances = <String, int>{};
+        for (final transactionFund in transactionFunds) {
+          final fundId = transactionFund.fundId;
+          balances[fundId] = (balances[fundId] ?? 0) + transactionFund.amount;
+        }
+
+        for (final fund in funds) {
+          fund.balance = balances[fund.uuid] ?? 0;
+        }
+      }
+
+      return Success(funds);
+    } catch (_) {
+      return Failure(databaseError);
+    }
   }
 
   Future<FundError?> create({

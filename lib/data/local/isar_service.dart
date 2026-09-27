@@ -93,6 +93,17 @@ class IsarService {
       await _isar.transactionFunds.putAll(transactionFunds);
     });
   }
+
+  Future<List<TransactionFund>> getTransactionFunds(
+    List<String> fundIds,
+  ) async {
+    if (fundIds.isEmpty) return [];
+
+    return _isar.transactionFunds
+        .where()
+        .anyOf(fundIds, (q, id) => q.fundIdEqualTo(id))
+        .findAll();
+  }
 }
 
 final isarServiceProvider = Provider<IsarService>((ref) => IsarService());
