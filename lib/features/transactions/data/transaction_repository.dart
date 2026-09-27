@@ -11,6 +11,7 @@ enum TransactionError {
   amountLessZero,
   amountTooLarge,
   emptyActiveWorkspace,
+  fundNotExist,
   databaseError,
 }
 
@@ -23,6 +24,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
 
   Future<TransactionError?> create({
     required TransactionType txType,
+    required String fundUuid,
     required int amount,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
@@ -32,8 +34,9 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     if (amount > 99999999999999) return TransactionError.amountTooLarge;
 
     try {
-      final funds = await _isarService.getFunds(workspaceId: workspaceUuid);
-      if (funds.isEmpty) return TransactionError.databaseError;
+      final fund = await _isarService.getFund(fundUuid: fundUuid);
+      if (fund == null || fund.workspaceId != workspaceUuid) return TransactionError.fundNotExist;
+
       final accounts = await _isarService.getAccounts(
         workspaceId: workspaceUuid,
       );
@@ -45,7 +48,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..workspaceId = workspaceUuid
         ..type = txType
         ..amount = amount
-        ..currencyCode = "RUB"
+        ..currencyCode = 'RUB'
         ..accountId = accounts.first.uuid
         ..date = now
         ..createdAt = now
@@ -54,7 +57,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         TransactionFund()
           ..uuid = const Uuid().v4()
           ..transactionId = transaction.uuid
-          ..fundId = funds.first.uuid
+          ..fundId = fund.uuid
           ..amount = txType == TransactionType.income ? amount : -amount,
       ];
 

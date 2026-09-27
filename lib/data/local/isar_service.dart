@@ -84,6 +84,12 @@ class IsarService {
     return base.filter().archivedAtIsNull().sortByCreatedAtDesc().findAll();
   }
 
+  Future<Fund?> getFund({
+    required String fundUuid,
+  }) async {
+    return _isar.funds.getByUuid(fundUuid);
+  }
+
   Future<void> putTransactionWithFunds(
     Transaction transaction,
     List<TransactionFund> transactionFunds,

@@ -5,25 +5,23 @@ import 'package:efin/core/utils/format_utils.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:flutter/material.dart';
 
-class FundChoice extends StatefulWidget {
+class FundChoice extends StatelessWidget {
+  final List<Fund> funds;
+  final ValueChanged<String> onChoice;
+  final String? uuidSelectedFund;
+
   const FundChoice({
     super.key,
+    required this.onChoice,
     this.funds = const [],
+    this.uuidSelectedFund,
   });
-
-  final List<Fund> funds;
-
-  @override
-  State<FundChoice> createState() => _FundChoiceState();
-}
-
-class _FundChoiceState extends State<FundChoice> {
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
-    final sortedFunds = [...widget.funds]..sort(
+    final sortedFunds = [...funds]..sort(
       (a, b) => a.name.length.compareTo(b.name.length),
     );
 
@@ -43,8 +41,9 @@ class _FundChoiceState extends State<FundChoice> {
           children: [
             for (final fund in sortedFunds)
               ChoiceChip(
-                label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance!)} ₽"),
-                selected: false
+                label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽"),
+                selected: uuidSelectedFund == fund.uuid,
+                onSelected: (_) => onChoice(fund.uuid),
               )
           ],
         )
