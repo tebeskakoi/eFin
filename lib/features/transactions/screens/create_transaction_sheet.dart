@@ -92,14 +92,26 @@ class _CreateTransactionSheetState
       setState(() => _amountError = 'Введите положительную сумму');
       return;
     }
-    if (_selectedFund == null) return;
+    if (_selectedFund == null && _type != TransactionType.income) return;
+
+    final Map<String, int> divisionByFunds = {};
+    if (_selectedFund != null) {
+      divisionByFunds.addAll({_selectedFund!.uuid: 10000});
+    } else {
+      if (_funds == null) return;
+      for (final fund in _funds!) {
+        if (fund.distributionPercent > 0) {
+          divisionByFunds.addAll({fund.uuid: fund.distributionPercent});
+        }
+      }
+    }
 
     final error = await ref
         .read(transactionRepositoryProvider)
         .create(
           txType: _type,
           amount: amount,
-          fundUuid: _selectedFund!.uuid,
+          divisionByFunds: divisionByFunds,
         );
 
     if (!mounted) return;

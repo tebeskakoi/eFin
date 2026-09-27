@@ -69,19 +69,25 @@ class IsarService {
 
   Future<List<Fund>> getFunds({
     required String workspaceId,
+    List<String>? fundUuids,
     bool isArchived = false,
   }) async {
-    final base = _isar.funds.where().workspaceIdEqualTo(workspaceId);
+    if (fundUuids != null && fundUuids.isEmpty) return [];
+
+    var base = _isar.funds.where().workspaceIdEqualTo(workspaceId).filter();
+
+    if (fundUuids != null) {
+      base = base.anyOf(fundUuids, (q, uuid) => q.uuidEqualTo(uuid));
+    }
 
     if (isArchived) {
       return base
-          .filter()
           .archivedAtIsNotNull()
           .sortByCreatedAtDesc()
           .findAll();
     }
 
-    return base.filter().archivedAtIsNull().sortByCreatedAtDesc().findAll();
+    return base.archivedAtIsNull().sortByCreatedAtDesc().findAll();
   }
 
   Future<Fund?> getFund({

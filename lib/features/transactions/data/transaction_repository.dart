@@ -1,5 +1,6 @@
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
 import 'package:efin/data/local/preferences_service.dart';
@@ -11,7 +12,10 @@ enum TransactionError {
   amountLessZero,
   amountTooLarge,
   emptyActiveWorkspace,
-  fundNotExist,
+  fundNotFound,
+  emptyDivisionByFunds,
+  overallPercentNot100,
+  percentNotPositive,
   databaseError,
 }
 
@@ -24,18 +28,29 @@ class TransactionRepository extends BaseRepository<TransactionError> {
 
   Future<TransactionError?> create({
     required TransactionType txType,
-    required String fundUuid,
     required int amount,
+    required Map<String, int> divisionByFunds,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
 
     if (amount < 1) return TransactionError.amountLessZero;
     if (amount > 99999999999999) return TransactionError.amountTooLarge;
+    if (divisionByFunds.isEmpty) return TransactionError.emptyDivisionByFunds;
+
+    int sumPercent = 0;
+    for (final i in divisionByFunds.values) {
+      if (i <= 0) return TransactionError.percentNotPositive;
+      sumPercent += i;
+    }
+    if (sumPercent != 10000) return TransactionError.overallPercentNot100;
 
     try {
-      final fund = await _isarService.getFund(fundUuid: fundUuid);
-      if (fund == null || fund.workspaceId != workspaceUuid) return TransactionError.fundNotExist;
+      final List<Fund> found = await _isarService.getFunds(
+          workspaceId: workspaceUuid,
+          fundUuids: divisionByFunds.keys.toList(),
+        );
+      if (found.length != divisionByFunds.length) return TransactionError.fundNotFound;
 
       final accounts = await _isarService.getAccounts(
         workspaceId: workspaceUuid,
@@ -53,13 +68,17 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..date = now
         ..createdAt = now
         ..updatedAt = now;
-      final transactionFunds = [
-        TransactionFund()
-          ..uuid = const Uuid().v4()
-          ..transactionId = transaction.uuid
-          ..fundId = fund.uuid
-          ..amount = txType == TransactionType.income ? amount : -amount,
-      ];
+
+      final List<TransactionFund> transactionFunds = [];
+      for (final divisionByFund in divisionByFunds.entries) {
+        transactionFunds.add(
+          TransactionFund()
+            ..uuid = const Uuid().v4()
+            ..transactionId = transaction.uuid
+            ..fundId = divisionByFund.key
+            ..amount = (txType == TransactionType.expense ? -1 : 1) * ((amount * divisionByFund.value) ~/ 10000)
+        );
+      }
 
       return await safeWrite(
         () =>

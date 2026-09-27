@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 
 class FundChoice extends StatelessWidget {
   final List<Fund> funds;
-  final ValueChanged<Fund> onChoice;
+  final ValueChanged<Fund?> onChoice;
   final Fund? selectedFund;
   final int amount;
   final TransactionType transactionType;
@@ -45,6 +45,12 @@ class FundChoice extends StatelessWidget {
           spacing: AppSpacing.s1,
           runSpacing: AppSpacing.s1,
           children: [
+            if (transactionType == TransactionType.income)
+              ChoiceChip(
+                label: Text("Все"),
+                selected: selectedFund == null,
+                onSelected: (_) => onChoice(null),
+              ),
             for (final fund in sortedFunds)
               ChoiceChip(
                 label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽"),
@@ -53,13 +59,27 @@ class FundChoice extends StatelessWidget {
               )
           ],
         ),
-        if (selectedFund != null && amount != 0)
-          FundInfluenceCard(
-            fundName: selectedFund!.name,
-            transactionType: transactionType,
-            influenceAmount: amount,
-            influencePercent: 10000
-          ),
+        Column(
+          spacing: AppSpacing.s1,
+          children: [
+            if (selectedFund != null && amount != 0)
+              FundInfluenceCard(
+                fundName: selectedFund!.name,
+                transactionType: transactionType,
+                influenceAmount: amount,
+                influencePercent: 10000
+              ),
+            if (transactionType == TransactionType.income && selectedFund == null && amount != 0)
+              for (final fund in funds)
+                if (fund.distributionPercent != 0)
+                  FundInfluenceCard(
+                    fundName: fund.name,
+                    influenceAmount: (amount / 10000 * fund.distributionPercent).round(),
+                    influencePercent: fund.distributionPercent,
+                    transactionType: transactionType
+                  ),
+          ],
+        ),
       ],
     );
   }
