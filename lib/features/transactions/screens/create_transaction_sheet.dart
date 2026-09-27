@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/formatters/amount_input_formatter.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
@@ -24,6 +29,7 @@ class _CreateTransactionSheetState
   final _amountController = TextEditingController();
   final _amountFocus = FocusNode();
   String? _amountError;
+  List<Fund>? _funds;
 
   TransactionType _type = TransactionType.expense;
 
@@ -31,6 +37,7 @@ class _CreateTransactionSheetState
   void initState() {
     super.initState();
     _amountFocus.addListener(_onAmountFocusChange);
+    unawaited(_getFunds());
   }
 
   @override
@@ -39,6 +46,19 @@ class _CreateTransactionSheetState
     _amountFocus.dispose();
     _amountController.dispose();
     super.dispose();
+  }
+
+  Future<void> _getFunds() async {
+    final repo = ref.read(fundRepositoryProvider);
+    final result = await repo.get(includeBalance: true);
+    switch (result) {
+      case Success(value: final successFunds):
+        if (!mounted) return;
+        setState(() => _funds = successFunds);
+      case Failure():
+        if (!mounted) return;
+        setState(() => _funds = []);
+    }
   }
 
   void _onAmountFocusChange() {
@@ -107,6 +127,7 @@ class _CreateTransactionSheetState
         Flexible(
           child: SingleChildScrollView(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.s4,
               children: [
                 AppSegmentedControl(
@@ -129,7 +150,7 @@ class _CreateTransactionSheetState
                   inputFormatters: [AmountInputFormatter()],
                   errorText: _amountError,
                 ),
-                FundChoice(),
+                FundChoice(funds: _funds ?? []),
               ],
             ),
           ),

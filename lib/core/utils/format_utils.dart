@@ -10,7 +10,7 @@ class FormatUtils {
 
     for (int i = 0; i < integerStr.length; i++) {
       if (i > 0 && (integerStr.length - i) % 3 == 0) {
-        buffer.write('0');
+        buffer.write(' ');
       }
       buffer.write(integerStr[i]);
     }

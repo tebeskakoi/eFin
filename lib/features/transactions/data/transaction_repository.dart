@@ -55,7 +55,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
           ..uuid = const Uuid().v4()
           ..transactionId = transaction.uuid
           ..fundId = funds.first.uuid
-          ..amount = 0,
+          ..amount = txType == TransactionType.income ? amount : -amount,
       ];
 
       return await safeWrite(

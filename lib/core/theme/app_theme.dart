@@ -148,5 +148,25 @@ class AppTheme {
         horizontal: AppSpacing.s4,
       ),
     ),
+
+    chipTheme: ChipThemeData(
+      color: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return AppColors.primary;
+        }
+        return AppColors.bgActions;
+      }),
+      elevation: 0,
+      pressElevation: 0,
+      shape: StadiumBorder(),
+      side: BorderSide.none,
+      labelPadding: EdgeInsets.symmetric(
+        vertical: AppSpacing.s2,
+        horizontal: AppSpacing.s4
+      ),
+      labelStyle: AppTypography.caption.copyWith(color: AppColors.textPrimary),
+      secondaryLabelStyle: AppTypography.captionBold.copyWith(color: AppColors.textPrimary),
+      showCheckmark: false,
+    ),
   );
 }
