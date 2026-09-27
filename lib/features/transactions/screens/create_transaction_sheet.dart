@@ -30,7 +30,7 @@ class _CreateTransactionSheetState
   final _amountFocus = FocusNode();
   String? _amountError;
   List<Fund>? _funds;
-  String? _uuidSelectedFund;
+  Fund? _selectedFund;
 
   TransactionType _type = TransactionType.expense;
 
@@ -38,6 +38,7 @@ class _CreateTransactionSheetState
   void initState() {
     super.initState();
     _amountFocus.addListener(_onAmountFocusChange);
+    _amountController.addListener(() => setState(() => {}));
     unawaited(_getFunds());
   }
 
@@ -91,14 +92,14 @@ class _CreateTransactionSheetState
       setState(() => _amountError = 'Введите положительную сумму');
       return;
     }
-    if (_uuidSelectedFund == null) return;
+    if (_selectedFund == null) return;
 
     final error = await ref
         .read(transactionRepositoryProvider)
         .create(
           txType: _type,
           amount: amount,
-          fundUuid: _uuidSelectedFund!,
+          fundUuid: _selectedFund!.uuid,
         );
 
     if (!mounted) return;
@@ -157,9 +158,11 @@ class _CreateTransactionSheetState
                   errorText: _amountError,
                 ),
                 FundChoice(
+                  onChoice: (fund) => setState(() => _selectedFund = fund),
+                  transactionType: _type,
+                  amount: _parseAmount(_amountController.text) ?? 0,
                   funds: _funds ?? [],
-                  onChoice: (p0) => setState(() => _uuidSelectedFund = p0),
-                  uuidSelectedFund: _uuidSelectedFund,
+                  selectedFund: _selectedFund,
                 ),
               ],
             ),

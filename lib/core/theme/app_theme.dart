@@ -13,6 +13,7 @@ class AppTheme {
     brightness: Brightness.light,
     fontFamily: AppTypography.fontFamily,
     extensions: [AppCustomColors.light],
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
 
     // Цвета
     colorScheme: const ColorScheme.light(
@@ -160,9 +161,13 @@ class AppTheme {
       pressElevation: 0,
       shape: StadiumBorder(),
       side: BorderSide.none,
-      labelPadding: EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: AppSpacing.s2,
         horizontal: AppSpacing.s4
+      ),
+      labelPadding: EdgeInsets.symmetric(
+        vertical: AppSpacing.s0,
+        horizontal: AppSpacing.s0
       ),
       labelStyle: AppTypography.caption.copyWith(color: AppColors.textPrimary),
       secondaryLabelStyle: AppTypography.captionBold.copyWith(color: AppColors.textPrimary),
