@@ -6,6 +6,7 @@ import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
+import 'package:efin/shared/widgets/fund_choice.dart';
 import 'package:efin/shared/widgets/modal_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,6 +129,7 @@ class _CreateTransactionSheetState
                   inputFormatters: [AmountInputFormatter()],
                   errorText: _amountError,
                 ),
+                FundChoice(),
               ],
             ),
           ),
