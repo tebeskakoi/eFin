@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 enum NavTab {
-  funds(Icons.account_balance_rounded, 'Фонды');
+  home(Icons.home_rounded, 'Главная', '/home'),
+  funds(Icons.account_balance_rounded, 'Фонды', '/funds');
 
-  const NavTab(this.icon, this.label);
+  const NavTab(this.icon, this.label, this.path);
 
   final IconData icon;
   final String label;
+  final String path;  
 }

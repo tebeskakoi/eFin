@@ -6,6 +6,7 @@ import 'package:efin/shared/widgets/bottom_nav_bar.dart';
 import 'package:efin/shared/widgets/section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'create_fund_sheet.dart';
 
@@ -17,8 +18,6 @@ class FundsScreen extends ConsumerStatefulWidget {
 }
 
 class _FundsScreenState extends ConsumerState<FundsScreen> {
-  NavTab _currentTab = NavTab.funds;
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -71,9 +70,9 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
             right: AppSpacing.s4,
           ),
           child: BottomNavBar(
-            currentTab: _currentTab,
+            currentTab: NavTab.funds,
             onTabSelected: (tab) {
-              setState(() => _currentTab = tab);
+              context.go(tab.path);
             },
           ),
         ),

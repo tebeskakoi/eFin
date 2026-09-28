@@ -28,7 +28,7 @@ class BottomNavItem extends StatelessWidget {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          color: Colors.transparent,
+          color: isActive ? colors.bgSelectedBottomMenu : Colors.transparent,
           borderRadius: AppRadii.fullAll,
         ),
         child: Column(
