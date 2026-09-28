@@ -9,11 +9,13 @@ import 'fund_card.dart';
 class FundsGrid extends StatelessWidget {
   final List<Fund> funds;
   final double gap;
+  final void Function(Fund)? onTapCard;
 
   const FundsGrid({
     super.key,
     required this.funds,
     this.gap = AppSpacing.s2,
+    this.onTapCard,
   });
 
   @override
@@ -59,7 +61,11 @@ class FundsGrid extends StatelessWidget {
           children: [
             for (var i = 0; i < rows.length; i++) ...[
               if (i > 0) SizedBox(height: gap),
-              _GridRow(children: rows[i], gap: gap),
+              _GridRow(
+                children: rows[i],
+                gap: gap,
+                onTapCard: (fund) => onTapCard != null ? onTapCard!(fund) : null
+              ),
             ],
           ],
         );
@@ -100,14 +106,22 @@ class FundsGrid extends StatelessWidget {
 class _GridRow extends StatelessWidget {
   final List<(Fund, bool)> children;
   final double gap;
+  final void Function(Fund)? onTapCard;
 
-  const _GridRow({required this.children, required this.gap});
+  const _GridRow({
+    required this.children,
+    required this.gap,
+    this.onTapCard,
+  });
 
   @override
   Widget build(BuildContext context) {
     // Один элемент — растягиваем на всю ширину
     if (children.length == 1) {
-      return FundCard(fund: children.first.$1);
+      return FundCard(
+        fund: children.first.$1,
+        onTap: onTapCard != null ? (fund) => onTapCard!(fund) : null,
+      );
     }
 
     // Два — каждый по половине через Expanded
@@ -116,7 +130,10 @@ class _GridRow extends StatelessWidget {
       children: [
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) SizedBox(width: gap),
-          Expanded(child: FundCard(fund: children[i].$1)),
+          Expanded(child: FundCard(
+            fund: children[i].$1,
+            onTap: onTapCard != null ? (fund) => onTapCard!(fund) : null,
+          )),
         ],
       ],
     );

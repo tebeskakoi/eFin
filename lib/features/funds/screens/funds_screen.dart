@@ -1,6 +1,8 @@
 import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
+import 'package:efin/features/funds/screens/fund_sheet.dart';
 import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
 import 'package:efin/shared/widgets/app_fab.dart';
 import 'package:efin/shared/widgets/bottom_nav_bar.dart';
@@ -66,7 +68,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
                 data: (funds) {
                   funds.sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
 
-                  return FundsGrid(funds: funds);
+                  return FundsGrid(funds: funds, onTapCard: (fund) => _showFundSheet(fund));
                 },
                 error: (e, _) => const Text('Ошибка загрузки'),
                 loading: () => const CircularProgressIndicator(),
@@ -108,6 +110,14 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) => const CreateTransactionSheet(),
+    );
+  }
+
+  void _showFundSheet(Fund fund) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const FundSheet(),
     );
   }
 }
