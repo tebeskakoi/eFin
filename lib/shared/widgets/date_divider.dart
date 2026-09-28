@@ -22,7 +22,20 @@ class DateDivider extends StatelessWidget {
         spacing: AppSpacing.s2,
         children: [
           Text(
-            '22 апреля 2026',
+            '${dateTime.day} ${[
+              'января',
+              'февраля',
+              'марта',
+              'апреля',
+              'мая',
+              'июня',
+              'июля',
+              'августа',
+              'сентября',
+              'октября',
+              'ноября',
+              'декабря',
+            ][dateTime.month - 1]} ${dateTime.year}',
             style: AppTypography.caption.copyWith(color: colors.textSecondary),
           ),
           Expanded(

@@ -12,6 +12,7 @@ import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
+import 'package:efin/features/transactions/data/transactions_list_provider.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
 import 'package:efin/shared/widgets/categories_choice.dart';
@@ -221,6 +222,7 @@ class _CreateTransactionSheetState
 
     ref.invalidate(totalBalanceProvider);
     ref.invalidate(fundsListProvider);
+    ref.invalidate(transactionsListProvider);
     Navigator.of(context).pop();
   }
 
