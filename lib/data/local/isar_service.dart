@@ -108,8 +108,78 @@ class IsarService {
     });
   }
 
-  Future<List<Transaction>> getTransactions(String workspaceId) async {
-    return _isar.transactions.where().workspaceIdEqualTo(workspaceId).findAll();
+  Future<List<Transaction>> getTransactions(
+    String workspaceId, {
+    int? limit,
+    TransactionEnrich enrich = TransactionEnrich.none,
+  }) async {
+    final base = _isar.transactions.where().workspaceIdEqualTo(workspaceId).sortByDateDesc();
+    if (limit != null) base.limit(limit);
+    final transactions = await base.findAll();
+
+    if (transactions.isEmpty) return transactions;
+
+    if (enrich.categoryName) {
+      await _fillCategoryNames(transactions);
+    }
+    if (enrich.fundsName) {
+      await _fillFundsNames(transactions);
+    }
+
+    return transactions;
+  }
+
+  Future<void> _fillCategoryNames(List<Transaction> transactions) async {
+    final ids = transactions
+        .map((t) => t.categoryId)
+        .whereType<String>()
+        .toSet()
+        .toList();
+    if (ids.isEmpty) return;
+
+    final categories = await _isar.categorys
+        .where()
+        .anyOf(ids, (q, uuid) => q.uuidEqualTo(uuid))
+        .findAll();
+
+    final nameById = {for (final c in categories) c.uuid: c.name};
+
+    for (final t in transactions) {
+      t.categoryName = nameById[t.categoryId];
+    }
+  }
+
+  Future<void> _fillFundsNames(List<Transaction> transactions) async {
+  final txIds = transactions.map((t) => t.uuid).toList();
+
+  // 1. Все связи транзакция → фонд одной пачкой
+  final links = await _isar.transactionFunds
+      .where()
+      .anyOf(txIds, (q, id) => q.transactionIdEqualTo(id))
+      .findAll();
+
+  if (links.isEmpty) return;
+
+  // 2. Все нужные фонды одной пачкой
+  final fundIds = links.map((l) => l.fundId).toSet().toList();
+    final funds = await _isar.funds
+        .where()
+        .anyOf(fundIds, (q, id) => q.uuidEqualTo(id))
+        .findAll();
+
+    final nameByFundId = {for (final f in funds) f.uuid: f.name};
+
+    // 3. Собираем имена по transactionId
+    final namesByTxId = <String, List<String>>{};
+    for (final link in links) {
+      final name = nameByFundId[link.fundId];
+      if (name == null) continue;
+      namesByTxId.putIfAbsent(link.transactionId, () => []).add(name);
+    }
+
+    for (final t in transactions) {
+      t.fundsName = namesByTxId[t.uuid];
+    }
   }
 
   Future<List<TransactionFund>> getTransactionFunds(
@@ -138,6 +208,19 @@ class IsarService {
   }) async {
     return _isar.categorys.where().workspaceIdEqualToAnyName(workspaceId).sortByUpdatedAtDesc().limit(limit).findAll();
   }
+}
+
+class TransactionEnrich {
+  final bool categoryName;
+  final bool fundsName;
+
+  const TransactionEnrich({
+    this.categoryName = false,
+    this.fundsName = false,
+  });
+
+  static const none = TransactionEnrich();
+  static const full = TransactionEnrich(categoryName: true, fundsName: true);
 }
 
 final isarServiceProvider = Provider<IsarService>((ref) => IsarService());

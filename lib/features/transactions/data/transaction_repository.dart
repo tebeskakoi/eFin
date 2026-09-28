@@ -137,6 +137,22 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     }
   }
 
+  Future<Result<List<Transaction>>> get({
+    int? limit = 100,
+    TransactionEnrich enrinch = TransactionEnrich.none,
+  }) async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) {
+      return const Failure(TransactionError.emptyActiveWorkspace);
+    }
+
+    try {
+      return Success(await _isarService.getTransactions(workspaceUuid, limit: limit, enrich: enrinch));
+    } catch (_) {
+      return Failure(databaseError);
+    }
+  }
+
   Future<Result<int>> getTotalBalance() async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
