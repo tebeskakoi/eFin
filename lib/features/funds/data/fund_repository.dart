@@ -115,6 +115,43 @@ class FundRepository extends BaseRepository<FundError> {
     }
   }
 
+  Future<FundError?> createSeed() async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) return FundError.emptyActiveWorkspace;
+
+    const initialFundSeeds = <_FundSeed>[
+      _FundSeed('Жильё', 2500),
+      _FundSeed('Продукты', 2000),
+      _FundSeed('Транспорт', 1000),
+      _FundSeed('Развлечения', 1500),
+      _FundSeed('Здоровье', 500),
+      _FundSeed('Одежда', 500),
+      _FundSeed('Накопления', 2000),
+    ];
+
+    try {
+      List<Fund> funds = [];
+      final now = DateTime.now();
+      for (final fundSeed in initialFundSeeds) {
+        funds.add(
+          Fund()
+            ..uuid =const Uuid().v4()
+            ..workspaceId = workspaceUuid
+            ..name = fundSeed.name
+            ..distributionPercent = fundSeed.percent
+            ..createdAt = now
+            ..updatedAt = now
+        );
+      }
+
+      return await safeWrite(
+        () => _isarService.putFunds(funds),
+      );
+    } catch (_) {
+      return databaseError;
+    }
+  }
+
   FundError? _validateInput({required String name, required int percent}) {
     if (name.isEmpty) return FundError.emptyName;
     if (name.length > _maxNameLength) return FundError.nameTooLong;
@@ -154,6 +191,13 @@ class FundRepository extends BaseRepository<FundError> {
 
     return _FundUpdatesApplied(funds: updatedFunds, totalPercent: totalPercent);
   }
+}
+
+class _FundSeed {
+  const _FundSeed(this.name, this.percent);
+
+  final String name;
+  final int percent;
 }
 
 sealed class _FundUpdatesResult {

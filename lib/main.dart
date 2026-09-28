@@ -34,28 +34,8 @@ class AppInitializer {
     await userRepository.create();
     await workspaceRepository.create();
     await accountRepository.create();
-
-    for (final seed in _initialFundSeeds) {
-      await fundRepository.create(name: seed.name, percent: seed.percent);
-    }
+    await fundRepository.createSeed();
   }
-}
-
-const _initialFundSeeds = <_FundSeed>[
-  _FundSeed('Жильё', 2500),
-  _FundSeed('Продукты', 2000),
-  _FundSeed('Транспорт', 1000),
-  _FundSeed('Развлечения', 1500),
-  _FundSeed('Здоровье', 500),
-  _FundSeed('Одежда', 500),
-  _FundSeed('Накопления', 2000),
-];
-
-class _FundSeed {
-  const _FundSeed(this.name, this.percent);
-
-  final String name;
-  final int percent;
 }
 
 void main() async {
