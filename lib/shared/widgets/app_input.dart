@@ -17,6 +17,8 @@ class AppInput extends StatelessWidget {
   final bool enabled;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
+  final bool isCenter;
+  final int? maxLength;
 
   const AppInput({
     super.key,
@@ -32,6 +34,8 @@ class AppInput extends StatelessWidget {
     this.enabled = true,
     this.onChanged,
     this.inputFormatters,
+    this.isCenter = false,
+    this.maxLength,
   });
 
   OutlineInputBorder _errorBorder(AppCustomColors colors) {
@@ -70,6 +74,8 @@ class AppInput extends StatelessWidget {
 
         TextField(
           controller: controller,
+          textAlign: isCenter ? TextAlign.center : TextAlign.start,
+          maxLength: maxLength,
           focusNode: focusNode,
           keyboardType: keyboardType,
           maxLines: maxLines,
@@ -78,6 +84,7 @@ class AppInput extends StatelessWidget {
           inputFormatters: inputFormatters,
           style: AppTypography.textBody.copyWith(color: colors.textPrimary),
           decoration: InputDecoration(
+            counterText: '',
             suffixIcon: suffixText != null
                 ? Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.s4),
