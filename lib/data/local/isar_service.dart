@@ -208,6 +208,22 @@ class IsarService {
   }) async {
     return _isar.categorys.where().workspaceIdEqualToAnyName(workspaceId).sortByUpdatedAtDesc().limit(limit).findAll();
   }
+
+  Future<void> deleteTransaction(String uuid) async {
+    await _write(() async {
+      // Удаляем связи с фондами
+      await _isar.transactionFunds
+          .filter()
+          .transactionIdEqualTo(uuid)
+          .deleteAll();
+
+      // Удаляем саму транзакцию
+      await _isar.transactions
+          .filter()
+          .uuidEqualTo(uuid)
+          .deleteAll();
+    });
+  }
 }
 
 class TransactionEnrich {

@@ -172,6 +172,10 @@ class TransactionRepository extends BaseRepository<TransactionError> {
       return Failure(databaseError);
     }
   }
+
+  Future<void> delete(String uuid) async {
+    await _isarService.deleteTransaction(uuid);
+  }
 }
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
