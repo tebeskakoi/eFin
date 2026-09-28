@@ -11,6 +11,7 @@ import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
+import 'package:efin/shared/widgets/categories_choice.dart';
 import 'package:efin/shared/widgets/date_picker_calendar.dart';
 import 'package:efin/shared/widgets/fund_choice.dart';
 import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
@@ -45,6 +46,7 @@ class _CreateTransactionSheetState
   final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
   final _percentController = TextEditingController();
   final _counterpartyController = TextEditingController();
+  final _categoriesInputController = TextEditingController();
   final _percentFocus = FocusNode();
   DateTime? _dateTimeTransaction;
 
@@ -185,6 +187,7 @@ class _CreateTransactionSheetState
           divisionByFunds: divisionByFunds,
           date: _dateTimeTransaction ?? DateTime.now(),
           counterparty: _counterpartyController.text,
+          category: _categoriesInputController.text.isEmpty ? null : _categoriesInputController.text,
         );
 
     if (!mounted) return;
@@ -280,6 +283,7 @@ class _CreateTransactionSheetState
                   selectedFund: _selectedFund,
                   destributionFunds: _destributionFunds,
                 ),
+                CategoriesChoice(controller: _categoriesInputController),
                 DatePickerCalendar(onDateChanged: (dateTime) => _dateTimeTransaction = dateTime),
               ],
             ),

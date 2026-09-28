@@ -25,6 +25,7 @@ class IsarService {
       FundSchema,
       TransactionSchema,
       TransactionFundSchema,
+      CategorySchema,
     ], directory: dir.path);
   }
 

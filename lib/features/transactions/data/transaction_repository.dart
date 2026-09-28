@@ -6,6 +6,7 @@ import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
 import 'package:efin/data/local/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -68,16 +69,20 @@ class TransactionRepository extends BaseRepository<TransactionError> {
       if (accounts.isEmpty) return TransactionError.databaseError;
 
       final now = DateTime.now();
-      Category? cat;
 
+      Category? cat;
       if (category != null) {
-        cat = (await _isarService.getCategory(workspaceUuid, category))
-          ?? Category()
+        final trimmed = category.trim();
+        cat = await _isarService.getCategory(workspaceUuid, trimmed);
+        if (cat == null) {
+          cat = Category()
             ..uuid = const Uuid().v4()
             ..workspaceId = workspaceUuid
-            ..name = category
+            ..name = trimmed
             ..createdAt = now
             ..updatedAt = now;
+          await safeWrite(() => _isarService.putCategory(cat!));
+        }
       }
 
       final transaction = Transaction()
@@ -103,12 +108,13 @@ class TransactionRepository extends BaseRepository<TransactionError> {
             ..amount = (txType == TransactionType.expense ? -1 : 1) * ((amount * divisionByFund.value) ~/ 10000)
         );
       }
-
+      if (cat != null) await safeWrite(() => _isarService.putCategory(cat!..updatedAt = now));
       return await safeWrite(
         () =>
             _isarService.putTransactionWithFunds(transaction, transactionFunds),
       );
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('create transaction failed: $e\n$st');
       return databaseError;
     }
   }
