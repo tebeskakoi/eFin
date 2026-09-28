@@ -5,6 +5,7 @@ import 'package:efin/features/user/data/user_repository.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/router/app_router.dart';
@@ -59,6 +60,7 @@ class _FundSeed {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('ru_RU', null);
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
     overrides: [

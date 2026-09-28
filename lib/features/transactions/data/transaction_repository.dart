@@ -30,6 +30,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     required TransactionType txType,
     required int amount,
     required Map<String, int> divisionByFunds,
+    required DateTime date,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
@@ -65,7 +66,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..amount = amount
         ..currencyCode = 'RUB'
         ..accountId = accounts.first.uuid
-        ..date = now
+        ..date = date
         ..createdAt = now
         ..updatedAt = now;
 
