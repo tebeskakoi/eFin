@@ -5,6 +5,7 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/format_utils.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/features/funds/screens/create_fund_sheet.dart';
 import 'package:flutter/material.dart';
 
 class FundSheet extends StatelessWidget {
@@ -14,6 +15,18 @@ class FundSheet extends StatelessWidget {
     super.key,
     required this.fund,
   });
+
+  void _showEditFundSheet(BuildContext context) async {
+    Navigator.of(context).pop();
+    await Future.delayed(Duration.zero);
+    if (context.mounted) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (context) => CreateFundSheet(editingFund: fund),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +93,7 @@ class FundSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () => _showEditFundSheet(context),
                   child: Column(
                     children: [
                       Icon(Icons.create_rounded),

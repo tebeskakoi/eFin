@@ -12,6 +12,7 @@ enum FundError {
   percentOutOfRange,
   emptyActiveWorkspace,
   overallPercentNot100,
+  fundNotFound,
   databaseError,
 }
 
@@ -108,6 +109,63 @@ class FundRepository extends BaseRepository<FundError> {
 
           return await safeWrite(
             () => _isarService.putFunds([...funds, newFund]),
+          );
+      }
+    } catch (_) {
+      return databaseError;
+    }
+  }
+
+  Future<FundError?> edit({
+    required String uuid,
+    required String name,
+    required int percent,
+    List<FundPercentUpdate> updates = const [],
+  }) async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) return FundError.emptyActiveWorkspace;
+
+    final trimmedName = name.trim();
+    final validationError = _validateInput(name: trimmedName, percent: percent);
+    if (validationError != null) return validationError;
+
+    try {
+      final existingFunds = await _isarService.getFunds(
+        workspaceId: workspaceUuid,
+      );
+
+      final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
+      if (targetIndex == -1) return FundError.fundNotFound;
+      final target = existingFunds[targetIndex];
+
+      final updatesByUuid = {
+        for (final update in updates) update.uuid: update.percent,
+      };
+
+      final otherFunds = existingFunds.where((f) => f.uuid != uuid).toList();
+      final updateResult = _applyUpdates(
+        funds: otherFunds,
+        updates: updatesByUuid,
+        newFundPercent: percent,
+      );
+
+      switch (updateResult) {
+        case _FundUpdatesInvalid(:final error):
+          return error;
+        case _FundUpdatesApplied(:final funds, :final totalPercent):
+          if (totalPercent != _maxPercent) {
+            return FundError.overallPercentNot100;
+          }
+
+          final now = DateTime.now();
+          final updatedTarget = target.copyWith(
+            name: trimmedName,
+            distributionPercent: percent,
+            updatedAt: now,
+          );
+
+          return await safeWrite(
+            () => _isarService.putFunds([...funds, updatedTarget]),
           );
       }
     } catch (_) {

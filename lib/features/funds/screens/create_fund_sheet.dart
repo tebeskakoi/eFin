@@ -13,7 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreateFundSheet extends ConsumerStatefulWidget {
-  const CreateFundSheet({super.key});
+  final Fund? editingFund;
+
+  const CreateFundSheet({super.key, this.editingFund});
 
   @override
   ConsumerState<CreateFundSheet> createState() => _CreateFundSheetState();
@@ -29,12 +31,23 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   String? _percentError;
 
   int _step = 0;
+  int? _originalPercent;
   List<Fund> _existingFunds = [];
   final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
+
+  bool get _isEditing => widget.editingFund != null;
 
   @override
   void initState() {
     super.initState();
+
+    if (widget.editingFund != null) {
+      _nameController.text = widget.editingFund!.name;
+      _percentController.text =
+          ScaledDecimal.format(widget.editingFund!.distributionPercent);
+      _originalPercent = widget.editingFund!.distributionPercent;
+    }
+
     _percentController.addListener(_onPercentChanged);
     _percentFocus.addListener(_onPercentFocusChanged);
   }
@@ -116,7 +129,20 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     }
 
     final repo = ref.read(fundRepositoryProvider);
-    final error = await repo.create(name: name, percent: percent);
+
+    final FundError? error;
+    if (_isEditing) {
+      error = await repo.edit(
+        uuid: widget.editingFund!.uuid,
+        name: name,
+        percent: percent
+      );
+    } else {
+      error = await repo.create(
+        name: name,
+        percent: percent,
+      );
+    }
 
     if (!mounted) return;
 
@@ -158,7 +184,9 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     final List<Fund> existing;
     switch (result) {
       case Success(value: final funds):
-        existing = List.of(funds);
+        existing = funds
+            .where((f) => f.uuid != widget.editingFund?.uuid)
+            .toList();
       case Failure():
         return;
     }
@@ -194,11 +222,22 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     }
 
     final repo = ref.read(fundRepositoryProvider);
-    final error = await repo.create(
-      name: name,
-      percent: percent,
-      updates: updates,
-    );
+
+    final FundError? error;
+    if (_isEditing) {
+      error = await repo.edit(
+        uuid: widget.editingFund!.uuid,
+        name: name,
+        percent: percent,
+        updates: updates,
+      );
+    } else {
+      error = await repo.create(
+        name: name,
+        percent: percent,
+        updates: updates,
+      );
+    }
 
     if (!mounted) return;
     if (error != null) return;
@@ -217,7 +256,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Создание фонда', style: AppTypography.textH1),
+        Text(
+          _isEditing ? 'Редактирование фонда' : 'Создание фонда',
+          style: AppTypography.textH1
+        ),
         const SizedBox(height: AppSpacing.s3),
         Flexible(
           child: SingleChildScrollView(
@@ -252,14 +294,22 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         const SizedBox(height: AppSpacing.s4),
         ElevatedButton(
           onPressed: _onContinue,
-          child:
-              _percentController.text.trim().isEmpty ||
-                  _parsePercent(_percentController.text) == 0
-              ? Text('Создать')
-              : Text('Продолжить'),
+          child: Text(_continueButtonLabel()),
         ),
       ],
     );
+  }
+
+  String _continueButtonLabel() {
+    final text = _percentController.text.trim();
+    if (text.isEmpty) return _isEditing ? 'Сохранить' : 'Создать';
+
+    final parsed = _parsePercent(text);
+
+    if (_isEditing) {
+      return parsed == _originalPercent ? 'Сохранить' : 'Продолжить';
+    }
+    return parsed == 0 ? 'Создать' : 'Продолжить';
   }
 
   Widget _buildStep1() {
@@ -310,7 +360,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
         ElevatedButton(
           onPressed: sumValid ? _onCreateWithRedistribution : null,
-          child: const Text('Создать фонд'),
+          child: Text(_isEditing ? 'Сохранить' : 'Создать фонд'),
         ),
       ],
     );
