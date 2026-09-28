@@ -16,6 +16,7 @@ enum TransactionError {
   emptyDivisionByFunds,
   overallPercentNot100,
   percentNotPositive,
+  emptyCounterparty,
   databaseError,
 }
 
@@ -31,6 +32,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     required int amount,
     required Map<String, int> divisionByFunds,
     required DateTime date,
+    required String counterparty,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
@@ -38,6 +40,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     if (amount < 1) return TransactionError.amountLessZero;
     if (amount > 99999999999999) return TransactionError.amountTooLarge;
     if (divisionByFunds.isEmpty) return TransactionError.emptyDivisionByFunds;
+    if (counterparty.isEmpty) return TransactionError.emptyCounterparty;
 
     int sumPercent = 0;
     for (final i in divisionByFunds.values) {
@@ -65,6 +68,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..type = txType
         ..amount = amount
         ..currencyCode = 'RUB'
+        ..counterparty = counterparty
         ..accountId = accounts.first.uuid
         ..date = date
         ..createdAt = now

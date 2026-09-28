@@ -35,6 +35,7 @@ class _CreateTransactionSheetState
   final _amountController = TextEditingController();
   final _amountFocus = FocusNode();
   String? _amountError;
+  String? _counterpartyError;
   List<Fund>? _funds;
   final List<Fund> _destributionFunds = [];
   Fund? _selectedFund;
@@ -43,6 +44,7 @@ class _CreateTransactionSheetState
   TransactionType _type = TransactionType.expense;
   final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
   final _percentController = TextEditingController();
+  final _counterpartyController = TextEditingController();
   final _percentFocus = FocusNode();
   DateTime? _dateTimeTransaction;
 
@@ -151,6 +153,10 @@ class _CreateTransactionSheetState
       setState(() => _amountError = 'Введите положительную сумму');
       return;
     }
+    if (_counterpartyController.text.isEmpty) {
+      setState(() => _counterpartyError = 'Введите контрагента');
+      return;
+    }
     if (_selectedFund == null && _type != TransactionType.income && _destributionFunds.isEmpty) return;
 
     final Map<String, int> divisionByFunds = {};
@@ -178,6 +184,7 @@ class _CreateTransactionSheetState
           amount: amount,
           divisionByFunds: divisionByFunds,
           date: _dateTimeTransaction ?? DateTime.now(),
+          counterparty: _counterpartyController.text,
         );
 
     if (!mounted) return;
@@ -256,6 +263,13 @@ class _CreateTransactionSheetState
                   ),
                   inputFormatters: [AmountInputFormatter()],
                   errorText: _amountError,
+                ),
+                AppInput(
+                  label: 'Контрагент',
+                  description: 'В чью пользу был совершён расход. Это может быть организация или человек',
+                  controller: _counterpartyController,
+                  hintText: 'Введите текст',
+                  errorText: _counterpartyError,
                 ),
                 FundChoice(
                   onChoice: (fund) => setState(() => _selectedFund = fund),
