@@ -117,7 +117,8 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) => const FundSheet(),
+      showDragHandle: false,
+      builder: (context) => FundSheet(fund: fund),
     );
   }
 }

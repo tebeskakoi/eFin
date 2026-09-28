@@ -23,6 +23,7 @@ class FundCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap != null ? () => onTap!(fund) : null,
+      radius: AppRadii.md,
       child: Container(
         padding: EdgeInsets.symmetric(
           vertical: AppSpacing.s3,

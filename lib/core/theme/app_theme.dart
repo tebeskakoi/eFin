@@ -185,6 +185,25 @@ class AppTheme {
         textStyle: AppTypography.buttonSmall,
         alignment: Alignment.center,
       ),
+    ),
+
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.textPrimary,
+        overlayColor: AppColors.secondary,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        side: BorderSide(
+          color: AppColors.primary,
+          width: 1.0,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
+        elevation: 0,
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s3),
+        iconSize: 32,
+        textStyle: AppTypography.buttonSmall,
+        alignment: AlignmentGeometry.center,
+      ),
     )
   );
 }
