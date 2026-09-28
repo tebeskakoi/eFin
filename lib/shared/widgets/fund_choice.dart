@@ -58,9 +58,20 @@ class FundChoice extends StatelessWidget {
                 ),
               for (final fund in sortedFunds)
                 ChoiceChip(
-                  label: Text("${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽"),
+                  label: Text(
+                    "${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽",
+                    style: AppTypography.caption.copyWith(
+                      color: (fund.balance ?? 0) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.bgPrimary : colors.textPrimary
+                    ),
+                  ),
                   selected: selectedFund != null && selectedFund!.uuid == fund.uuid,
                   onSelected: (_) => onChoice(fund),
+                  color: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return colors.primary;
+                    }
+                    return (fund.balance ?? 0) < 0 ? colors.negative : colors.bgActions;
+                  }),
                 )
             ],
           ),

@@ -47,7 +47,8 @@ class FundCard extends StatelessWidget {
           ),
           Text(
             '${FormatUtils.formatAmount(fund.balance ?? 0)} ₽',
-            style: AppTypography.numberLarge,
+            style: AppTypography.numberLarge
+                .copyWith(color: (fund.balance ?? 0) < 0 ? colors.negative : colors.textPrimary),
           )
         ],
       ),
