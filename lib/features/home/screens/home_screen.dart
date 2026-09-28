@@ -4,9 +4,12 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/format_utils.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
+import 'package:efin/features/transactions/data/transactions_list_provider.dart';
 import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
 import 'package:efin/shared/widgets/app_fab.dart';
 import 'package:efin/shared/widgets/bottom_nav_bar.dart';
+import 'package:efin/shared/widgets/section_header.dart';
+import 'package:efin/shared/widgets/transaction_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +20,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balanceAsync = ref.watch(totalBalanceProvider);
+    final transactionsListAsync = ref.watch(transactionsListProvider);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -62,6 +66,57 @@ class HomeScreen extends ConsumerWidget {
                       error: (e, _) => const Text('Ошибка загрузки'),
                     ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: AppSpacing.s4,
+                  right: AppSpacing.s4,
+                  bottom: AppSpacing.s16 * 3,
+                  top: AppSpacing.s4,
+                ),
+                child: Column(
+                  children: [
+                    SectionHeader(
+                      label: "Последние операции",
+                      actions: [
+                        SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: InkWell(
+                            onTap: () => context.go('/transactions'),
+                            splashColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            focusColor: Colors.transparent,
+                            hoverColor: Colors.transparent,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Icon(Icons.east_rounded)
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s1),
+                    transactionsListAsync.when(
+                      data: (transactions) {
+                        final items = <Widget>[];
+
+                        for (final tx in transactions) {
+                          items.add(TransactionRow(transaction: tx));
+                          if (items.length == 5) break;
+                        }
+
+                        final transactionsColumn = Column(
+                          spacing: AppSpacing.s2,
+                          children: items,
+                        );
+                        return transactionsColumn;
+                      },
+                      loading: () => const CircularProgressIndicator(),
+                      error: (e, _) => const Text('Ошибка загрузки'),
+                    ),
+                  ]
                 ),
               ),
             ],
