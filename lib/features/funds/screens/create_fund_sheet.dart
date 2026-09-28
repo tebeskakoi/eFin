@@ -5,6 +5,7 @@ import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
+import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
 import 'package:efin/shared/widgets/modal_form_sheet.dart';
@@ -145,6 +146,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     if (error != null) return;
 
+    ref.invalidate(fundsListProvider);
     Navigator.of(context).pop();
   }
 
@@ -201,6 +203,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     if (!mounted) return;
     if (error != null) return;
 
+    ref.invalidate(fundsListProvider);
     Navigator.of(context).pop();
   }
 
