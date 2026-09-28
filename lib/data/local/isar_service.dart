@@ -108,6 +108,10 @@ class IsarService {
     });
   }
 
+  Future<List<Transaction>> getTransactions(String workspaceId) async {
+    return _isar.transactions.where().workspaceIdEqualTo(workspaceId).findAll();
+  }
+
   Future<List<TransactionFund>> getTransactionFunds(
     List<String> fundIds,
   ) async {

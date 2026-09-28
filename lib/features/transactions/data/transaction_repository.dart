@@ -136,6 +136,26 @@ class TransactionRepository extends BaseRepository<TransactionError> {
       return Failure(databaseError);
     }
   }
+
+  Future<Result<int>> getTotalBalance() async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) {
+      return const Failure(TransactionError.emptyActiveWorkspace);
+    }
+
+    try {
+      int totalBalance = 0;
+
+      final transactions = await _isarService.getTransactions(workspaceUuid);
+      for (final transaction in transactions) {
+        totalBalance += (transaction.type == TransactionType.expense ? -1 : 1) * transaction.amount;
+      }
+
+      return Success(totalBalance);
+    } catch (_) {
+      return Failure(databaseError);
+    }
+  }
 }
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {

@@ -9,6 +9,7 @@ import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/data/local/models/category.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
+import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/app_segmented_control.dart';
@@ -217,6 +218,7 @@ class _CreateTransactionSheetState
     }
     if (error != null) return;
 
+    ref.invalidate(totalBalanceProvider);
     Navigator.of(context).pop();
   }
 
