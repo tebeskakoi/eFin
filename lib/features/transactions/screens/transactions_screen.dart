@@ -27,6 +27,7 @@ class TransactionsScreen extends ConsumerWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s2,
             children: [],
           ),
         ),
