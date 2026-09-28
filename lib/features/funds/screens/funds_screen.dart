@@ -33,6 +33,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
             top: AppSpacing.s2,
           ),
           child: Column(
+            spacing: AppSpacing.s2,
             children: [
               SectionHeader(
                 label: "Активные фонды",
@@ -55,7 +56,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
                     ),
                   ),
                 ],
-              ),
+              )
             ],
           ),
         ),
