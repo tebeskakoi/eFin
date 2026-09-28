@@ -1,4 +1,5 @@
 import 'package:efin/data/local/models/account.dart';
+import 'package:efin/data/local/models/category.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
@@ -115,6 +116,16 @@ class IsarService {
         .where()
         .anyOf(fundIds, (q, id) => q.fundIdEqualTo(id))
         .findAll();
+  }
+
+  Future<void> putCategory(Category category) async {
+    await _write(() async {
+      await _isar.categorys.put(category);
+    });
+  }
+
+  Future<Category?> getCategory(String workspaceId, String name) async {
+    return _isar.categorys.where().workspaceIdNameEqualTo(workspaceId, name).findFirst();
   }
 }
 

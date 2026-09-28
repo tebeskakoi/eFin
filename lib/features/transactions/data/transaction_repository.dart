@@ -1,5 +1,6 @@
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/models/category.dart' show Category;
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
@@ -17,6 +18,8 @@ enum TransactionError {
   overallPercentNot100,
   percentNotPositive,
   emptyCounterparty,
+  emptyCategory,
+  categoryTooLarge,
   databaseError,
 }
 
@@ -33,6 +36,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     required Map<String, int> divisionByFunds,
     required DateTime date,
     required String counterparty,
+    String? category,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
@@ -41,6 +45,8 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     if (amount > 99999999999999) return TransactionError.amountTooLarge;
     if (divisionByFunds.isEmpty) return TransactionError.emptyDivisionByFunds;
     if (counterparty.isEmpty) return TransactionError.emptyCounterparty;
+    if (category != null && category.isEmpty) return TransactionError.emptyCategory;
+    if (category != null && category.length > 50) return TransactionError.categoryTooLarge;
 
     int sumPercent = 0;
     for (final i in divisionByFunds.values) {
@@ -62,6 +68,18 @@ class TransactionRepository extends BaseRepository<TransactionError> {
       if (accounts.isEmpty) return TransactionError.databaseError;
 
       final now = DateTime.now();
+      Category? cat;
+
+      if (category != null) {
+        cat = (await _isarService.getCategory(workspaceUuid, category))
+          ?? Category()
+            ..uuid = const Uuid().v4()
+            ..workspaceId = workspaceUuid
+            ..name = category
+            ..createdAt = now
+            ..updatedAt = now;
+      }
+
       final transaction = Transaction()
         ..uuid = const Uuid().v4()
         ..workspaceId = workspaceUuid
@@ -70,6 +88,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
         ..currencyCode = 'RUB'
         ..counterparty = counterparty
         ..accountId = accounts.first.uuid
+        ..categoryId = cat?.uuid
         ..date = date
         ..createdAt = now
         ..updatedAt = now;
