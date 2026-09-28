@@ -19,6 +19,12 @@ class TransactionsScreen extends ConsumerWidget {
         extendBody: true,
         appBar: AppBar(title: const Text('Операции')),
         body: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            left: AppSpacing.s4,
+            right: AppSpacing.s4,
+            top: AppSpacing.s2,
+            bottom: AppSpacing.s16 * 3
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [],

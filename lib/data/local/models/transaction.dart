@@ -51,6 +51,12 @@ class Transaction {
 
   bool isExcludedFromStats = false;
 
+  @ignore
+  String? categoryName;
+
+  @ignore
+  List<String>? fundsName;
+
   late DateTime createdAt;
 
   late DateTime updatedAt;
