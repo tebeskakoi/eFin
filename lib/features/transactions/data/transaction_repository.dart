@@ -1,4 +1,5 @@
 import 'package:efin/core/enums/transaction_type.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/data/local/isar_service.dart';
 import 'package:efin/data/local/models/category.dart' show Category;
 import 'package:efin/data/local/models/fund.dart';
@@ -116,6 +117,23 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     } catch (e, st) {
       debugPrint('create transaction failed: $e\n$st');
       return databaseError;
+    }
+  }
+
+  Future<Result<List<Category>>> getCategories({
+    int limit = 100,
+  }) async {
+    final workspaceUuid = _prefs.activeWorkspaceUuid;
+    if (workspaceUuid == null) {
+      return const Failure(TransactionError.emptyActiveWorkspace);
+    }
+
+    try {
+      final categories = await _isarService.getCategories(workspaceUuid, limit: limit);
+
+      return Success(categories);
+    } catch (_) {
+      return Failure(databaseError);
     }
   }
 }

@@ -6,6 +6,7 @@ import 'package:efin/core/result.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/data/local/models/category.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
@@ -38,6 +39,7 @@ class _CreateTransactionSheetState
   String? _amountError;
   String? _counterpartyError;
   List<Fund>? _funds;
+  List<Category>? _categories;
   final List<Fund> _destributionFunds = [];
   Fund? _selectedFund;
   CreateTransactionViews _currentView = CreateTransactionViews.incomeAndExpenses;
@@ -57,7 +59,7 @@ class _CreateTransactionSheetState
     _percentController.addListener(_onPercentChanged);
     _percentFocus.addListener(_onPercentFocusChanged);
     _amountController.addListener(() => setState(() => {}));
-    unawaited(_getFunds());
+    unawaited(_getFundsAndCategories());
   }
 
   @override
@@ -107,7 +109,7 @@ class _CreateTransactionSheetState
     return ScaledDecimal.parse(text, emptyValue: 0, minimum: 0, maximum: 100);
   }
 
-  Future<void> _getFunds() async {
+  Future<void> _getFundsAndCategories() async {
     final repo = ref.read(fundRepositoryProvider);
     final result = await repo.get(includeBalance: true);
     switch (result) {
@@ -123,6 +125,17 @@ class _CreateTransactionSheetState
       _existingFundInputs[fund.uuid] = _ExistingFundPercentInput(
         onChanged: _onPercentChanged,
       );
+    }
+
+    final repoCat = ref.read(transactionRepositoryProvider);
+    final resultCat = await repoCat.getCategories(limit: 5);
+    switch (resultCat) {
+      case Success(value: final succesCategories):
+        if (!mounted) return;
+        setState(() => _categories = succesCategories);
+      case Failure():
+        if (!mounted) return;
+        setState(() => _categories = []);
     }
   }
 
@@ -283,7 +296,10 @@ class _CreateTransactionSheetState
                   selectedFund: _selectedFund,
                   destributionFunds: _destributionFunds,
                 ),
-                CategoriesChoice(controller: _categoriesInputController),
+                CategoriesChoice(
+                  controller: _categoriesInputController,
+                  latestCategories: _categories ?? [],
+                ),
                 DatePickerCalendar(onDateChanged: (dateTime) => _dateTimeTransaction = dateTime),
               ],
             ),

@@ -128,6 +128,12 @@ class IsarService {
   Future<Category?> getCategory(String workspaceId, String name) async {
     return _isar.categorys.where().workspaceIdNameEqualTo(workspaceId, name).findFirst();
   }
+
+  Future<List<Category>> getCategories(String workspaceId, {
+    int limit = 100,
+  }) async {
+    return _isar.categorys.where().workspaceIdEqualToAnyName(workspaceId).sortByUpdatedAtDesc().limit(limit).findAll();
+  }
 }
 
 final isarServiceProvider = Provider<IsarService>((ref) => IsarService());
