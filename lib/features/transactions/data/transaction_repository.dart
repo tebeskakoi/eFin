@@ -93,6 +93,8 @@ class TransactionRepository extends BaseRepository {
             ..transactionId = transaction.uuid
             ..fundId = divisionByFund.key
             ..amount = txType.sign * ((amount * divisionByFund.value) ~/ 10000)
+            ..createdAt = now
+            ..updatedAt = now
         );
       }
       if (cat != null) await safeWrite(() => _isarService.putCategory(cat!..updatedAt = now));

@@ -7,7 +7,7 @@ part 'account.g.dart';
 class Account {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
   @Index()
@@ -28,6 +28,7 @@ class Account {
 
   String? last4Digits;
 
+  @Index()
   String? debtId;
 
   int? cashbackLimit;

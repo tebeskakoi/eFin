@@ -1,3 +1,5 @@
+import 'package:efin/core/enums/user_first_day_of_week.dart';
+import 'package:efin/core/enums/user_time_format.dart';
 import 'package:isar/isar.dart';
 
 part 'user.g.dart';
@@ -6,10 +8,10 @@ part 'user.g.dart';
 class User {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
-  @Index(unique: true)
+  @Index(unique: true, replace: true)
   late String tag;
 
   String name = "Пользователь";
@@ -18,9 +20,11 @@ class User {
 
   String dateFormat = "D MMMM YYYY";
 
-  int timeFormat = 24;
+  @Enumerated(EnumType.name)
+  UserTimeFormat timeFormat = UserTimeFormat.h24;
 
-  int firstDayOfWeek = 1;
+  @Enumerated(EnumType.name)
+  UserFirstDayOfWeek firstDayOfWeek = UserFirstDayOfWeek.monday;
 
   late DateTime createdAt;
 

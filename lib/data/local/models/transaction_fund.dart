@@ -6,7 +6,7 @@ part 'transaction_fund.g.dart';
 class TransactionFund {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
   @Index()
@@ -16,4 +16,8 @@ class TransactionFund {
   late String fundId;
 
   late int amount;
+
+  late DateTime createdAt;
+
+  late DateTime updatedAt;
 }

@@ -6,7 +6,7 @@ part 'workspace.g.dart';
 class Workspace {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
   @Index()

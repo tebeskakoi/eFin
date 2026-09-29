@@ -6,10 +6,10 @@ part 'category.g.dart';
 class Category {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
-  @Index(composite: [CompositeIndex('name')])
+  @Index(composite: [CompositeIndex('name')], unique: true)
   late String workspaceId;
 
   late String name;

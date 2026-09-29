@@ -22,6 +22,7 @@ class WorkspaceRepository extends BaseRepository {
         ..uuid = const Uuid().v4()
         ..ownerId = currentUser.uuid
         ..name = "Личное пространство"
+        ..allowMembers = false
         ..createdAt = now
         ..updatedAt = now;
 

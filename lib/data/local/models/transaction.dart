@@ -7,7 +7,7 @@ part 'transaction.g.dart';
 class Transaction {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
   @Index()
@@ -32,6 +32,7 @@ class Transaction {
   @Index()
   late DateTime date;
 
+  @Index()
   String? counterparty;
 
   String? comment;
@@ -49,6 +50,7 @@ class Transaction {
 
   String? refundOfId;
 
+  @Index()
   bool isExcludedFromStats = false;
 
   @ignore

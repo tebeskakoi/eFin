@@ -6,7 +6,7 @@ part 'fund.g.dart';
 class Fund {
   Id id = Isar.autoIncrement;
 
-  @Index(unique: true, replace: false)
+  @Index(unique: true)
   late String uuid;
 
   @Index()
@@ -33,10 +33,14 @@ class Fund {
     String? workspaceId,
     String? name,
     String? description,
+    bool resetDescription = false,
     String? iconCode,
+    bool resetIconCode = false,
     int? distributionPercent,
     int? balance,
+    bool resetBalance = false,
     DateTime? archivedAt,
+    bool resetArchivedAt = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -45,12 +49,12 @@ class Fund {
       ..uuid = uuid
       ..workspaceId = workspaceId ?? this.workspaceId
       ..name = name ?? this.name
-      ..description = description ?? this.description
-      ..iconCode = iconCode ?? this.iconCode
+      ..description = resetDescription ? null : (description ?? this.description)
+      ..iconCode = resetIconCode ? null : (iconCode ?? this.iconCode)
       ..distributionPercent = distributionPercent ?? this.distributionPercent
-      ..archivedAt = archivedAt ?? this.archivedAt
+      ..balance = resetBalance ? null : (balance ?? this.balance)
+      ..archivedAt = resetArchivedAt ? null : (archivedAt ?? this.archivedAt)
       ..createdAt = createdAt ?? this.createdAt
-      ..updatedAt = updatedAt ?? this.updatedAt
-      ..balance = balance ?? this.balance;
+      ..updatedAt = updatedAt ?? this.updatedAt;
   }
 }
