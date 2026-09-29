@@ -2,7 +2,7 @@ import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/utils/format_utils.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/shared/widgets/fund_influence_card.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +59,7 @@ class FundChoice extends StatelessWidget {
               for (final fund in sortedFunds)
                 ChoiceChip(
                   label: Text(
-                    "${fund.name} · ${FormatUtils.formatAmount(fund.balance ?? 0)} ₽",
+                    "${fund.name} · ${(fund.balance ?? 0).format()} ₽",
                     style: AppTypography.caption.copyWith(
                       color: (fund.balance ?? 0) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.bgPrimary : colors.textPrimary
                     ),

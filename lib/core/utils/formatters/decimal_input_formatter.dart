@@ -1,9 +1,5 @@
 import 'package:flutter/services.dart';
 
-/// Restricts a decimal input to a fixed number of integer and fraction digits.
-///
-/// The formatter intentionally accepts a comma as the decimal separator because
-/// all money and allocation inputs in the app are displayed with it.
 abstract class DecimalInputFormatter extends TextInputFormatter {
   DecimalInputFormatter({
     required int maxIntegerDigits,

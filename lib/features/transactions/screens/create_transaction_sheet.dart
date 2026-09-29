@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/formatters/amount_input_formatter.dart';
+import 'package:efin/core/utils/formatters/amount_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
+import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/models/category.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
@@ -35,7 +36,7 @@ class CreateTransactionSheet extends ConsumerStatefulWidget {
 
 class _CreateTransactionSheetState
     extends ConsumerState<CreateTransactionSheet> {
-  static const _maxPercent = 100 * ScaledDecimal.scale;
+  static const _maxPercent = 100 * 100;
 
   final _amountController = TextEditingController();
   final _amountFocus = FocusNode();
@@ -96,8 +97,8 @@ class _CreateTransactionSheetState
 
   void _formatAndSet(TextEditingController controller) {
     final parsed = _parsePercent(controller.text);
-    if (parsed == null) return;
-    final formatted = ScaledDecimal.format(parsed);
+    if (parsed == null || parsed < 0 || parsed > 10000) return;
+    final formatted = parsed.format(useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
@@ -109,7 +110,7 @@ class _CreateTransactionSheetState
   }
 
   int? _parsePercent(String text) {
-    return ScaledDecimal.parse(text, emptyValue: 0, minimum: 0, maximum: 100);
+    return text.toScaledInt(emptyValue: 0);
   }
 
   Future<void> _getFundsAndCategories() async {
@@ -149,14 +150,14 @@ class _CreateTransactionSheetState
   }
 
   int? _parseAmount(String text) {
-    return ScaledDecimal.parse(text, minimum: 0.01);
+    return text.toScaledInt(emptyValue: 0);
   }
 
-  String _formatAmount(int value) => ScaledDecimal.format(value);
+  String _formatAmount(int value) => value.format(useGrouping: false);
 
   Future<void> _onCreate() async {
     final amount = _parseAmount(_amountController.text);
-    if (amount == null) {
+    if (amount == null || amount < 1) {
       setState(() => _amountError = 'Введите положительную сумму');
       return;
     }
@@ -369,15 +370,10 @@ class _ExistingFundPercentInput {
   void _formatOnFocusLoss() {
     if (focusNode.hasFocus) return;
 
-    final value = ScaledDecimal.parse(
-      controller.text,
-      emptyValue: 0,
-      minimum: 0,
-      maximum: 100,
-    );
-    if (value == null) return;
+    final value = controller.text.toScaledInt(emptyValue: 0);
+    if (value == null || value < 0 || value > 10000) return;
 
-    final formatted = ScaledDecimal.format(value);
+    final formatted = value.format(useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),

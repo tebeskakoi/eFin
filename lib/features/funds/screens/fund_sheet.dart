@@ -2,8 +2,7 @@ import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/utils/format_utils.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/screens/create_fund_sheet.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +67,7 @@ class FundSheet extends StatelessWidget {
                       style: AppTypography.textBodyLarge,
                     ),
                     Text(
-                      '${ScaledDecimal.format(fund.distributionPercent)} %',
+                      '${fund.distributionPercent.format()} %',
                       style: AppTypography.numberSmall.copyWith(color: colors.bgEffect),
                     )
                   ],
@@ -76,7 +75,7 @@ class FundSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${FormatUtils.formatAmount(fund.balance ?? 0)} ₽',
+                    '${(fund.balance ?? 0).format()} ₽',
                     style: AppTypography.numberHero,
                   ),
                 ),

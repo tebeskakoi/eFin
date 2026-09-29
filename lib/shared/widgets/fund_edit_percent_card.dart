@@ -1,4 +1,4 @@
-import 'package:efin/core/formatters/percent_input_formatter.dart';
+import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';

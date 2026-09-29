@@ -2,8 +2,7 @@ import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/utils/format_utils.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:flutter/material.dart';
 
@@ -45,13 +44,13 @@ class FundCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${ScaledDecimal.format(fund.distributionPercent)} %',
+                  '${fund.distributionPercent.format()} %',
                   style: AppTypography.numberCaption.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),
             Text(
-              '${FormatUtils.formatAmount(fund.balance ?? 0)} ₽',
+              '${(fund.balance ?? 0).format()} ₽',
               style: AppTypography.numberLarge
                   .copyWith(color: (fund.balance ?? 0) < 0 ? colors.negative : colors.textPrimary),
             )

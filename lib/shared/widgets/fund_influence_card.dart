@@ -3,8 +3,7 @@ import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/utils/format_utils.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:flutter/material.dart';
 
 class FundInfluenceCard extends StatelessWidget {
@@ -48,12 +47,12 @@ class FundInfluenceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${transactionType == TransactionType.expense ? '-' : '+'}${FormatUtils.formatAmount(influenceAmount)} ₽',
+                '${transactionType == TransactionType.expense ? '-' : '+'}${influenceAmount.format()} ₽',
                 style: AppTypography.numberMedium,
                 maxLines: 1,
               ),
               Text(
-                '${ScaledDecimal.format(influencePercent)}%',
+                '${influencePercent.format()}%',
                 style: AppTypography.numberMicro,
                 maxLines: 1,
               ),

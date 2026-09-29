@@ -1,6 +1,6 @@
 import 'package:efin/core/theme/app_colors.dart';
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/format_utils.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +37,7 @@ class TransactionRow extends StatelessWidget {
             ),
           ),
           Text(
-            '${FormatUtils.formatAmount(transaction.type.sign * transaction.amount)} ₽',
+            '${(transaction.type.sign * transaction.amount).format()} ₽',
             style: AppTypography.numberMedium,
           )
         ],

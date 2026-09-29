@@ -1,6 +1,6 @@
 import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/fund.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -87,7 +87,7 @@ class FundsGrid extends StatelessWidget {
 
     final percentPainter = TextPainter(
       text: TextSpan(
-        text: '${ScaledDecimal.format(fund.distributionPercent)} %',
+        text: '${fund.distributionPercent.format()} %',
         style: AppTypography.numberCaption,
       ),
       textDirection: TextDirection.ltr,

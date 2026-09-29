@@ -2,7 +2,7 @@ import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/format_utils.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
 import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
@@ -60,7 +60,7 @@ class HomeScreen extends ConsumerWidget {
                     balanceAsync.when(
                       data: (value) =>
                           Text(
-                            '${FormatUtils.formatAmount(value)} ₽',
+                            '${value.format()} ₽',
                             style: AppTypography.numberDisplay),
                       loading: () => const CircularProgressIndicator(),
                       error: (e, _) => const Text('Ошибка загрузки'),

@@ -1,8 +1,9 @@
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/formatters/percent_input_formatter.dart';
+import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/scaled_decimal.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
+import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
@@ -22,7 +23,7 @@ class CreateFundSheet extends ConsumerStatefulWidget {
 }
 
 class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
-  static const _maxPercent = 100 * ScaledDecimal.scale;
+  static const _maxPercent = 100 * 100;
 
   final _nameController = TextEditingController();
   final _percentController = TextEditingController();
@@ -43,8 +44,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     if (widget.editingFund != null) {
       _nameController.text = widget.editingFund!.name;
-      _percentController.text =
-          ScaledDecimal.format(widget.editingFund!.distributionPercent);
+      _percentController.text = widget.editingFund!.distributionPercent.format(useGrouping: false);
       _originalPercent = widget.editingFund!.distributionPercent;
     }
 
@@ -86,7 +86,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
   void _formatAndSet(TextEditingController controller) {
     final parsed = _parsePercent(controller.text);
-    if (parsed == null) return;
+    if (parsed == null || parsed < 0 || parsed > 10000) return;
     final formatted = _formatPercent(parsed);
     controller.value = TextEditingValue(
       text: formatted,
@@ -95,10 +95,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   }
 
   int? _parsePercent(String text) {
-    return ScaledDecimal.parse(text, emptyValue: 0, minimum: 0, maximum: 100);
+    return text.toScaledInt(emptyValue: 0);
   }
 
-  String _formatPercent(int value) => ScaledDecimal.format(value);
+  String _formatPercent(int value) => value.format(useGrouping: false);
 
   Future<void> _onContinue() async {
     setState(() {
@@ -367,7 +367,7 @@ class _ExistingFundPercentInput {
     required int initialValue,
     required this.onChanged,
   }) : controller = TextEditingController(
-         text: ScaledDecimal.format(initialValue),
+         text: initialValue.format(useGrouping: false),
        ),
        focusNode = FocusNode() {
          controller.addListener(onChanged);
@@ -381,15 +381,10 @@ class _ExistingFundPercentInput {
   void _formatOnFocusLoss() {
     if (focusNode.hasFocus) return;
 
-    final value = ScaledDecimal.parse(
-      controller.text,
-      emptyValue: 0,
-      minimum: 0,
-      maximum: 100,
-    );
-    if (value == null) return;
+    final value = controller.text.toScaledInt(emptyValue: 0);
+    if (value == null || value < 0 || value > 10000) return;
 
-    final formatted = ScaledDecimal.format(value);
+    final formatted = value.format(useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
