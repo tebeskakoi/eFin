@@ -1,3 +1,4 @@
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
 import 'package:efin/data/local/isar_service.dart';
 import 'package:efin/data/local/models/fund.dart';
@@ -6,16 +7,6 @@ import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-enum FundError {
-  emptyName,
-  nameTooLong,
-  percentOutOfRange,
-  emptyActiveWorkspace,
-  overallPercentNot100,
-  fundNotFound,
-  databaseError,
-}
-
 class FundPercentUpdate {
   const FundPercentUpdate({required this.uuid, required this.percent});
 
@@ -23,22 +14,21 @@ class FundPercentUpdate {
   final int percent;
 }
 
-class FundRepository extends BaseRepository<FundError> {
+class FundRepository extends BaseRepository {
   static const _maxPercent = 100 * 100; // 100% в сотых долях
   static const _maxNameLength = 50;
 
   final IsarService _isarService;
   final PreferencesService _prefs;
 
-  FundRepository(this._isarService, this._prefs)
-    : super(FundError.databaseError);
+  FundRepository(this._isarService, this._prefs);
 
   Future<Result<List<Fund>>> get({
     bool includeBalance = false,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
-      return const Failure(FundError.emptyActiveWorkspace);
+      return const Failure(NoActiveWorkspace());
     }
 
     try {
@@ -61,17 +51,17 @@ class FundRepository extends BaseRepository<FundError> {
 
       return Success(funds);
     } catch (_) {
-      return Failure(databaseError);
+      return const Failure(NoActiveWorkspace());
     }
   }
 
-  Future<FundError?> create({
+  Future<AppError?> create({
     required String name,
     required int percent,
     List<FundPercentUpdate> updates = const [],
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return FundError.emptyActiveWorkspace;
+    if (workspaceUuid == null) return NoActiveWorkspace();
 
     final trimmedName = name.trim();
     final validationError = _validateInput(name: trimmedName, percent: percent);
@@ -95,7 +85,7 @@ class FundRepository extends BaseRepository<FundError> {
           return error;
         case _FundUpdatesApplied(:final funds, :final totalPercent):
           if (totalPercent != _maxPercent) {
-            return FundError.overallPercentNot100;
+            return InvalidTotalPercentage();
           }
 
           final now = DateTime.now();
@@ -112,18 +102,18 @@ class FundRepository extends BaseRepository<FundError> {
           );
       }
     } catch (_) {
-      return databaseError;
+      return DatabaseError();
     }
   }
 
-  Future<FundError?> edit({
+  Future<AppError?> edit({
     required String uuid,
     required String name,
     required int percent,
     List<FundPercentUpdate> updates = const [],
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return FundError.emptyActiveWorkspace;
+    if (workspaceUuid == null) return NoActiveWorkspace();
 
     final trimmedName = name.trim();
     final validationError = _validateInput(name: trimmedName, percent: percent);
@@ -135,7 +125,7 @@ class FundRepository extends BaseRepository<FundError> {
       );
 
       final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
-      if (targetIndex == -1) return FundError.fundNotFound;
+      if (targetIndex == -1) return FundNotFound();
       final target = existingFunds[targetIndex];
 
       final updatesByUuid = {
@@ -154,7 +144,7 @@ class FundRepository extends BaseRepository<FundError> {
           return error;
         case _FundUpdatesApplied(:final funds, :final totalPercent):
           if (totalPercent != _maxPercent) {
-            return FundError.overallPercentNot100;
+            return InvalidTotalPercentage();
           }
 
           final now = DateTime.now();
@@ -169,13 +159,13 @@ class FundRepository extends BaseRepository<FundError> {
           );
       }
     } catch (_) {
-      return databaseError;
+      return DatabaseError();
     }
   }
 
-  Future<FundError?> createSeed() async {
+  Future<AppError?> createSeed() async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return FundError.emptyActiveWorkspace;
+    if (workspaceUuid == null) return NoActiveWorkspace();
 
     const initialFundSeeds = <_FundSeed>[
       _FundSeed('Жильё', 2500),
@@ -206,15 +196,15 @@ class FundRepository extends BaseRepository<FundError> {
         () => _isarService.putFunds(funds),
       );
     } catch (_) {
-      return databaseError;
+      return DatabaseError();
     }
   }
 
-  FundError? _validateInput({required String name, required int percent}) {
-    if (name.isEmpty) return FundError.emptyName;
-    if (name.length > _maxNameLength) return FundError.nameTooLong;
+  AppError? _validateInput({required String name, required int percent}) {
+    if (name.isEmpty) return EmptyFundName();
+    if (name.length > _maxNameLength) return FundNameTooLong();
     if (percent < 0 || percent > _maxPercent) {
-      return FundError.percentOutOfRange;
+      return PercentageOutOfRange();
     }
     return null;
   }
@@ -238,7 +228,7 @@ class FundRepository extends BaseRepository<FundError> {
       }
 
       if (newPercent < 0 || newPercent > _maxPercent) {
-        return const _FundUpdatesInvalid(FundError.percentOutOfRange);
+        return const _FundUpdatesInvalid(PercentageOutOfRange());
       }
 
       updatedFunds.add(
@@ -272,7 +262,7 @@ final class _FundUpdatesApplied extends _FundUpdatesResult {
 final class _FundUpdatesInvalid extends _FundUpdatesResult {
   const _FundUpdatesInvalid(this.error);
 
-  final FundError error;
+  final AppError error;
 }
 
 final fundRepositoryProvider = Provider<FundRepository>((ref) {

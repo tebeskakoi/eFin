@@ -13,7 +13,7 @@ class Account {
   @Index()
   late String workspaceId;
 
-  @enumerated
+  @Enumerated(EnumType.name)
   late AccountType type;
 
   late String name;

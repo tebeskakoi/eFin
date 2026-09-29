@@ -1,4 +1,5 @@
 import 'package:efin/core/enums/account_type.dart';
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/data/local/isar_service.dart';
 import 'package:efin/data/local/models/account.dart';
 import 'package:efin/data/local/preferences_service.dart';
@@ -6,18 +7,15 @@ import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-enum AccountError { emptyActiveWorkspace, databaseError }
-
-class AccountRepository extends BaseRepository<AccountError> {
+class AccountRepository extends BaseRepository {
   final IsarService _isarService;
   final PreferencesService _prefs;
 
-  AccountRepository(this._isarService, this._prefs)
-    : super(AccountError.databaseError);
+  AccountRepository(this._isarService, this._prefs);
 
-  Future<AccountError?> create() async {
+  Future<AppError?> create() async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return AccountError.emptyActiveWorkspace;
+    if (workspaceUuid == null) return NoActiveWorkspace();
 
     return safeWrite(() async {
       final now = DateTime.now();

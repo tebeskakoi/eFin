@@ -1,5 +1,5 @@
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/formatters/percent_input_formatter.dart';
-import 'package:efin/core/result.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
@@ -130,7 +130,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     final repo = ref.read(fundRepositoryProvider);
 
-    final FundError? error;
+    final AppError? error;
     if (_isEditing) {
       error = await repo.edit(
         uuid: widget.editingFund!.uuid,
@@ -146,23 +146,23 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     if (!mounted) return;
 
-    if (error == FundError.overallPercentNot100) {
+    if (error is InvalidTotalPercentage) {
       await _goToStep1(repo);
       return;
     }
 
-    if (error == FundError.emptyName) {
+    if (error is EmptyFundName) {
       setState(() => _nameError = 'Тут надо ввести название фонда');
       return;
     }
-    if (error == FundError.nameTooLong) {
+    if (error is FundNameTooLong) {
       setState(
         () => _nameError =
             'Название фонда должно содержать не больше 50 символов',
       );
       return;
     }
-    if (error == FundError.percentOutOfRange) {
+    if (error is PercentageOutOfRange) {
       setState(
         () => _percentError =
             'Надо указать долю от 0,00% до 100,00% включительно',
@@ -181,15 +181,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     if (!mounted) return;
 
-    final List<Fund> existing;
-    switch (result) {
-      case Success(value: final funds):
-        existing = funds
-            .where((f) => f.uuid != widget.editingFund?.uuid)
-            .toList();
-      case Failure():
-        return;
-    }
+    if (result.isFailure) return;
+    final existing = result.valueOrNull!
+        .where((f) => f.uuid != widget.editingFund?.uuid)
+        .toList();
     existing.sort(
       (b, a) => a.distributionPercent.compareTo(b.distributionPercent),
     );
@@ -223,7 +218,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     final repo = ref.read(fundRepositoryProvider);
 
-    final FundError? error;
+    final AppError? error;
     if (_isEditing) {
       error = await repo.edit(
         uuid: widget.editingFund!.uuid,

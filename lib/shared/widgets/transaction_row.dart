@@ -1,4 +1,3 @@
-import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/theme/app_colors.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/format_utils.dart';
@@ -38,7 +37,7 @@ class TransactionRow extends StatelessWidget {
             ),
           ),
           Text(
-            '${FormatUtils.formatAmount((transaction.type == TransactionType.expense ? -1 : 1) * transaction.amount)} ₽',
+            '${FormatUtils.formatAmount(transaction.type.sign * transaction.amount)} ₽',
             style: AppTypography.numberMedium,
           )
         ],

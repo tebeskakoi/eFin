@@ -13,7 +13,7 @@ class Transaction {
   @Index()
   late String workspaceId;
 
-  @enumerated
+  @Enumerated(EnumType.name)
   @Index()
   late TransactionType type;
 

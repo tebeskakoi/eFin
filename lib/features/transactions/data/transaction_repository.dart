@@ -1,4 +1,5 @@
 import 'package:efin/core/enums/transaction_type.dart';
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
 import 'package:efin/data/local/isar_service.dart';
 import 'package:efin/data/local/models/category.dart' show Category;
@@ -11,28 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-enum TransactionError {
-  amountLessZero,
-  amountTooLarge,
-  emptyActiveWorkspace,
-  fundNotFound,
-  emptyDivisionByFunds,
-  overallPercentNot100,
-  percentNotPositive,
-  emptyCounterparty,
-  emptyCategory,
-  categoryTooLarge,
-  databaseError,
-}
-
-class TransactionRepository extends BaseRepository<TransactionError> {
+class TransactionRepository extends BaseRepository {
   final IsarService _isarService;
   final PreferencesService _prefs;
 
-  TransactionRepository(this._isarService, this._prefs)
-    : super(TransactionError.databaseError);
+  TransactionRepository(this._isarService, this._prefs);
 
-  Future<TransactionError?> create({
+  Future<AppError?> create({
     required TransactionType txType,
     required int amount,
     required Map<String, int> divisionByFunds,
@@ -41,33 +27,33 @@ class TransactionRepository extends BaseRepository<TransactionError> {
     String? category,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return TransactionError.emptyActiveWorkspace;
+    if (workspaceUuid == null) return NoActiveWorkspace();
 
-    if (amount < 1) return TransactionError.amountLessZero;
-    if (amount > 99999999999999) return TransactionError.amountTooLarge;
-    if (divisionByFunds.isEmpty) return TransactionError.emptyDivisionByFunds;
-    if (counterparty.isEmpty) return TransactionError.emptyCounterparty;
-    if (category != null && category.isEmpty) return TransactionError.emptyCategory;
-    if (category != null && category.length > 50) return TransactionError.categoryTooLarge;
+    if (amount < 1) return InvalidTransactionAmount();
+    if (amount > 99999999999999) return TransactionAmountTooLarge();
+    if (divisionByFunds.isEmpty) return EmptyFundDivision();
+    if (counterparty.isEmpty) return EmptyTransactionCounterparty();
+    if (category != null && category.isEmpty) return EmptyTransactionCategory();
+    if (category != null && category.length > 50) return CategoryNameTooLong();
 
     int sumPercent = 0;
     for (final i in divisionByFunds.values) {
-      if (i <= 0) return TransactionError.percentNotPositive;
+      if (i <= 0 || i > 10000) return PercentageOutOfRange();
       sumPercent += i;
     }
-    if (sumPercent != 10000) return TransactionError.overallPercentNot100;
+    if (sumPercent != 10000) return InvalidTotalPercentage();
 
     try {
       final List<Fund> found = await _isarService.getFunds(
           workspaceId: workspaceUuid,
           fundUuids: divisionByFunds.keys.toList(),
         );
-      if (found.length != divisionByFunds.length) return TransactionError.fundNotFound;
+      if (found.length != divisionByFunds.length) return FundNotFound();
 
       final accounts = await _isarService.getAccounts(
         workspaceId: workspaceUuid,
       );
-      if (accounts.isEmpty) return TransactionError.databaseError;
+      if (accounts.isEmpty) return DatabaseError();
 
       final now = DateTime.now();
 
@@ -106,7 +92,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
             ..uuid = const Uuid().v4()
             ..transactionId = transaction.uuid
             ..fundId = divisionByFund.key
-            ..amount = (txType == TransactionType.expense ? -1 : 1) * ((amount * divisionByFund.value) ~/ 10000)
+            ..amount = txType.sign * ((amount * divisionByFund.value) ~/ 10000)
         );
       }
       if (cat != null) await safeWrite(() => _isarService.putCategory(cat!..updatedAt = now));
@@ -116,7 +102,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
       );
     } catch (e, st) {
       debugPrint('create transaction failed: $e\n$st');
-      return databaseError;
+      return DatabaseError();
     }
   }
 
@@ -125,7 +111,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
-      return const Failure(TransactionError.emptyActiveWorkspace);
+      return const Failure(NoActiveWorkspace());
     }
 
     try {
@@ -133,7 +119,7 @@ class TransactionRepository extends BaseRepository<TransactionError> {
 
       return Success(categories);
     } catch (_) {
-      return Failure(databaseError);
+      return Failure(DatabaseError());
     }
   }
 
@@ -143,20 +129,20 @@ class TransactionRepository extends BaseRepository<TransactionError> {
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
-      return const Failure(TransactionError.emptyActiveWorkspace);
+      return const Failure(NoActiveWorkspace());
     }
 
     try {
       return Success(await _isarService.getTransactions(workspaceUuid, limit: limit, enrich: enrinch));
     } catch (_) {
-      return Failure(databaseError);
+      return Failure(DatabaseError());
     }
   }
 
   Future<Result<int>> getTotalBalance() async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
-      return const Failure(TransactionError.emptyActiveWorkspace);
+      return const Failure(NoActiveWorkspace());
     }
 
     try {
@@ -164,12 +150,12 @@ class TransactionRepository extends BaseRepository<TransactionError> {
 
       final transactions = await _isarService.getTransactions(workspaceUuid);
       for (final transaction in transactions) {
-        totalBalance += (transaction.type == TransactionType.expense ? -1 : 1) * transaction.amount;
+        totalBalance += transaction.type.sign * transaction.amount;
       }
 
       return Success(totalBalance);
     } catch (_) {
-      return Failure(databaseError);
+      return Failure(DatabaseError());
     }
   }
 

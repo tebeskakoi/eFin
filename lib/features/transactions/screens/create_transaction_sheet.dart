@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:efin/core/enums/transaction_type.dart';
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/formatters/amount_input_formatter.dart';
-import 'package:efin/core/result.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/scaled_decimal.dart';
@@ -114,15 +114,10 @@ class _CreateTransactionSheetState
 
   Future<void> _getFundsAndCategories() async {
     final repo = ref.read(fundRepositoryProvider);
+
     final result = await repo.get(includeBalance: true);
-    switch (result) {
-      case Success(value: final successFunds):
-        if (!mounted) return;
-        setState(() => _funds = successFunds);
-      case Failure():
-        if (!mounted) return;
-        setState(() => _funds = []);
-    }
+    if (!mounted) return;
+    setState(() => _funds = result.getOrElse((_) => []));
 
     for (final fund in _funds!) {
       _existingFundInputs[fund.uuid] = _ExistingFundPercentInput(
@@ -132,14 +127,8 @@ class _CreateTransactionSheetState
 
     final repoCat = ref.read(transactionRepositoryProvider);
     final resultCat = await repoCat.getCategories(limit: 5);
-    switch (resultCat) {
-      case Success(value: final succesCategories):
-        if (!mounted) return;
-        setState(() => _categories = succesCategories);
-      case Failure():
-        if (!mounted) return;
-        setState(() => _categories = []);
-    }
+    if (!mounted) return;
+    setState(() => _categories = resultCat.getOrElse((_) => []));
   }
 
   void _onAmountFocusChange() {
@@ -208,11 +197,11 @@ class _CreateTransactionSheetState
 
     if (!mounted) return;
 
-    if (error == TransactionError.amountLessZero) {
+    if (error is InvalidTransactionAmount) {
       setState(() => _amountError = 'Введите положительную сумму');
       return;
     }
-    if (error == TransactionError.amountTooLarge) {
+    if (error is TransactionAmountTooLarge) {
       setState(
         () => _amountError = 'Сумма не может быть больше 999 999 999 999,99',
       );

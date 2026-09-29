@@ -1,18 +1,18 @@
+import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
 
-abstract class BaseRepository<E extends Enum> {
-  const BaseRepository(this.databaseError);
+abstract class BaseRepository {
+  const BaseRepository();
 
   /// Error returned when a local data operation cannot be completed.
-  final E databaseError;
 
   /// Executes a write operation and converts unexpected failures to [E].
-  Future<E?> safeWrite(Future<void> Function() action) async {
+  Future<AppError?> safeWrite(Future<void> Function() action) async {
     try {
       await action();
       return null;
     } catch (_) {
-      return databaseError;
+      return throw DatabaseError;
     }
   }
 
@@ -21,7 +21,7 @@ abstract class BaseRepository<E extends Enum> {
     try {
       return Success<T>(await action());
     } catch (_) {
-      return Failure<T>(databaseError);
+      return Failure<T>(DatabaseError());
     }
   }
 }
