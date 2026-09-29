@@ -16,10 +16,10 @@ class DateDivider extends StatelessWidget {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.s2),
+      padding: EdgeInsets.only(top: AppSpacing.s8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: AppSpacing.s2,
+        spacing: AppSpacing.s8,
         children: [
           Text(
             '${dateTime.day} ${[
@@ -36,7 +36,7 @@ class DateDivider extends StatelessWidget {
               'ноября',
               'декабря',
             ][dateTime.month - 1]} ${dateTime.year}',
-            style: AppTypography.caption.copyWith(color: colors.textSecondary),
+            style: AppTypography.textCaption.copyWith(color: colors.textSecondary),
           ),
           Expanded(
             child: Container(

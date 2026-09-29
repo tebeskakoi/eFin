@@ -25,11 +25,11 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
       padding: EdgeInsets.only(
         left: AppSpacing.s4,
         right: AppSpacing.s4,
-        top: AppSpacing.s2,
+        top: AppSpacing.s8,
         bottom: AppSpacing.s16 * 3
       ),
       child: Column(
-        spacing: AppSpacing.s2,
+        spacing: AppSpacing.s8,
         children: [
           SectionHeader(
             label: "Активные фонды",
@@ -71,6 +71,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useRootNavigator: true,
       builder: (context) => const CreateFundSheet(),
     );
   }
@@ -80,6 +81,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
+      useRootNavigator: true,
       builder: (context) => FundSheet(fund: fund),
     );
   }

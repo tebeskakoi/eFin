@@ -49,7 +49,7 @@ class FundSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: AppSpacing.s2),
+                const SizedBox(height: AppSpacing.s8),
                 Container(
                   width: 160,
                   height: 4,
@@ -60,7 +60,7 @@ class FundSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 Row(
-                  spacing: AppSpacing.s2,
+                  spacing: AppSpacing.s8,
                   children: [
                     Text(
                       fund.name,
@@ -68,7 +68,7 @@ class FundSheet extends StatelessWidget {
                     ),
                     Text(
                       '${fund.distributionPercent.format()} %',
-                      style: AppTypography.numberSmall.copyWith(color: colors.bgEffect),
+                      style: AppTypography.numberSmall.copyWith(color: colors.scrim),
                     )
                   ],
                 ),

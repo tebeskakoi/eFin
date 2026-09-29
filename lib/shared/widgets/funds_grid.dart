@@ -14,7 +14,7 @@ class FundsGrid extends StatelessWidget {
   const FundsGrid({
     super.key,
     required this.funds,
-    this.gap = AppSpacing.s2,
+    this.gap = AppSpacing.s8,
     this.onTapCard,
   });
 
@@ -99,7 +99,7 @@ class FundsGrid extends StatelessWidget {
     return namePainter.width +
         percentPainter.width +
         AppSpacing.s4 * 2 +
-        AppSpacing.s2;
+        AppSpacing.s8;
   }
 }
 

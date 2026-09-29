@@ -37,14 +37,14 @@ class HomeScreen extends ConsumerWidget {
               ),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadii.lg)),
             ),
-            padding: EdgeInsets.only(left: AppSpacing.s4, right: AppSpacing.s4, bottom: AppSpacing.s8),
+            padding: EdgeInsets.only(left: AppSpacing.s16, right: AppSpacing.s16, bottom: AppSpacing.s16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   "Общий баланс",
-                  style: AppTypography.overline,
+                  style: AppTypography.textOverline,
                 ),
                 balanceAsync.when(
                   data: (value) =>
@@ -59,10 +59,10 @@ class HomeScreen extends ConsumerWidget {
           ),
           Padding(
             padding: EdgeInsets.only(
-              left: AppSpacing.s4,
-              right: AppSpacing.s4,
-              bottom: AppSpacing.s16 * 3,
-              top: AppSpacing.s4,
+              left: AppSpacing.s16,
+              right: AppSpacing.s16,
+              bottom: AppSpacing.s192,
+              top: AppSpacing.s16,
             ),
             child: Column(
               children: [
@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.s1),
+                const SizedBox(height: AppSpacing.s4),
                 transactionsListAsync.when(
                   data: (transactions) {
                     final items = <Widget>[];
@@ -97,7 +97,7 @@ class HomeScreen extends ConsumerWidget {
                     }
 
                     final transactionsColumn = Column(
-                      spacing: AppSpacing.s2,
+                      spacing: AppSpacing.s8,
                       children: items,
                     );
                     return transactionsColumn;

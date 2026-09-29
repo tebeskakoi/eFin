@@ -70,7 +70,7 @@ class AppInput extends StatelessWidget {
           ),
         ],
 
-        if (label != null) ...[const SizedBox(height: AppSpacing.s3)],
+        if (label != null) ...[const SizedBox(height: AppSpacing.s12)],
 
         TextField(
           controller: controller,
@@ -111,11 +111,11 @@ class AppInput extends StatelessWidget {
         ),
 
         if (hasError) ...[
-          const SizedBox(height: AppSpacing.s1),
+          const SizedBox(height: AppSpacing.s4),
           Row(
             children: [
               Icon(Icons.error_outline, size: 20, color: colors.negative),
-              const SizedBox(width: AppSpacing.s2),
+              const SizedBox(width: AppSpacing.s8),
               Expanded(
                 child: Text(
                   errorText!,

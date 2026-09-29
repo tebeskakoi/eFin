@@ -22,7 +22,7 @@ class SectionHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Padding(
-            padding: EdgeInsets.only(top: AppSpacing.s2),
+            padding: EdgeInsets.only(top: AppSpacing.s8),
             child: Text(
               label,
               style: AppTypography.textH2.copyWith(color: colors.textPrimary),
@@ -34,7 +34,7 @@ class SectionHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (int i = 0; i < actions.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.s2),
+                if (i > 0) const SizedBox(width: AppSpacing.s8),
                 actions[i],
               ],
             ],

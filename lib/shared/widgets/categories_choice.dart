@@ -31,11 +31,11 @@ class _CategoriesChoiceState extends State<CategoriesChoice> {
           maxLength: 50,
         ),
         if (widget.latestCategories.isNotEmpty)
-          const SizedBox(height: AppSpacing.s3),
+          const SizedBox(height: AppSpacing.s12),
         if (widget.latestCategories.isNotEmpty)
           Wrap(
-            spacing: AppSpacing.s1,
-            runSpacing: AppSpacing.s1,
+            spacing: AppSpacing.s4,
+            runSpacing: AppSpacing.s4,
             children: [
               for (final category in widget.latestCategories)
                 ChoiceChip(

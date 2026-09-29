@@ -26,11 +26,11 @@ class FundEditPercentCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s3,
+        vertical: AppSpacing.s12,
         horizontal: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: isHighlighted ? colors.primary : colors.bgBlocks,
+        color: isHighlighted ? colors.primary : colors.surfaceDefault,
         borderRadius: AppRadii.smAll,
       ),
       child: Row(

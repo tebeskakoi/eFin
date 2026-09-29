@@ -20,7 +20,7 @@ class AppFab extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadii.fullAll,
         child: GlassContainer(
-          child: Icon(icon, size: 24, color: colors.bgPrimary),
+          child: Icon(icon, size: 24, color: colors.background),
         ),
       ),
     );

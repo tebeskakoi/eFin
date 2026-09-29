@@ -1,5 +1,5 @@
-import 'package:efin/core/theme/app_effects.dart';
 import 'package:efin/core/theme/app_radii.dart';
+import 'package:efin/core/theme/glass_effect.dart';
 import 'package:flutter/material.dart';
 
 /// A pill-shaped container with a glass effect for persistent controls.
@@ -14,14 +14,14 @@ class GlassContainer extends StatelessWidget {
     return ClipRRect(
       borderRadius: AppRadii.fullAll,
       child: BackdropFilter(
-        filter: AppEffects.blurFilter,
+        filter: GlassEffect.blurFilter,
         child: Container(
           height: 64,
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: AppRadii.fullAll,
-            border: AppEffects.glassBorder,
-            gradient: AppEffects.glassLightGradient,
+            border: GlassEffect.glassBorder,
+            gradient: GlassEffect.glassLightGradient,
           ),
           child: child,
         ),

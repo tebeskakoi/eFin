@@ -44,11 +44,11 @@ class FundChoice extends StatelessWidget {
             color: colors.textPrimary,
           ),
         ),
-        const SizedBox(height: AppSpacing.s3),
+        const SizedBox(height: AppSpacing.s12),
         if (destributionFunds.isEmpty)
           Wrap(
-            spacing: AppSpacing.s1,
-            runSpacing: AppSpacing.s1,
+            spacing: AppSpacing.s4,
+            runSpacing: AppSpacing.s4,
             children: [
               if (transactionType == TransactionType.income)
                 ChoiceChip(
@@ -60,8 +60,8 @@ class FundChoice extends StatelessWidget {
                 ChoiceChip(
                   label: Text(
                     "${fund.name} · ${(fund.balance ?? 0).format()} ₽",
-                    style: AppTypography.caption.copyWith(
-                      color: (fund.balance ?? 0) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.bgPrimary : colors.textPrimary
+                    style: AppTypography.textCaption.copyWith(
+                      color: (fund.balance ?? 0) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.background : colors.textPrimary
                     ),
                   ),
                   selected: selectedFund != null && selectedFund!.uuid == fund.uuid,
@@ -70,14 +70,14 @@ class FundChoice extends StatelessWidget {
                     if (states.contains(WidgetState.selected)) {
                       return colors.primary;
                     }
-                    return (fund.balance ?? 0) < 0 ? colors.negative : colors.bgActions;
+                    return (fund.balance ?? 0) < 0 ? colors.negative : colors.surfaceAction;
                   }),
                 )
             ],
           ),
-        if (destributionFunds.isEmpty) const SizedBox(height: AppSpacing.s3),
+        if (destributionFunds.isEmpty) const SizedBox(height: AppSpacing.s12),
         Column(
-          spacing: AppSpacing.s1,
+          spacing: AppSpacing.s4,
           children: [
             if (selectedFund != null && amount != 0 && destributionFunds.isEmpty)
               FundInfluenceCard(
@@ -109,7 +109,7 @@ class FundChoice extends StatelessWidget {
                   ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s2),
+        const SizedBox(height: AppSpacing.s8),
         TextButton(
           onPressed: onTapDistributeFunds,
           child: Text("Распределить по фондам"),

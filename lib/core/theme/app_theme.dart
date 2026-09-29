@@ -1,3 +1,5 @@
+import 'package:efin/core/theme/app_sizes.dart';
+
 import 'theme_extensions.dart';
 
 import 'package:flutter/material.dart';
@@ -9,144 +11,106 @@ import 'app_spacing.dart';
 
 class AppTheme {
   static ThemeData get light => ThemeData(
+    extensions: const [AppCustomColors.light],
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     useMaterial3: true,
     brightness: Brightness.light,
     fontFamily: AppTypography.fontFamily,
-    extensions: [AppCustomColors.light],
-    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
 
-    // Цвета
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.primary,
-      primaryFixed: AppColors.primary,
-      onPrimary: AppColors.textPrimary,
-      error: AppColors.negative,
-      onError: AppColors.bgPrimary,
-      errorContainer: AppColors.negative,
-      onErrorContainer: AppColors.bgPrimary,
-      surface: AppColors.bgPrimary,
-      onSurface: AppColors.textPrimary,
-      surfaceContainer: AppColors.bgBlocks,
-      surfaceContainerHighest: AppColors.bgActions,
-      onSurfaceVariant: AppColors.textSecondary,
-      outline: AppColors.textSecondary,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      brightness: Brightness.light,
+      surface: AppColors.white,
       shadow: Colors.transparent,
       surfaceTint: Colors.transparent,
-      inverseSurface: AppColors.bgEffect,
-      onInverseSurface: AppColors.bgPrimary,
-      inversePrimary: AppColors.primary,
-      scrim: AppColors.bgEffect,
     ),
 
-    textTheme: TextTheme(
-      displayLarge: AppTypography.textDdisplayLarge,
-      displayMedium: AppTypography.textDisplay,
-      displaySmall: AppTypography.textH1,
-      titleLarge: AppTypography.textH2,
-      titleMedium: AppTypography.textH3,
-      titleSmall: AppTypography.textH4,
-      bodyLarge: AppTypography.textBodyLarge,
-      bodyMedium: AppTypography.textBody,
-      bodySmall: AppTypography.textBodySmall,
-      labelLarge: AppTypography.caption,
-      labelMedium: AppTypography.overline,
-      labelSmall: AppTypography.micro,
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppColors.white,
+      foregroundColor: AppColors.black,
+      scrolledUnderElevation: AppSizes.elevationDefault,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.bottomLgAll),
+      centerTitle: false,
+      titleSpacing: AppSpacing.s32,
+      toolbarHeight: AppSizes.appBarHeight,
+      titleTextStyle: AppTypography.textH1.copyWith(color: AppColors.black),
     ),
 
-    iconTheme: IconThemeData(size: 24, color: AppColors.textPrimary),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.white,
+      elevation: AppSizes.elevationDefault,
+      modalBarrierColor: AppColors.black50,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.topLgAll),
+      showDragHandle: true, // убрать? (по умолчанию false)
+      dragHandleColor: AppColors.black,
+      dragHandleSize: AppSizes.sheetDragHandleSize,
+    ),
+
+    inputDecorationTheme: InputDecorationThemeData(
+      hintStyle: AppTypography.textBody.copyWith(
+        color: AppColors.nerolacRockslide,
+      ),
+      hintMaxLines: 1,
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.s12,
+        horizontal: AppSpacing.s16,
+      ),
+      filled: true,
+      fillColor: AppColors.antiflashWhite,
+      border: const OutlineInputBorder(
+        borderSide: BorderSide.none,
+        borderRadius: AppRadii.smAll,
+      ),
+    ),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
+        foregroundColor: AppColors.black,
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textPrimary,
-        overlayColor: AppColors.secondary,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        iconColor: AppColors.textPrimary,
-        side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
-        elevation: 0,
-        padding: EdgeInsets.all(AppSpacing.s4),
-        iconSize: 24,
+        elevation: AppSizes.elevationDefault,
         textStyle: AppTypography.button,
-        alignment: AlignmentGeometry.center,
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        minimumSize: Size.zero,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.smAll),
+      ),
+    ),
+
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.black,
+        iconSize: AppSizes.outlinedIconSize,
+        textStyle: AppTypography.buttonSmall,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s12
+        ),
+        minimumSize: AppSizes.minSizeZero,
+        side: const BorderSide(
+          color: AppColors.primary,
+          width: AppSizes.outlinedBorderWidth,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.smAll),
+      ),
+    ),
+
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.black,
+        textStyle: AppTypography.buttonSmall,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s4
+        ),
       ),
     ),
 
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        backgroundColor: AppColors.bgActions,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        side: BorderSide.none,
-        shape: CircleBorder(),
-        elevation: 0,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: EdgeInsets.zero,
+        foregroundColor: AppColors.black,
+        backgroundColor: AppColors.antiflashWhite,
         minimumSize: Size.zero,
-        maximumSize: Size.infinite,
-        fixedSize: Size(32, 32),
-        iconSize: 24,
-        alignment: AlignmentGeometry.center,
-      ),
-    ),
-
-    appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.bgPrimary,
-      foregroundColor: AppColors.textPrimary,
-      surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.transparent,
-      toolbarHeight: 56,
-      titleSpacing: 32,
-      titleTextStyle: AppTypography.textH1.copyWith(
-        color: AppColors.textPrimary,
-      ),
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: false,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.vertical(
-          bottom: Radius.circular(AppRadii.lg),
-        ),
-      ),
-    ),
-
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: AppColors.bgPrimary,
-      surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.transparent,
-      modalBarrierColor: AppColors.bgEffect,
-      dragHandleColor: AppColors.textPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.vertical(
-          top: Radius.circular(AppRadii.lg),
-        ),
-      ),
-      elevation: 0,
-      showDragHandle: true,
-      dragHandleSize: Size(160, 4),
-    ),
-
-    inputDecorationTheme: InputDecorationThemeData(
-      hintStyle: AppTypography.textBody.copyWith(
-        color: AppColors.textSecondary,
-        letterSpacing: 0,
-      ),
-      hintFadeDuration: Duration(milliseconds: 200),
-      hintMaxLines: 1,
-      errorStyle: AppTypography.textBodySmall.copyWith(
-        color: AppColors.negative,
-      ),
-      filled: true,
-      fillColor: AppColors.bgActions,
-      border: OutlineInputBorder(
-        borderSide: BorderSide.none,
-        borderRadius: AppRadii.smAll,
-      ),
-      contentPadding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s3,
-        horizontal: AppSpacing.s4,
+        fixedSize: AppSizes.iconButtonSize,
+        padding: EdgeInsets.zero,
       ),
     ),
 
@@ -155,55 +119,18 @@ class AppTheme {
         if (states.contains(WidgetState.selected)) {
           return AppColors.primary;
         }
-        return AppColors.bgActions;
+        return AppColors.antiflashWhite;
       }),
-      elevation: 0,
-      pressElevation: 0,
-      shape: StadiumBorder(),
-      side: BorderSide.none,
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s2,
-        horizontal: AppSpacing.s4
-      ),
-      labelPadding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s0,
-        horizontal: AppSpacing.s0
-      ),
-      labelStyle: AppTypography.caption.copyWith(color: AppColors.textPrimary),
-      secondaryLabelStyle: AppTypography.captionBold.copyWith(color: AppColors.textPrimary),
       showCheckmark: false,
-    ),
-
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        side: BorderSide.none,
-        elevation: 0,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s1),
-        textStyle: AppTypography.buttonSmall,
-        alignment: Alignment.center,
+      labelPadding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.s8,
+        horizontal: AppSpacing.s16
       ),
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      labelStyle: AppTypography.textCaption,
+      pressElevation: AppSizes.elevationDefault,
     ),
-
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        overlayColor: AppColors.secondary,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        side: BorderSide(
-          color: AppColors.primary,
-          width: 1.0,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
-        elevation: 0,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s3),
-        iconSize: 32,
-        textStyle: AppTypography.buttonSmall,
-        alignment: AlignmentGeometry.center,
-      ),
-    )
   );
 }

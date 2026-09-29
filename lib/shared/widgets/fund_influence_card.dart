@@ -26,11 +26,11 @@ class FundInfluenceCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s2,
+        vertical: AppSpacing.s8,
         horizontal: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: colors.bgBlocks,
+        color: colors.surfaceDefault,
         borderRadius: AppRadii.smAll,
       ),
       child: Row(

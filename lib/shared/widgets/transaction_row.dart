@@ -1,5 +1,5 @@
-import 'package:efin/core/theme/app_colors.dart';
 import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +14,11 @@ class TransactionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.bgPrimary,
+        color: colors.background,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

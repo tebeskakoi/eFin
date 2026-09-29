@@ -24,7 +24,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     final count = keys.length;
 
     return Material(
-      color: colors.bgBlocks,
+      color: colors.surfaceDefault,
       borderRadius: AppRadii.fullAll,
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
@@ -43,7 +43,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 width: segmentWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: colors.bgActions,
+                    color: colors.surfaceAction,
                     borderRadius: AppRadii.fullAll,
                   ),
                 ),
@@ -92,7 +92,7 @@ class _Segment<T> extends StatelessWidget {
       borderRadius: AppRadii.fullAll,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s3,
+          vertical: AppSpacing.s12,
           horizontal: AppSpacing.s4,
         ),
         child: Text(

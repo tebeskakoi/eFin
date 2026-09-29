@@ -76,7 +76,7 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s3,
+      spacing: AppSpacing.s12,
       children: [
         Text(
           "Дата и время",
@@ -86,7 +86,7 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
         ),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.bgBlocks,
+            color: colors.surfaceDefault,
             borderRadius: AppRadii.smAll,
           ),
           padding: EdgeInsets.only(
@@ -152,12 +152,12 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
               leftChevronIcon: const Icon(
                 Icons.west_rounded,
                 size: 24,
-                color: AppColors.textPrimary,
+                color: AppColors.black,
               ),
               rightChevronIcon: const Icon(
                 Icons.east_rounded,
                 size: 24,
-                color: AppColors.textPrimary,
+                color: AppColors.black,
               ),
               leftChevronVisible: true,
               rightChevronVisible: true,
@@ -168,8 +168,8 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
             ),
             calendarStyle: CalendarStyle(
               cellMargin: EdgeInsets.symmetric(
-                vertical: AppSpacing.s1,
-                horizontal: AppSpacing.s2,
+                vertical: AppSpacing.s4,
+                horizontal: AppSpacing.s8,
               ),
               cellPadding: EdgeInsets.zero,
               cellAlignment: AlignmentGeometry.center,
@@ -185,7 +185,7 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
               defaultTextStyle: AppTypography.textBody,
               outsideDaysVisible: true,
               disabledTextStyle: AppTypography.textBody.copyWith(
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
             daysOfWeekStyle: DaysOfWeekStyle(
@@ -236,7 +236,7 @@ class _DatePickerCalendarState extends State<DatePickerCalendar> {
               )
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
               child: Text(':', style: AppTypography.textBodyLargeBold),
             ),
             Expanded(

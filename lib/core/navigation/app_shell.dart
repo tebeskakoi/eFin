@@ -34,9 +34,9 @@ class AppShell extends StatelessWidget {
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
-            bottom: AppSpacing.s8,
-            left: AppSpacing.s4,
-            right: AppSpacing.s4,
+            bottom: AppSpacing.s32,
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
           ),
           child: BottomNavBar(
             currentTab: currentTab,

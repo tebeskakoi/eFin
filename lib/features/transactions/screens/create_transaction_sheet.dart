@@ -249,7 +249,7 @@ class _CreateTransactionSheetState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Создание операции', style: AppTypography.textH1),
-        const SizedBox(height: AppSpacing.s3),
+        const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
@@ -325,7 +325,7 @@ class _CreateTransactionSheetState
           'Здесь ты можешь поделить операцию по фондам на своё усмотрение. Не забывай, что сумма процентов всегда должна равняться 100,00%!',
           style: AppTypography.textBody,
         ),
-        const SizedBox(height: AppSpacing.s3),
+        const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(

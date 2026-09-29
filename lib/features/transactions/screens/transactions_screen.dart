@@ -35,12 +35,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       padding: EdgeInsets.only(
         left: AppSpacing.s4,
         right: AppSpacing.s4,
-        top: AppSpacing.s2,
+        top: AppSpacing.s8,
         bottom: AppSpacing.s16 * 3
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s2,
+        spacing: AppSpacing.s8,
         children: [
           transactionsListAsync.when(
             data: (transactions) {
@@ -56,7 +56,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
                 items.add(
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
                     child: SwipeActionsRow(
                       id: tx.uuid,
                       openIdNotifier: _openIdNotifier,
@@ -75,7 +75,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               }
 
               final transactionsColumn = Column(
-                spacing: AppSpacing.s2,
+                spacing: AppSpacing.s8,
                 children: items,
               );
               return transactionsColumn;

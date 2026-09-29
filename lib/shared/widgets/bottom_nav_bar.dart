@@ -17,7 +17,7 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassContainer(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
       child: Row(
         children: [
           for (final tab in NavTab.values)

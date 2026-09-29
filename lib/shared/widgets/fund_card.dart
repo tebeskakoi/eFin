@@ -25,11 +25,11 @@ class FundCard extends StatelessWidget {
       radius: AppRadii.md,
       child: Container(
         padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.s3,
+          vertical: AppSpacing.s12,
           horizontal: AppSpacing.s4,
         ),
         decoration: BoxDecoration(
-          color: colors.bgBlocks,
+          color: colors.surfaceDefault,
           borderRadius: AppRadii.mdAll,
         ),
         child: Column(

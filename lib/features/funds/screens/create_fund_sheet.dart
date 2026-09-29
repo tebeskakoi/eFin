@@ -255,7 +255,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
           _isEditing ? 'Редактирование фонда' : 'Создание фонда',
           style: AppTypography.textH1
         ),
-        const SizedBox(height: AppSpacing.s3),
+        const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
@@ -325,11 +325,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
           'Сумма долей всех фондов всегда должна равняться 100,00%',
           style: AppTypography.textBody,
         ),
-        const SizedBox(height: AppSpacing.s3),
+        const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
-              spacing: AppSpacing.s2,
+              spacing: AppSpacing.s8,
               children: [
                 FundEditPercentCard(
                   fundName: _nameController.text.trim(),

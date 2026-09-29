@@ -4,86 +4,71 @@ import 'app_colors.dart';
 
 class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color primary;
-  final Color secondary;
   final Color negative;
-  final Color lightNegative;
   final Color positive;
-  final Color lightPositive;
   final Color textPrimary;
   final Color textSecondary;
-  final Color bgActions;
-  final Color bgBlocks;
-  final Color bgPrimary;
-  final Color bgSelectedBottomMenu;
-  final Color bgDarkTheme;
-  final Color bgEffect;
+  final Color surfaceAction;
+  final Color surfaceDefault;
+  final Color background;
+  final Color tabActive;
+  final Color scrim;
+  final Color iconOnDark;
 
   const AppCustomColors({
     required this.primary,
-    required this.secondary,
     required this.negative,
-    required this.lightNegative,
     required this.positive,
-    required this.lightPositive,
     required this.textPrimary,
     required this.textSecondary,
-    required this.bgActions,
-    required this.bgBlocks,
-    required this.bgPrimary,
-    required this.bgSelectedBottomMenu,
-    required this.bgDarkTheme,
-    required this.bgEffect,
+    required this.surfaceAction,
+    required this.surfaceDefault,
+    required this.background,
+    required this.tabActive,
+    required this.scrim,
+    required this.iconOnDark,
   });
 
   static const light = AppCustomColors(
     primary: AppColors.primary,
-    secondary: AppColors.secondary,
     negative: AppColors.negative,
-    lightNegative: AppColors.lightNegative,
     positive: AppColors.positive,
-    lightPositive: AppColors.lightPositive,
-    textPrimary: AppColors.textPrimary,
-    textSecondary: AppColors.textSecondary,
-    bgActions: AppColors.bgActions,
-    bgBlocks: AppColors.bgBlocks,
-    bgPrimary: AppColors.bgPrimary,
-    bgSelectedBottomMenu: AppColors.bgSelectedBottomMenu,
-    bgDarkTheme: AppColors.bgDarkTheme,
-    bgEffect: AppColors.bgEffect,
+    textPrimary: AppColors.black,
+    textSecondary: AppColors.nerolacRockslide,
+    surfaceAction: AppColors.antiflashWhite,
+    surfaceDefault: AppColors.ghostWhite,
+    background: AppColors.white,
+    tabActive: AppColors.white30,
+    scrim: AppColors.black50,
+    iconOnDark: AppColors.white,
   );
 
   @override
   AppCustomColors copyWith({
     Color? primary,
-    Color? secondary,
     Color? negative,
-    Color? lightNegative,
     Color? positive,
-    Color? lightPositive,
     Color? textPrimary,
     Color? textSecondary,
-    Color? bgActions,
-    Color? bgBlocks,
-    Color? bgPrimary,
-    Color? bgSelectedBottomMenu,
-    Color? bgDarkTheme,
-    Color? bgEffect,
+    Color? surfaceAction,
+    Color? surfaceDefault,
+    Color? background,
+    Color? tabActive,
+    Color? scrim,
+    Color? iconOnDark,
   }) {
     return AppCustomColors(
       primary: primary ?? this.primary,
-      secondary: secondary ?? this.secondary,
       negative: negative ?? this.negative,
-      lightNegative: lightNegative ?? this.lightNegative,
       positive: positive ?? this.positive,
-      lightPositive: lightPositive ?? this.lightPositive,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
-      bgActions: bgActions ?? this.bgActions,
-      bgBlocks: bgBlocks ?? this.bgBlocks,
-      bgPrimary: bgPrimary ?? this.bgPrimary,
-      bgSelectedBottomMenu: bgSelectedBottomMenu ?? this.bgSelectedBottomMenu,
-      bgDarkTheme: bgDarkTheme ?? this.bgDarkTheme,
-      bgEffect: bgEffect ?? this.bgEffect,
+      surfaceAction: surfaceAction ?? this.surfaceAction,
+      surfaceDefault: surfaceDefault ?? this.surfaceDefault,
+      background: background ?? this.background,
+      tabActive: tabActive ?? this.tabActive,
+      scrim: scrim ?? this.scrim,
+      iconOnDark: iconOnDark ?? this.iconOnDark,
     );
   }
 
@@ -92,23 +77,16 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     if (other is! AppCustomColors) return this;
     return AppCustomColors(
       primary: Color.lerp(primary, other.primary, t)!,
-      secondary: Color.lerp(secondary, other.secondary, t)!,
       negative: Color.lerp(negative, other.negative, t)!,
-      lightNegative: Color.lerp(lightNegative, other.lightNegative, t)!,
       positive: Color.lerp(positive, other.positive, t)!,
-      lightPositive: Color.lerp(lightPositive, other.lightPositive, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
-      bgActions: Color.lerp(bgActions, other.bgActions, t)!,
-      bgBlocks: Color.lerp(bgBlocks, other.bgBlocks, t)!,
-      bgPrimary: Color.lerp(bgPrimary, other.bgPrimary, t)!,
-      bgSelectedBottomMenu: Color.lerp(
-        bgSelectedBottomMenu,
-        other.bgSelectedBottomMenu,
-        t,
-      )!,
-      bgDarkTheme: Color.lerp(bgDarkTheme, other.bgDarkTheme, t)!,
-      bgEffect: Color.lerp(bgEffect, other.bgEffect, t)!,
+      surfaceAction: Color.lerp(surfaceAction, other.surfaceAction, t)!,
+      surfaceDefault: Color.lerp(surfaceDefault, other.surfaceDefault, t)!,
+      background: Color.lerp(background, other.background, t)!,
+      tabActive: Color.lerp(tabActive, other.tabActive, t)!,
+      scrim: Color.lerp(scrim, other.scrim, t)!,
+      iconOnDark: Color.lerp(iconOnDark, other.iconOnDark, t)!,
     );
   }
 }
