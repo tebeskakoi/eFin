@@ -1,13 +1,14 @@
+import 'package:efin/core/router/app_route.dart';
 import 'package:flutter/material.dart';
 
 enum NavTab {
-  home(Icons.home_rounded, 'Главная', '/home'),
-  transactions(Icons.sync_alt_rounded, 'Операции', '/transactions'),
-  funds(Icons.account_balance_rounded, 'Фонды', '/funds');
+  home(Icons.home_rounded, 'Главная', AppRoute.home),
+  transactions(Icons.sync_alt_rounded, 'Операции', AppRoute.transactions),
+  funds(Icons.account_balance_rounded, 'Фонды', AppRoute.funds);
 
-  const NavTab(this.icon, this.label, this.path);
+  const NavTab(this.icon, this.label, this.route);
 
   final IconData icon;
   final String label;
-  final String path;  
+  final AppRoute route;
 }

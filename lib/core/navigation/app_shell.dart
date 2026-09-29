@@ -1,0 +1,57 @@
+import 'package:efin/core/navigation/nav_tab.dart';
+import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
+import 'package:efin/shared/widgets/app_fab.dart';
+import 'package:efin/shared/widgets/bottom_nav_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class AppShell extends StatelessWidget {
+  final StatefulNavigationShell _navigationShell;
+
+  const AppShell({
+    super.key,
+    required this._navigationShell,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final currentTab = NavTab.values[_navigationShell.currentIndex];
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        extendBody: true,
+        extendBodyBehindAppBar: currentTab == NavTab.home,
+        appBar: AppBar(
+          title: Text(currentTab.label)
+        ),
+        body: _navigationShell,
+        floatingActionButton: AppFab(
+          icon: Icons.add_rounded,
+          onTap: () => _showCreateTransactionSheet(context),
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(
+            bottom: AppSpacing.s8,
+            left: AppSpacing.s4,
+            right: AppSpacing.s4,
+          ),
+          child: BottomNavBar(
+            currentTab: currentTab,
+            onTabSelected: (tab) => context.go(tab.route.path),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showCreateTransactionSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const CreateTransactionSheet(),
+    );
+  }
+}
