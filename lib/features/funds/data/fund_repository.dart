@@ -1,8 +1,8 @@
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/data_source/local_data_source.dart';
 import 'package:efin/data/local/models/fund.dart';
-import 'package:efin/data/local/preferences_service.dart';
+import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -18,7 +18,7 @@ class FundRepository extends BaseRepository {
   static const _maxPercent = 100 * 100; // 100% в сотых долях
   static const _maxNameLength = 50;
 
-  final IsarService _isarService;
+  final LocalDataSource _isarService;
   final PreferencesService _prefs;
 
   FundRepository(this._isarService, this._prefs);
@@ -32,11 +32,11 @@ class FundRepository extends BaseRepository {
     }
 
     try {
-      final funds = await _isarService.getFunds(workspaceId: workspaceUuid);
+      final funds = await _isarService.getFundsByWorkspace(workspaceUuid);
 
       if (includeBalance) {
         final fundIds = funds.map((f) => f.uuid).toList();
-        final transactionFunds = await _isarService.getTransactionFunds(fundIds);
+        final transactionFunds = await _isarService.getTransactionsFundsByFunds(fundIds);
 
         final balances = <String, int>{};
         for (final transactionFund in transactionFunds) {
@@ -68,9 +68,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _isarService.getFunds(
-        workspaceId: workspaceUuid,
-      );
+      final existingFunds = await _isarService.getFundsByWorkspace(workspaceUuid);
       final updatesByUuid = {
         for (final update in updates) update.uuid: update.percent,
       };
@@ -120,9 +118,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _isarService.getFunds(
-        workspaceId: workspaceUuid,
-      );
+      final existingFunds = await _isarService.getFundsByWorkspace(workspaceUuid);
 
       final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
       if (targetIndex == -1) return FundNotFound();

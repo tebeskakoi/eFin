@@ -1,19 +1,19 @@
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/data_source/local_data_source.dart';
 import 'package:efin/data/local/models/category.dart' show Category;
-import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/data/local/models/transaction.dart';
 import 'package:efin/data/local/models/transaction_fund.dart';
-import 'package:efin/data/local/preferences_service.dart';
+import 'package:efin/data/local/preferences/preferences_service.dart';
+import 'package:efin/data/local/enrichment/transaction_enrich.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class TransactionRepository extends BaseRepository {
-  final IsarService _isarService;
+  final LocalDataSource _isarService;
   final PreferencesService _prefs;
 
   TransactionRepository(this._isarService, this._prefs);
@@ -44,15 +44,13 @@ class TransactionRepository extends BaseRepository {
     if (sumPercent != 10000) return InvalidTotalPercentage();
 
     try {
-      final List<Fund> found = await _isarService.getFunds(
-          workspaceId: workspaceUuid,
-          fundUuids: divisionByFunds.keys.toList(),
+      final bool found = await _isarService.hasAllFundsByWorkspaceAndUuids(
+          workspaceUuid,
+          divisionByFunds.keys.toList(),
         );
-      if (found.length != divisionByFunds.length) return FundNotFound();
+      if (!found) return FundNotFound();
 
-      final accounts = await _isarService.getAccounts(
-        workspaceId: workspaceUuid,
-      );
+      final accounts = await _isarService.getAccountsByWorkspace(workspaceUuid);
       if (accounts.isEmpty) return DatabaseError();
 
       final now = DateTime.now();
@@ -60,7 +58,7 @@ class TransactionRepository extends BaseRepository {
       Category? cat;
       if (category != null) {
         final trimmed = category.trim();
-        cat = await _isarService.getCategory(workspaceUuid, trimmed);
+        cat = await _isarService.getCategoryByWorkspaceAndName(workspaceUuid, trimmed);
         if (cat == null) {
           cat = Category()
             ..uuid = const Uuid().v4()
@@ -117,7 +115,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      final categories = await _isarService.getCategories(workspaceUuid, limit: limit);
+      final categories = await _isarService.getCategoriesByWorkspace(workspaceUuid, limit: limit);
 
       return Success(categories);
     } catch (_) {
@@ -135,7 +133,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      return Success(await _isarService.getTransactions(workspaceUuid, limit: limit, enrich: enrinch));
+      return Success(await _isarService.getTransactionsByWorkspace(workspaceUuid, limit: limit, enrich: enrinch));
     } catch (_) {
       return Failure(DatabaseError());
     }
@@ -150,7 +148,7 @@ class TransactionRepository extends BaseRepository {
     try {
       int totalBalance = 0;
 
-      final transactions = await _isarService.getTransactions(workspaceUuid);
+      final transactions = await _isarService.getTransactionsByWorkspace(workspaceUuid);
       for (final transaction in transactions) {
         totalBalance += transaction.type.sign * transaction.amount;
       }

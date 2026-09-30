@@ -1,20 +1,20 @@
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/data_source/local_data_source.dart';
 import 'package:efin/data/local/models/workspace.dart';
-import 'package:efin/data/local/preferences_service.dart';
+import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class WorkspaceRepository extends BaseRepository {
-  final IsarService _isarService;
+  final LocalDataSource _isarService;
   final PreferencesService _prefs;
 
   WorkspaceRepository(this._isarService, this._prefs);
 
   Future<AppError?> create() async {
     try {
-      final currentUser = await _isarService.getUser(0);
+      final currentUser = await _isarService.getUserById(0);
       if (currentUser == null) return CurrentUserNotFound();
 
       final now = DateTime.now();

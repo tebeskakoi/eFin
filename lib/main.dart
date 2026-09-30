@@ -1,4 +1,4 @@
-import 'package:efin/data/local/preferences_service.dart';
+import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/features/accounts/data/account_repository.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/user/data/user_repository.dart';
@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'data/local/isar_service.dart';
+import 'data/local/data_source/local_data_source.dart';
 
 /// Initializes persistent dependencies and the first local workspace.
 class AppInitializer {
@@ -18,7 +18,7 @@ class AppInitializer {
     await container.read(isarServiceProvider).init();
 
     final userRepository = container.read(userRepositoryProvider);
-    if (await userRepository.getCurrentUser() != null) return;
+    if (await userRepository.hasCurrentUser()) return;
 
     await _createInitialData(container, userRepository);
   }

@@ -1,25 +1,25 @@
 import 'dart:math';
 
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/data_source/local_data_source.dart';
 import 'package:efin/data/local/models/user.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class UserRepository extends BaseRepository {
-  final IsarService _isarService;
+  final LocalDataSource _isarService;
 
   UserRepository(this._isarService);
 
-  Future<User?> getCurrentUser() async {
-    return _isarService.getUser(0);
+  Future<bool> hasCurrentUser() async {
+    return _isarService.hasUserById(0);
   }
 
   Future<AppError?> create() async {
     try {
-      final currentUser = await _isarService.getUser(0);
-      if (currentUser != null) return UserAlreadyExists();
+      final hasUser = await hasCurrentUser();
+      if (!hasUser) return UserAlreadyExists();
 
       final now = DateTime.now();
       return await safeWrite(

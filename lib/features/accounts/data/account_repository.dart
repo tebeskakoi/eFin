@@ -1,14 +1,14 @@
 import 'package:efin/core/enums/account_type.dart';
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/data/local/isar_service.dart';
+import 'package:efin/data/local/data_source/local_data_source.dart';
 import 'package:efin/data/local/models/account.dart';
-import 'package:efin/data/local/preferences_service.dart';
+import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class AccountRepository extends BaseRepository {
-  final IsarService _isarService;
+  final LocalDataSource _isarService;
   final PreferencesService _prefs;
 
   AccountRepository(this._isarService, this._prefs);
