@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/abc/enriched_transaction.dart';
+import 'package:efin/data/enricheds/enriched_transaction.dart';
 import 'package:efin/data/local/dao/account_dao.dart';
 import 'package:efin/data/local/dao/category_dao.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
@@ -50,43 +50,37 @@ class TransactionRepository extends BaseRepository {
     if (sumPercent != 10000) return InvalidTotalPercentage();
 
     try {
-      final bool found = await _fundDao.hasAllFundsByWorkspaceAndUuids(
+      final bool found = await _fundDao.allExistInWorkspace(
           workspaceUuid,
           divisionByFunds.keys.toList(),
         );
       if (!found) return FundNotFound();
 
-      final accounts = await _accountDao.getAccountsByWorkspace(workspaceUuid);
+      final accounts = await _accountDao.getByWorkspaceUuid(workspaceUuid);
       if (accounts.isEmpty) return DatabaseError();
-
-      final now = DateTime.now();
 
       CategoriesCompanion? cat;
       if (category != null) {
         final trimmed = category.trim();
-        cat = (await _categoryDao.getCategoryByWorkspaceAndName(workspaceUuid, trimmed))?.toCompanion(false);
+        cat = (await _categoryDao.getByWorkspaceUuidAndName(workspaceUuid, trimmed))?.toCompanion(false);
         if (cat == null) {
           cat = CategoriesCompanion.insert(
             uuid: const Uuid().v4(),
-            workspaceId: workspaceUuid,
+            workspaceUuid: workspaceUuid,
             name: trimmed,
-            createdAt: now,
-            updatedAt: now,
           );
-          await safeWrite(() => _categoryDao.createCategory(cat!));
+          await safeWrite(() => _categoryDao.create(cat!));
         }
       }
 
       final transaction = TransactionsCompanion.insert(
         uuid: const Uuid().v4(),
-        workspaceId: workspaceUuid,
+        workspaceUuid: workspaceUuid,
         type: txType,
         amount: amount,
         currencyCode: 'RUB',
         counterparty: Value(counterparty),
         date: date,
-        createdAt: now,
-        updatedAt: now
       );
 
       final List<TransactionFundsCompanion> transactionFunds = [];
@@ -94,18 +88,16 @@ class TransactionRepository extends BaseRepository {
         transactionFunds.add(
           TransactionFundsCompanion.insert(
             uuid: const Uuid().v4(),
-            transactionId: transaction.uuid.value,
-            fundId: divisionByFund.key,
+            transactionUuid: transaction.uuid.value,
+            fundUuid: divisionByFund.key,
             amount: txType.sign * ((amount * divisionByFund.value) ~/ 10000),
-            createdAt: now,
-            updatedAt: now
           )
         );
       }
-      if (cat != null) await safeWrite(() => _categoryDao.createCategory(cat!));
+      if (cat != null) await safeWrite(() => _categoryDao.create(cat!));
       return await safeWrite(
         () =>
-            _transactionDao.createTransactionWithFunds(transaction, transactionFunds),
+            _transactionDao.createWithFunds(transaction, transactionFunds),
       );
     } catch (e, st) {
       debugPrint('create transaction failed: $e\n$st');
@@ -122,7 +114,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      final categories = await _categoryDao.getCategoriesByWorkspace(workspaceUuid);
+      final categories = await _categoryDao.getByWorkspaceUuid(workspaceUuid);
 
       return Success(categories);
     } catch (_) {
@@ -139,7 +131,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      return Success((await _transactionDao.getTransactionsByWorkspace(workspaceUuid, limit: limit)).map((t) => EnrichedTransaction(transaction: t)).toList());
+      return Success((await _transactionDao.getRecentByWorkspaceUuid(workspaceUuid, limit: limit)).map((t) => EnrichedTransaction(t)).toList());
     } catch (_) {
       return Failure(DatabaseError());
     }
@@ -154,7 +146,7 @@ class TransactionRepository extends BaseRepository {
     try {
       int totalBalance = 0;
 
-      final transactions = await _transactionDao.getTransactionsByWorkspace(workspaceUuid);
+      final transactions = await _transactionDao.getRecentByWorkspaceUuid(workspaceUuid);
       for (final transaction in transactions) {
         totalBalance += transaction.type.sign * transaction.amount;
       }
@@ -166,7 +158,7 @@ class TransactionRepository extends BaseRepository {
   }
 
   Future<void> delete(String uuid) async {
-    await _transactionDao.deleteTransaction(uuid);
+    await _transactionDao.deleteByUuid(uuid);
   }
 }
 

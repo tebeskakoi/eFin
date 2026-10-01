@@ -1,5 +1,5 @@
 import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/funds/screens/fund_sheet.dart';
 import 'package:efin/shared/widgets/funds_grid.dart';

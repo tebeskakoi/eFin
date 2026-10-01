@@ -7,7 +7,7 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
-import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';

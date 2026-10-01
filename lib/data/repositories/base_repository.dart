@@ -1,5 +1,6 @@
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
+import 'package:flutter/material.dart';
 
 abstract class BaseRepository {
   const BaseRepository();
@@ -11,7 +12,8 @@ abstract class BaseRepository {
     try {
       await action();
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('create transaction failed: $e\n$st');
       return throw DatabaseError;
     }
   }
@@ -20,7 +22,8 @@ abstract class BaseRepository {
   Future<Result<T>> safeRead<T>(Future<T> Function() action) async {
     try {
       return Success<T>(await action());
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('create transaction failed: $e\n$st');
       return Failure<T>(DatabaseError());
     }
   }

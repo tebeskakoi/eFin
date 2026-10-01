@@ -16,7 +16,7 @@ class UserRepository extends BaseRepository {
   UserRepository(this._dao);
 
   Future<bool> hasCurrentUser() async {
-    return await _dao.getUser() != null;
+    return await _dao.getCurrent() != null;
   }
 
   Future<AppError?> create() async {
@@ -24,16 +24,13 @@ class UserRepository extends BaseRepository {
       final hasUser = await hasCurrentUser();
       if (hasUser) return UserAlreadyExists();
 
-      final now = DateTime.now();
       return await safeWrite(
-        () => _dao.createUser(
+        () => _dao.create(
           UsersCompanion.insert(
             uuid: const Uuid().v4(),
             tag: _randomTag(),
             timeFormat: UserTimeFormat.h24,
             firstDayOfWeek: UserFirstDayOfWeek.monday,
-            createdAt: now,
-            updatedAt: now
           )
         ),
       );

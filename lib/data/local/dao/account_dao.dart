@@ -8,11 +8,8 @@ part 'account_dao.g.dart';
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   AccountDao(super.db);
 
-  Future<void> createAccount(AccountsCompanion account) async {
-    await into(accounts).insert(account);
-  }
+  Future<void> create(AccountsCompanion account) => into(accounts).insert(account);
 
-  Future<List<Account>> getAccountsByWorkspace(String workspaceId) async {
-    return (select(accounts)..where((t) => t.workspaceId.equals(workspaceId))).get();
-  }
+  Future<List<Account>> getByWorkspaceUuid(String workspaceUuid) =>
+      (select(accounts)..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
 }

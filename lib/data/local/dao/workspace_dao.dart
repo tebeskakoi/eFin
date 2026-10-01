@@ -8,11 +8,6 @@ part 'workspace_dao.g.dart';
 class WorkspaceDao extends DatabaseAccessor<AppDatabase> with _$WorkspaceDaoMixin {
   WorkspaceDao(super.db);
 
-  Future<void> createWorkspace(WorkspacesCompanion workspace) async {
-    await into(workspaces).insert(workspace);
-  }
-
-  Future<bool> hasWorkspaceByUuid(String uuid) async {
-    return managers.workspaces.filter((w) => w.uuid(uuid)).exists();
-  }
+  Future<void> create(WorkspacesCompanion workspace) => into(workspaces).insert(workspace);
+  Future<bool> existsByUuid(String uuid) => managers.workspaces.filter((w) => w.uuid(uuid)).exists();
 }

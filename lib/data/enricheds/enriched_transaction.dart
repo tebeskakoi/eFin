@@ -4,28 +4,27 @@ class EnrichedTransaction extends Transaction {
   final List<String> fundsName;
   final String? categoryName;
 
-  EnrichedTransaction({
-    required Transaction transaction,
+  EnrichedTransaction(Transaction transaction, {
     this.fundsName = const [],
     this.categoryName,
   }) : super(
     uuid: transaction.uuid,
-    workspaceId: transaction.workspaceId,
+    workspaceUuid: transaction.workspaceUuid,
     type: transaction.type,
     amount: transaction.amount,
     currencyCode: transaction.currencyCode,
-    accountId: transaction.accountId,
-    transferAccountId: transaction.transferAccountId,
-    categoryId: transaction.categoryId,
+    accountUuid: transaction.accountUuid,
+    transferAccountUuid: transaction.transferAccountUuid,
+    categoryUuid: transaction.categoryUuid,
     date: transaction.date,
     counterparty: transaction.counterparty,
     comment: transaction.comment,
-    cashbackRuleId: transaction.cashbackRuleId,
+    cashbackRuleUuid: transaction.cashbackRuleUuid,
     cashbackAmount: transaction.cashbackAmount,
-    debtId: transaction.debtId,
-    regularTransactionId: transaction.regularTransactionId,
-    mediaId: transaction.mediaId,
-    refundOfId: transaction.refundOfId,
+    debtUuid: transaction.debtUuid,
+    regularTransactionUuid: transaction.regularTransactionUuid,
+    mediaUuid: transaction.mediaUuid,
+    refundOfUuid: transaction.refundOfUuid,
     isExcludedFromStats: transaction.isExcludedFromStats,
     createdAt: transaction.createdAt,
     updatedAt: transaction.updatedAt,

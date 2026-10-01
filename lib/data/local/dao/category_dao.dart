@@ -8,16 +8,12 @@ part 'category_dao.g.dart';
 class CategoryDao extends DatabaseAccessor<AppDatabase> with _$CategoryDaoMixin {
   CategoryDao(super.db);
 
-  Future<void> createCategory(CategoriesCompanion category) async {
-    await into(categories).insert(category);
-  }
+  Future<void> create(CategoriesCompanion category) => into(categories).insert(category);
 
-  Future<Category?> getCategoryByWorkspaceAndName(String workspaceUuid, String name) async {
-    return (select(categories)..where((t) =>
-        t.workspaceId.equals(workspaceUuid) & t.name.equals(name))).getSingleOrNull();
-  }
+  Future<List<Category>> getByWorkspaceUuid(String workspaceUuid) =>
+      (select(categories)..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
 
-  Future<List<Category>> getCategoriesByWorkspace(String workspaceUuid) async {
-    return (select(categories)..where((t) => t.workspaceId.equals(workspaceUuid))).get();
-  }
+  Future<Category?> getByWorkspaceUuidAndName(String workspaceUuid, String name) =>
+      (select(categories)..where((t) =>
+          t.workspaceUuid.equals(workspaceUuid) & t.name.equals(name))).getSingleOrNull();
 }

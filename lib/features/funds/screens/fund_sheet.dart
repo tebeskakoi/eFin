@@ -3,7 +3,7 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/screens/create_fund_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -75,7 +75,7 @@ class FundSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${(fund.balance ?? 0).format()} ₽',
+                    '${(fund.balance).format()} ₽',
                     style: AppTypography.numberHero,
                   ),
                 ),

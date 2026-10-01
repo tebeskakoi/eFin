@@ -1,7 +1,7 @@
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/abc/enriched_transaction.dart';
+import 'package:efin/data/enricheds/enriched_transaction.dart';
 import 'package:flutter/material.dart';
 
 class TransactionRow extends StatelessWidget {

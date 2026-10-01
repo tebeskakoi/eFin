@@ -4,6 +4,7 @@ import 'package:efin/data/local/dao/account_dao.dart';
 import 'package:efin/data/local/dao/category_dao.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
 import 'package:efin/data/local/dao/transaction_dao.dart';
+import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/dao/workspace_dao.dart';
 import 'package:efin/data/local/tables/account_table.dart';
@@ -27,11 +28,11 @@ part 'database.g.dart';
   ],
   daos: [
     UserDao, WorkspaceDao, AccountDao, FundDao,
-    CategoryDao, TransactionDao,
+    CategoryDao, TransactionDao, TransactionFundDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_open());
+  AppDatabase() : super(driftDatabase(name: 'efin_db'));
 
   @override
   int get schemaVersion => 1;
@@ -44,5 +45,3 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 }
-
-QueryExecutor _open() => driftDatabase(name: 'efin_db');

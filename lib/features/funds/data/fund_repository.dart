@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
-import 'package:efin/data/local/dao/transaction_dao.dart';
+import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/local/preferences/preferences_service.dart';
@@ -23,10 +23,10 @@ class FundRepository extends BaseRepository {
   static const _maxNameLength = 50;
 
   final FundDao _fundDao;
-  final TransactionDao _transactionDao;
+  final TransactionFundDao _transactionFundDao;
   final PreferencesService _prefs;
 
-  FundRepository(this._fundDao, this._transactionDao, this._prefs);
+  FundRepository(this._fundDao, this._transactionFundDao, this._prefs);
 
   Future<Result<List<EnrichedFund>>> get({
     bool includeBalance = false,
@@ -37,21 +37,21 @@ class FundRepository extends BaseRepository {
     }
 
     try {
-      final funds = await _fundDao.getFundsByWorkspace(workspaceUuid);
+      final funds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
       List<EnrichedFund> resultFunds = [];
 
       if (includeBalance) {
         final fundIds = funds.map((f) => f.uuid).toList();
-        final transactionFunds = await _transactionDao.getTransactionFundsByFunds(fundIds);
+        final transactionFunds = await _transactionFundDao.getByFundUuids(fundIds);
 
         final balances = <String, int>{};
         for (final transactionFund in transactionFunds) {
-          final fundId = transactionFund.fundId;
+          final fundId = transactionFund.fundUuid;
           balances[fundId] = (balances[fundId] ?? 0) + transactionFund.amount;
         }
 
         for (final fund in funds) {
-          resultFunds.add(EnrichedFund(fund: fund, balance: balances[fund.uuid] ?? 0));
+          resultFunds.add(EnrichedFund(fund, balance: balances[fund.uuid] ?? 0));
         }
       }
 
@@ -74,7 +74,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _fundDao.getFundsByWorkspace(workspaceUuid);
+      final existingFunds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
       final updatesByUuid = {
         for (final update in updates) update.uuid: update.percent,
       };
@@ -92,18 +92,15 @@ class FundRepository extends BaseRepository {
             return InvalidTotalPercentage();
           }
 
-          final now = DateTime.now();
           final newFund = FundsCompanion.insert(
             uuid: const Uuid().v4(),
-            workspaceId: workspaceUuid,
+            workspaceUuid: workspaceUuid,
             name: trimmedName,
             distributionPercent: Value(percent),
-            createdAt: now,
-            updatedAt: now
           );
 
           return await safeWrite(
-            () => _fundDao.upsertFunds([...funds, newFund]),
+            () => _fundDao.bulkUpsert([...funds, newFund]),
           );
       }
     } catch (_) {
@@ -125,7 +122,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _fundDao.getFundsByWorkspace(workspaceUuid);
+      final existingFunds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
 
       final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
       if (targetIndex == -1) return FundNotFound();
@@ -158,7 +155,7 @@ class FundRepository extends BaseRepository {
           );
 
           return await safeWrite(
-            () => _fundDao.upsertFunds([...funds, updatedTarget]),
+            () => _fundDao.bulkUpsert([...funds, updatedTarget]),
           );
       }
     } catch (_) {
@@ -182,22 +179,19 @@ class FundRepository extends BaseRepository {
 
     try {
       List<FundsCompanion> funds = [];
-      final now = DateTime.now();
       for (final fundSeed in initialFundSeeds) {
         funds.add(
           FundsCompanion.insert(
             uuid: const Uuid().v4(),
-            workspaceId: workspaceUuid,
+            workspaceUuid: workspaceUuid,
             name: fundSeed.name,
             distributionPercent: Value(fundSeed.percent),
-            createdAt: now,
-            updatedAt: now
           )
         );
       }
 
       return await safeWrite(
-        () => _fundDao.upsertFunds(funds),
+        () => _fundDao.bulkUpsert(funds),
       );
     } catch (_) {
       return DatabaseError();
@@ -275,7 +269,7 @@ final class _FundUpdatesInvalid extends _FundUpdatesResult {
 final fundRepositoryProvider = Provider<FundRepository>((ref) {
   return FundRepository(
     ref.read(fundDaoProvider),
-    ref.read(transactionDaoProvider),
+    ref.read(transactionFundDaoProvider),
     ref.read(preferencesServiceProvider),
   );
 });

@@ -9,35 +9,30 @@ part 'transaction_dao.g.dart';
 class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDaoMixin {
   TransactionDao(super.db);
 
-  Future<void> createTransactionWithFunds(
+  Future<void> createWithFunds(
     TransactionsCompanion transaction,
-    List<TransactionFundsCompanion> newTransactionFunds,
+    List<TransactionFundsCompanion> transactionFundsList,
   ) async {
-    batch((b) {
+    await batch((b) {
       b.insert(transactions, transaction);
-      b.insertAll(transactionFunds, newTransactionFunds);
+      b.insertAll(transactionFunds, transactionFundsList);
     });
   }
 
-  Future<List<Transaction>> getTransactionsByWorkspace(
-    String workspaceUuid, {
+  Future<List<Transaction>> getRecentByWorkspaceUuid(String workspaceUuid, {
     int limit = 100,
     int? offset
-  }) async {
-    return (select(transactions)..where((t) => t.workspaceId.equals(workspaceUuid))..limit(limit, offset: offset)).get();
+  }) {
+    return (select(transactions)
+        ..where((t) => t.workspaceUuid.equals(workspaceUuid))
+        ..orderBy([
+          (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+          (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+          (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
+        ])
+        ..limit(limit, offset: offset))
+        .get();
   }
 
-  Future<List<TransactionFund>> getTransactionFundsByFunds(
-    List<String> fundUuids
-  ) async {
-    return (select(transactionFunds)..where((t) => t.uuid.isIn(fundUuids))).get();
-  }
-
-  Future<List<TransactionFund>> getTransactionFundsByTransactions(List<String> transactionUuids) async {
-    return (select(transactionFunds)..where((t) => t.transactionId.isIn(transactionUuids))).get();
-  }
-
-  Future<int> deleteTransaction(String uuid) async {
-    return (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();
-  }
+  Future<void> deleteByUuid(String uuid) => (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();
 }

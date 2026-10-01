@@ -19,16 +19,13 @@ class AccountRepository extends BaseRepository {
     if (workspaceUuid == null) return NoActiveWorkspace();
 
     return safeWrite(() async {
-      final now = DateTime.now();
-      await _dao.createAccount(
+      await _dao.create(
         AccountsCompanion.insert(
           uuid: const Uuid().v4(),
-          workspaceId: workspaceUuid,
+          workspaceUuid: workspaceUuid,
           type: AccountType.debit,
           name: "Основной счёт",
           currencyCode: "RUB",
-          createdAt: now,
-          updatedAt: now
         )
       );
     });

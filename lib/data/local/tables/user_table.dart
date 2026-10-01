@@ -7,12 +7,12 @@ class Users extends Table {
   TextColumn     get uuid           => text()();
   TextColumn     get tag            => text()();
   TextColumn     get name           => text().withDefault(const Constant('Пользователь'))();
-  TextColumn     get avatarId       => text().nullable()();
+  TextColumn     get avatarUuid     => text().nullable()();
   TextColumn     get dateFormat     => text().withDefault(const Constant('D MMMM YYYY'))();
   TextColumn     get timeFormat     => textEnum<UserTimeFormat>()();
   TextColumn     get firstDayOfWeek => textEnum<UserFirstDayOfWeek>()();
-  DateTimeColumn get createdAt      => dateTime()();
-  DateTimeColumn get updatedAt      => dateTime()();
+  DateTimeColumn get createdAt      => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt      => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt      => dateTime().nullable()();
 
   @override

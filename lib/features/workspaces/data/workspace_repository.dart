@@ -18,21 +18,18 @@ class WorkspaceRepository extends BaseRepository {
 
   Future<AppError?> create() async {
     try {
-      final currentUser = await _userDao.getUser();
+      final currentUser = await _userDao.getCurrent();
       if (currentUser == null) return CurrentUserNotFound();
 
-      final now = DateTime.now();
       final workspace = WorkspacesCompanion.insert(
         uuid: const Uuid().v4(),
-        ownerId: currentUser.uuid,
+        ownerUuid: currentUser.uuid,
         name: 'Личное пространство',
         allowMembers: Value(false),
-        createdAt: now,
-        updatedAt: now,
       );
 
       return await safeWrite(() async {
-        await _workspaceDao.createWorkspace(workspace);
+        await _workspaceDao.create(workspace);
         await _prefs.setActiveWorkspaceUuid(workspace.uuid.value);
       });
     } catch (_) {

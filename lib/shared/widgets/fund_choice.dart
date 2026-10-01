@@ -3,7 +3,7 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/shared/widgets/fund_influence_card.dart';
 import 'package:flutter/material.dart';
@@ -60,9 +60,9 @@ class FundChoice extends StatelessWidget {
               for (final fund in sortedFunds)
                 ChoiceChip(
                   label: Text(
-                    "${fund.name} · ${(fund.balance ?? 0).format()} ₽",
+                    "${fund.name} · ${(fund.balance).format()} ₽",
                     style: AppTypography.textCaption.copyWith(
-                      color: (fund.balance ?? 0) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.background : colors.textPrimary
+                      color: (fund.balance) < 0 && (selectedFund == null || selectedFund!.uuid != fund.uuid) ? colors.background : colors.textPrimary
                     ),
                   ),
                   selected: selectedFund != null && selectedFund!.uuid == fund.uuid,
@@ -71,7 +71,7 @@ class FundChoice extends StatelessWidget {
                     if (states.contains(WidgetState.selected)) {
                       return colors.primary;
                     }
-                    return (fund.balance ?? 0) < 0 ? colors.negative : colors.surfaceAction;
+                    return (fund.balance) < 0 ? colors.negative : colors.surfaceAction;
                   }),
                 )
             ],

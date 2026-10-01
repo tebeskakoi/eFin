@@ -8,11 +8,6 @@ part 'user_dao.g.dart';
 class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
   UserDao(super.db);
 
-  Future<void> createUser(UsersCompanion user) async {
-    await into(users).insert(user);
-  }
-
-  Future<User?> getUser() async {
-    return (select(users)..limit(1)).getSingleOrNull();
-  }
+  Future<void> create(UsersCompanion user) => into(users).insert(user);
+  Future<User?> getCurrent() => managers.users.getSingleOrNull();
 }
