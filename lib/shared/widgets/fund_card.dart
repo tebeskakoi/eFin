@@ -3,12 +3,12 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/data/abc/enriched_fund.dart';
 import 'package:flutter/material.dart';
 
 class FundCard extends StatelessWidget {
-  final Fund fund;
-  final void Function(Fund)? onTap;
+  final EnrichedFund fund;
+  final void Function(EnrichedFund)? onTap;
 
   const FundCard({
     super.key,

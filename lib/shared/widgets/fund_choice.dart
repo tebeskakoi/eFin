@@ -3,12 +3,13 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/local/database.dart';
 import 'package:efin/shared/widgets/fund_influence_card.dart';
 import 'package:flutter/material.dart';
 
 class FundChoice extends StatelessWidget {
-  final List<Fund> funds;
+  final List<EnrichedFund> funds;
   final ValueChanged<Fund?> onChoice;
   final Fund? selectedFund;
   final int amount;

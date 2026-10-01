@@ -1,15 +1,15 @@
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/local/models/transaction.dart';
+import 'package:efin/data/abc/enriched_transaction.dart';
 import 'package:flutter/material.dart';
 
 class TransactionRow extends StatelessWidget {
-  final Transaction transaction;
+  final EnrichedTransaction enrichedTransaction;
 
   const TransactionRow({
     super.key,
-    required this.transaction,
+    required this.enrichedTransaction,
   });
 
   @override
@@ -28,18 +28,18 @@ class TransactionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                    transaction.counterparty ?? "Не известно",
+                    enrichedTransaction.counterparty ?? "Не известно",
                     style: AppTypography.textBodyBold,
                   ),
                 Text(
-                  '${transaction.fundsName!.first} ${transaction.fundsName!.length > 1 ? 'и др.' : ''} · ${transaction.categoryName}',
+                  '${enrichedTransaction.fundsName.first} ${enrichedTransaction.fundsName.length > 1 ? 'и др.' : ''} · ${enrichedTransaction.categoryName}',
                   style: AppTypography.textBodySmall,
                 ),
               ],
             ),
           ),
           Text(
-            '${(transaction.type.sign * transaction.amount).format()} ₽',
+            '${(enrichedTransaction.type.sign * enrichedTransaction.amount).format()} ₽',
             style: AppTypography.numberMedium,
           )
         ],

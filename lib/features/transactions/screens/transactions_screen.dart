@@ -1,6 +1,6 @@
 import 'package:efin/core/theme/app_colors.dart';
 import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/data/local/models/transaction.dart';
+import 'package:efin/data/local/database.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
@@ -68,7 +68,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                           onTap: () => _deleteTransaction(tx),
                         ),
                       ],
-                      child: TransactionRow(transaction: tx),
+                      child: TransactionRow(enrichedTransaction: tx),
                     ),
                   ),
                 );

@@ -1,5 +1,5 @@
 import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/data/local/models/category.dart';
+import 'package:efin/data/local/database.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:flutter/material.dart';
 

@@ -92,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
                     final items = <Widget>[];
 
                     for (final tx in transactions) {
-                      items.add(TransactionRow(transaction: tx));
+                      items.add(TransactionRow(enrichedTransaction: tx));
                       if (items.length == 5) break;
                     }
 

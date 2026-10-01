@@ -1,35 +1,40 @@
 import 'dart:math';
 
+import 'package:efin/core/enums/user_first_day_of_week.dart';
+import 'package:efin/core/enums/user_time_format.dart';
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/data/local/data_source/local_data_source.dart';
-import 'package:efin/data/local/models/user.dart';
+import 'package:efin/data/local/dao/user_dao.dart';
+import 'package:efin/data/local/database.dart';
+import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class UserRepository extends BaseRepository {
-  final LocalDataSource _isarService;
+  final UserDao _dao;
 
-  UserRepository(this._isarService);
+  UserRepository(this._dao);
 
   Future<bool> hasCurrentUser() async {
-    return _isarService.hasUserById(0);
+    return await _dao.getUser() != null;
   }
 
   Future<AppError?> create() async {
     try {
       final hasUser = await hasCurrentUser();
-      if (!hasUser) return UserAlreadyExists();
+      if (hasUser) return UserAlreadyExists();
 
       final now = DateTime.now();
       return await safeWrite(
-        () => _isarService.putUser(
-          User()
-            ..id = 0
-            ..uuid = const Uuid().v4()
-            ..tag = _randomTag()
-            ..createdAt = now
-            ..updatedAt = now,
+        () => _dao.createUser(
+          UsersCompanion.insert(
+            uuid: const Uuid().v4(),
+            tag: _randomTag(),
+            timeFormat: UserTimeFormat.h24,
+            firstDayOfWeek: UserFirstDayOfWeek.monday,
+            createdAt: now,
+            updatedAt: now
+          )
         ),
       );
     } catch (_) {
@@ -53,5 +58,5 @@ class UserRepository extends BaseRepository {
 }
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return UserRepository(ref.read(isarServiceProvider));
+  return UserRepository(ref.read(userDaoProvider));
 });

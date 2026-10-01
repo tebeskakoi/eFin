@@ -1,15 +1,16 @@
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/local/models/fund.dart';
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/local/database.dart';
 import 'package:flutter/material.dart';
 
 import 'fund_card.dart';
 
 class FundsGrid extends StatelessWidget {
-  final List<Fund> funds;
+  final List<EnrichedFund> funds;
   final double gap;
-  final void Function(Fund)? onTapCard;
+  final void Function(EnrichedFund)? onTapCard;
 
   const FundsGrid({
     super.key,
@@ -34,8 +35,8 @@ class FundsGrid extends StatelessWidget {
         ];
 
         // Жадная укладка по строкам
-        final rows = <List<(Fund, bool)>>[];
-        var current = <(Fund, bool)>[];
+        final rows = <List<(EnrichedFund, bool)>>[];
+        var current = <(EnrichedFund, bool)>[];
         var currentWidth = 0.0;
 
         for (final item in classified) {
@@ -104,9 +105,9 @@ class FundsGrid extends StatelessWidget {
 }
 
 class _GridRow extends StatelessWidget {
-  final List<(Fund, bool)> children;
+  final List<(EnrichedFund, bool)> children;
   final double gap;
-  final void Function(Fund)? onTapCard;
+  final void Function(EnrichedFund)? onTapCard;
 
   const _GridRow({
     required this.children,

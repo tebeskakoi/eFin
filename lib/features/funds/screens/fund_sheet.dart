@@ -3,12 +3,12 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/data/abc/enriched_fund.dart';
 import 'package:efin/features/funds/screens/create_fund_sheet.dart';
 import 'package:flutter/material.dart';
 
 class FundSheet extends StatelessWidget {
-  final Fund fund;
+  final EnrichedFund fund;
 
   const FundSheet({
     super.key,

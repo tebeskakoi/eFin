@@ -1,22 +1,28 @@
+import 'package:drift/drift.dart';
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/local/data_source/local_data_source.dart';
-import 'package:efin/data/local/models/category.dart' show Category;
-import 'package:efin/data/local/models/transaction.dart';
-import 'package:efin/data/local/models/transaction_fund.dart';
+import 'package:efin/data/abc/enriched_transaction.dart';
+import 'package:efin/data/local/dao/account_dao.dart';
+import 'package:efin/data/local/dao/category_dao.dart';
+import 'package:efin/data/local/dao/fund_dao.dart';
+import 'package:efin/data/local/dao/transaction_dao.dart';
+import 'package:efin/data/local/database.dart';
+import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/local/preferences/preferences_service.dart';
-import 'package:efin/data/local/enrichment/transaction_enrich.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class TransactionRepository extends BaseRepository {
-  final LocalDataSource _isarService;
+  final TransactionDao _transactionDao;
+  final FundDao _fundDao;
+  final AccountDao _accountDao;
+  final CategoryDao _categoryDao;
   final PreferencesService _prefs;
 
-  TransactionRepository(this._isarService, this._prefs);
+  TransactionRepository(this._transactionDao, this._fundDao, this._accountDao, this._categoryDao, this._prefs);
 
   Future<AppError?> create({
     required TransactionType txType,
@@ -44,61 +50,62 @@ class TransactionRepository extends BaseRepository {
     if (sumPercent != 10000) return InvalidTotalPercentage();
 
     try {
-      final bool found = await _isarService.hasAllFundsByWorkspaceAndUuids(
+      final bool found = await _fundDao.hasAllFundsByWorkspaceAndUuids(
           workspaceUuid,
           divisionByFunds.keys.toList(),
         );
       if (!found) return FundNotFound();
 
-      final accounts = await _isarService.getAccountsByWorkspace(workspaceUuid);
+      final accounts = await _accountDao.getAccountsByWorkspace(workspaceUuid);
       if (accounts.isEmpty) return DatabaseError();
 
       final now = DateTime.now();
 
-      Category? cat;
+      CategoriesCompanion? cat;
       if (category != null) {
         final trimmed = category.trim();
-        cat = await _isarService.getCategoryByWorkspaceAndName(workspaceUuid, trimmed);
+        cat = (await _categoryDao.getCategoryByWorkspaceAndName(workspaceUuid, trimmed))?.toCompanion(false);
         if (cat == null) {
-          cat = Category()
-            ..uuid = const Uuid().v4()
-            ..workspaceId = workspaceUuid
-            ..name = trimmed
-            ..createdAt = now
-            ..updatedAt = now;
-          await safeWrite(() => _isarService.putCategory(cat!));
+          cat = CategoriesCompanion.insert(
+            uuid: const Uuid().v4(),
+            workspaceId: workspaceUuid,
+            name: trimmed,
+            createdAt: now,
+            updatedAt: now,
+          );
+          await safeWrite(() => _categoryDao.createCategory(cat!));
         }
       }
 
-      final transaction = Transaction()
-        ..uuid = const Uuid().v4()
-        ..workspaceId = workspaceUuid
-        ..type = txType
-        ..amount = amount
-        ..currencyCode = 'RUB'
-        ..counterparty = counterparty
-        ..accountId = accounts.first.uuid
-        ..categoryId = cat?.uuid
-        ..date = date
-        ..createdAt = now
-        ..updatedAt = now;
+      final transaction = TransactionsCompanion.insert(
+        uuid: const Uuid().v4(),
+        workspaceId: workspaceUuid,
+        type: txType,
+        amount: amount,
+        currencyCode: 'RUB',
+        counterparty: Value(counterparty),
+        date: date,
+        createdAt: now,
+        updatedAt: now
+      );
 
-      final List<TransactionFund> transactionFunds = [];
+      final List<TransactionFundsCompanion> transactionFunds = [];
       for (final divisionByFund in divisionByFunds.entries) {
         transactionFunds.add(
-          TransactionFund()
-            ..uuid = const Uuid().v4()
-            ..transactionId = transaction.uuid
-            ..fundId = divisionByFund.key
-            ..amount = txType.sign * ((amount * divisionByFund.value) ~/ 10000)
-            ..createdAt = now
-            ..updatedAt = now
+          TransactionFundsCompanion.insert(
+            uuid: const Uuid().v4(),
+            transactionId: transaction.uuid.value,
+            fundId: divisionByFund.key,
+            amount: txType.sign * ((amount * divisionByFund.value) ~/ 10000),
+            createdAt: now,
+            updatedAt: now
+          )
         );
       }
-      if (cat != null) await safeWrite(() => _isarService.putCategory(cat!..updatedAt = now));
+      if (cat != null) await safeWrite(() => _categoryDao.createCategory(cat!));
       return await safeWrite(
         () =>
-            _isarService.putTransactionWithFunds(transaction, transactionFunds),
+            _transactionDao.createTransactionWithFunds(transaction, transactionFunds),
       );
     } catch (e, st) {
       debugPrint('create transaction failed: $e\n$st');
@@ -115,7 +122,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      final categories = await _isarService.getCategoriesByWorkspace(workspaceUuid, limit: limit);
+      final categories = await _categoryDao.getCategoriesByWorkspace(workspaceUuid);
 
       return Success(categories);
     } catch (_) {
@@ -123,9 +130,8 @@ class TransactionRepository extends BaseRepository {
     }
   }
 
-  Future<Result<List<Transaction>>> get({
-    int? limit = 100,
-    TransactionEnrich enrinch = TransactionEnrich.none,
+  Future<Result<List<EnrichedTransaction>>> get({
+    int limit = 100
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
     if (workspaceUuid == null) {
@@ -133,7 +139,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     try {
-      return Success(await _isarService.getTransactionsByWorkspace(workspaceUuid, limit: limit, enrich: enrinch));
+      return Success((await _transactionDao.getTransactionsByWorkspace(workspaceUuid, limit: limit)).map((t) => EnrichedTransaction(transaction: t)).toList());
     } catch (_) {
       return Failure(DatabaseError());
     }
@@ -148,7 +154,7 @@ class TransactionRepository extends BaseRepository {
     try {
       int totalBalance = 0;
 
-      final transactions = await _isarService.getTransactionsByWorkspace(workspaceUuid);
+      final transactions = await _transactionDao.getTransactionsByWorkspace(workspaceUuid);
       for (final transaction in transactions) {
         totalBalance += transaction.type.sign * transaction.amount;
       }
@@ -160,13 +166,16 @@ class TransactionRepository extends BaseRepository {
   }
 
   Future<void> delete(String uuid) async {
-    await _isarService.deleteTransaction(uuid);
+    await _transactionDao.deleteTransaction(uuid);
   }
 }
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   return TransactionRepository(
-    ref.read(isarServiceProvider),
+    ref.read(transactionDaoProvider),
+    ref.read(fundDaoProvider),
+    ref.read(accountDaoProvider),
+    ref.read(categoryDaoProvider),
     ref.read(preferencesServiceProvider),
   );
 });

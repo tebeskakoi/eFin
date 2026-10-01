@@ -1,7 +1,11 @@
+import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
-import 'package:efin/data/local/data_source/local_data_source.dart';
-import 'package:efin/data/local/models/fund.dart';
+import 'package:efin/data/abc/enriched_fund.dart';
+import 'package:efin/data/local/dao/fund_dao.dart';
+import 'package:efin/data/local/dao/transaction_dao.dart';
+import 'package:efin/data/local/database.dart';
+import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,12 +22,13 @@ class FundRepository extends BaseRepository {
   static const _maxPercent = 100 * 100; // 100% в сотых долях
   static const _maxNameLength = 50;
 
-  final LocalDataSource _isarService;
+  final FundDao _fundDao;
+  final TransactionDao _transactionDao;
   final PreferencesService _prefs;
 
-  FundRepository(this._isarService, this._prefs);
+  FundRepository(this._fundDao, this._transactionDao, this._prefs);
 
-  Future<Result<List<Fund>>> get({
+  Future<Result<List<EnrichedFund>>> get({
     bool includeBalance = false,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
@@ -32,11 +37,12 @@ class FundRepository extends BaseRepository {
     }
 
     try {
-      final funds = await _isarService.getFundsByWorkspace(workspaceUuid);
+      final funds = await _fundDao.getFundsByWorkspace(workspaceUuid);
+      List<EnrichedFund> resultFunds = [];
 
       if (includeBalance) {
         final fundIds = funds.map((f) => f.uuid).toList();
-        final transactionFunds = await _isarService.getTransactionsFundsByFunds(fundIds);
+        final transactionFunds = await _transactionDao.getTransactionFundsByFunds(fundIds);
 
         final balances = <String, int>{};
         for (final transactionFund in transactionFunds) {
@@ -45,11 +51,11 @@ class FundRepository extends BaseRepository {
         }
 
         for (final fund in funds) {
-          fund.balance = balances[fund.uuid] ?? 0;
+          resultFunds.add(EnrichedFund(fund: fund, balance: balances[fund.uuid] ?? 0));
         }
       }
 
-      return Success(funds);
+      return Success(resultFunds);
     } catch (_) {
       return const Failure(NoActiveWorkspace());
     }
@@ -68,7 +74,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _isarService.getFundsByWorkspace(workspaceUuid);
+      final existingFunds = await _fundDao.getFundsByWorkspace(workspaceUuid);
       final updatesByUuid = {
         for (final update in updates) update.uuid: update.percent,
       };
@@ -87,16 +93,17 @@ class FundRepository extends BaseRepository {
           }
 
           final now = DateTime.now();
-          final newFund = Fund()
-            ..uuid = const Uuid().v4()
-            ..workspaceId = workspaceUuid
-            ..name = trimmedName
-            ..distributionPercent = percent
-            ..createdAt = now
-            ..updatedAt = now;
+          final newFund = FundsCompanion.insert(
+            uuid: const Uuid().v4(),
+            workspaceId: workspaceUuid,
+            name: trimmedName,
+            distributionPercent: Value(percent),
+            createdAt: now,
+            updatedAt: now
+          );
 
           return await safeWrite(
-            () => _isarService.putFunds([...funds, newFund]),
+            () => _fundDao.upsertFunds([...funds, newFund]),
           );
       }
     } catch (_) {
@@ -118,7 +125,7 @@ class FundRepository extends BaseRepository {
     if (validationError != null) return validationError;
 
     try {
-      final existingFunds = await _isarService.getFundsByWorkspace(workspaceUuid);
+      final existingFunds = await _fundDao.getFundsByWorkspace(workspaceUuid);
 
       final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
       if (targetIndex == -1) return FundNotFound();
@@ -144,14 +151,14 @@ class FundRepository extends BaseRepository {
           }
 
           final now = DateTime.now();
-          final updatedTarget = target.copyWith(
-            name: trimmedName,
-            distributionPercent: percent,
-            updatedAt: now,
+          final updatedTarget = target.toCompanion(true).copyWith(
+            name: Value(trimmedName),
+            distributionPercent: Value(percent),
+            updatedAt: Value(now),
           );
 
           return await safeWrite(
-            () => _isarService.putFunds([...funds, updatedTarget]),
+            () => _fundDao.upsertFunds([...funds, updatedTarget]),
           );
       }
     } catch (_) {
@@ -174,22 +181,23 @@ class FundRepository extends BaseRepository {
     ];
 
     try {
-      List<Fund> funds = [];
+      List<FundsCompanion> funds = [];
       final now = DateTime.now();
       for (final fundSeed in initialFundSeeds) {
         funds.add(
-          Fund()
-            ..uuid =const Uuid().v4()
-            ..workspaceId = workspaceUuid
-            ..name = fundSeed.name
-            ..distributionPercent = fundSeed.percent
-            ..createdAt = now
-            ..updatedAt = now
+          FundsCompanion.insert(
+            uuid: const Uuid().v4(),
+            workspaceId: workspaceUuid,
+            name: fundSeed.name,
+            distributionPercent: Value(fundSeed.percent),
+            createdAt: now,
+            updatedAt: now
+          )
         );
       }
 
       return await safeWrite(
-        () => _isarService.putFunds(funds),
+        () => _fundDao.upsertFunds(funds),
       );
     } catch (_) {
       return DatabaseError();
@@ -211,7 +219,7 @@ class FundRepository extends BaseRepository {
     required int newFundPercent,
   }) {
     final now = DateTime.now();
-    final updatedFunds = <Fund>[];
+    final updatedFunds = <FundsCompanion>[];
     int totalPercent = newFundPercent;
 
     for (final fund in funds) {
@@ -219,7 +227,7 @@ class FundRepository extends BaseRepository {
 
       if (newPercent == null || fund.distributionPercent == newPercent) {
         totalPercent += fund.distributionPercent;
-        updatedFunds.add(fund);
+        updatedFunds.add(fund.toCompanion(true));
         continue;
       }
 
@@ -228,7 +236,10 @@ class FundRepository extends BaseRepository {
       }
 
       updatedFunds.add(
-        fund.copyWith(distributionPercent: newPercent, updatedAt: now),
+        fund.toCompanion(true).copyWith(
+          distributionPercent: Value(newPercent),
+          updatedAt: Value(now)
+        )
       );
       totalPercent += newPercent;
     }
@@ -251,7 +262,7 @@ sealed class _FundUpdatesResult {
 final class _FundUpdatesApplied extends _FundUpdatesResult {
   const _FundUpdatesApplied({required this.funds, required this.totalPercent});
 
-  final List<Fund> funds;
+  final List<FundsCompanion> funds;
   final int totalPercent;
 }
 
@@ -263,7 +274,8 @@ final class _FundUpdatesInvalid extends _FundUpdatesResult {
 
 final fundRepositoryProvider = Provider<FundRepository>((ref) {
   return FundRepository(
-    ref.read(isarServiceProvider),
+    ref.read(fundDaoProvider),
+    ref.read(transactionDaoProvider),
     ref.read(preferencesServiceProvider),
   );
 });
