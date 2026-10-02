@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 abstract class BaseRepository {
   const BaseRepository();
 
-  Future<AppError?> safeWrite(Future<void> Function() action) async {
+  Future<Result<AppError?>> safeWrite(Future<void> Function() action) async {
     try {
       await action();
-      return null;
+      return Success(null);
     } catch (e, st) {
       debugPrint('safeWrite failed: $e\n$st');
-      return throw DatabaseError;
+      return Failure(DatabaseError());
     }
   }
 

@@ -10,7 +10,6 @@ import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
-import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
@@ -116,7 +115,7 @@ class _CreateTransactionSheetState
   Future<void> _getFundsAndCategories() async {
     final repo = ref.read(fundRepositoryProvider);
 
-    final result = await repo.get(includeBalance: true);
+    final result = await repo.getAll(includeBalance: true);
     if (!mounted) return;
     setState(() => _funds = result.getOrElse((_) => []));
 
@@ -208,10 +207,9 @@ class _CreateTransactionSheetState
       );
       return;
     }
-    if (error != null) return;
+    if (error.isFailure) return;
 
     ref.invalidate(totalBalanceProvider);
-    ref.invalidate(fundsListProvider);
     ref.invalidate(transactionsListProvider);
     Navigator.of(context).pop();
   }

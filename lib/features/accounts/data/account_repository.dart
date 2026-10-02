@@ -1,5 +1,6 @@
 import 'package:efin/core/enums/account_type.dart';
 import 'package:efin/core/error/app_error.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/data/local/dao/account_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
@@ -13,7 +14,7 @@ class AccountRepository extends BaseRepository {
 
   final AccountDao _accountDao;
 
-  Future<AppError?> create() async {
+  Future<Result<AppError?>> create() async {
     final workspace = await WorkspaceInitializer.I.ensureWorkspace();
 
     return safeWrite(() async {

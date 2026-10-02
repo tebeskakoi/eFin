@@ -1,10 +1,10 @@
 import 'package:efin/data/local/database.dart';
 
 class EnrichedFund extends Fund {
-  final int balance;
+  int? balance;
 
   EnrichedFund(Fund fund, {
-    this.balance = 0,
+    this.balance,
   }) : super(
     uuid: fund.uuid,
     workspaceUuid: fund.workspaceUuid,

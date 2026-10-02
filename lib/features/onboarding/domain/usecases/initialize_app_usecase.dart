@@ -33,17 +33,17 @@ class InitializeAppUseCase {
 
     // Порядок важен: workspace зависит от user, account — от workspace,
     // seed фондов — от workspace.
-    if (await _userRepo.create() != null) {
-      return await _userRepo.create();
+    if ((await _userRepo.create()).errorOrNull != null) {
+      return (await _userRepo.create()).errorOrNull;
     }
-    if (await _workspaceRepo.create() != null) {
-      return await _workspaceRepo.create();
+    if ((await _workspaceRepo.create()).errorOrNull != null) {
+      return (await _workspaceRepo.create()).errorOrNull;
     }
-    if (await _accountRepo.create() != null) {
-      return await _accountRepo.create();
+    if ((await _accountRepo.create()).errorOrNull != null) {
+      return (await _accountRepo.create()).errorOrNull;
     }
-    if (await _fundRepo.createSeed() != null) {
-      return await _fundRepo.createSeed();
+    if ((await _fundRepo.createSeed()).errorOrNull != null) {
+      return (await _fundRepo.createSeed()).errorOrNull;
     }
 
     return null;

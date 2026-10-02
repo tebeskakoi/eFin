@@ -6,270 +6,229 @@ import 'package:efin/data/local/dao/fund_dao.dart';
 import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
+import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stream_transform/stream_transform.dart';
 import 'package:uuid/uuid.dart';
 
-class FundPercentUpdate {
-  const FundPercentUpdate({required this.uuid, required this.percent});
-
-  final String uuid;
-  final int percent;
-}
-
 class FundRepository extends BaseRepository {
-  static const _maxPercent = 100 * 100; // 100% в сотых долях
+  static const _totalPercent = 100 * 100; // 100,00%
+  static const _minPercent = 0;
+  static const _maxPercent = 100 * 100; // 100,00%
   static const _maxNameLength = 50;
+  static const _initialFundSeeds = <({String name, int percent})>[
+    (name: 'Жильё', percent: 2500),
+    (name: 'Продукты', percent: 2000),
+    (name: 'Транспорт', percent: 1000),
+    (name: 'Развлечения', percent: 1500),
+    (name: 'Здоровье', percent: 500),
+    (name: 'Одежда', percent: 500),
+    (name: 'Накопления', percent: 2000),
+  ];
+
+  FundRepository(this._fundDao, this._transactionFundDao);
 
   final FundDao _fundDao;
   final TransactionFundDao _transactionFundDao;
-  final PreferencesService _prefs;
 
-  FundRepository(this._fundDao, this._transactionFundDao, this._prefs);
+  Future<String> _getWorkspaceUuid() async =>
+      (await WorkspaceInitializer.I.ensureWorkspace()).uuid.value;
 
-  Future<Result<List<EnrichedFund>>> get({
+  Future<Result<AppError?>> create({
+    required String name,
+    required int percent,
+    Map<String, int>? allFundPercents,
+  }) async {
+    final workspaceUuid = await _getWorkspaceUuid();
+    final trimmedName = name.trim();
+
+    final validationError = _validateInput(
+      name: trimmedName,
+      percent: percent,
+      allFundPercents: allFundPercents,
+    );
+    if (validationError != null) return Failure(validationError);
+
+    final percentUpdates = allFundPercents != null
+        ? await _validateAndGetPercentUpdates(workspaceUuid, allFundPercents) : null;
+    if (percentUpdates != null && percentUpdates.isFailure) return Failure(percentUpdates.errorOrNull!);
+    final fundUpdates = percentUpdates?.valueOrNull ?? [];
+
+    final newFund = FundsCompanion.insert(
+      uuid: const Uuid().v4(),
+      workspaceUuid: workspaceUuid,
+      name: trimmedName,
+      distributionPercent: Value(percent),
+    );
+
+    return await safeWrite(() {
+      _fundDao.create(newFund);
+      return _fundDao.bulkUpdate(fundUpdates);
+    });
+  }
+
+  Future<Result<AppError?>> edit(String uuid, {
+    String? name,
+    Map<String, int>? allFundPercents,
+  }) async {
+    final workspaceUuid = await _getWorkspaceUuid();
+    final trimmedName = name?.trim();
+
+    final validationError = _validateInput(
+      name: trimmedName,
+      allFundPercents: allFundPercents,
+    );
+    if (validationError != null) return Failure(validationError);
+
+    final existFund = await safeRead(() async =>
+        Success(await _fundDao.existInWorkspaceByUuid(workspaceUuid, uuid)));
+    if (existFund.isFailure) return Failure(existFund.errorOrNull!);
+    if (existFund.valueOrNull! == false) return Failure(FundNotFound());
+
+    FundsCompanion updatedFund = FundsCompanion(uuid: Value(uuid));
+
+    if (trimmedName != null) updatedFund = updatedFund.copyWith(name: Value(trimmedName));
+
+    final percentUpdates =  allFundPercents != null
+        ? await _validateAndGetPercentUpdates(workspaceUuid, allFundPercents) : null;
+    if (percentUpdates != null && percentUpdates.isFailure) return Failure(percentUpdates.errorOrNull!);
+    final fundUpdates = percentUpdates?.valueOrNull ?? [];
+
+    return await safeWrite(() => _fundDao.bulkUpdate([...fundUpdates, updatedFund]));
+  }
+
+  Future<Result<List<EnrichedFund>>> getAll({
     bool includeBalance = false,
   }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) {
-      return const Failure(NoActiveWorkspace());
+    final workspaceUuid = await _getWorkspaceUuid();
+
+    final fundsResult = await safeRead(() async => Success(await _fundDao.getByWorkspaceUuid(workspaceUuid)));
+    if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
+    final fundsData = fundsResult.valueOrNull!;
+    final List<String> fundUuids = fundsData.map((f) => f.uuid).toList();
+    final List<EnrichedFund> funds = fundsData.map(EnrichedFund.new).toList();
+
+    if (!includeBalance) return Success(funds);
+  
+    final transactionFundsResult = await safeRead(() async =>
+        Success(await _transactionFundDao.getByFundUuids(fundUuids)));
+    if (transactionFundsResult.isFailure) return Failure(transactionFundsResult.errorOrNull!);
+
+    final balanceByFund = <String, int>{};
+    for (final tf in transactionFundsResult.valueOrNull!) {
+      balanceByFund[tf.fundUuid] = (balanceByFund[tf.fundUuid] ?? 0) + tf.amount;
     }
 
-    try {
-      final funds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
-      List<EnrichedFund> resultFunds = [];
-
-      if (includeBalance) {
-        final fundIds = funds.map((f) => f.uuid).toList();
-        final transactionFunds = await _transactionFundDao.getByFundUuids(fundIds);
-
-        final balances = <String, int>{};
-        for (final transactionFund in transactionFunds) {
-          final fundId = transactionFund.fundUuid;
-          balances[fundId] = (balances[fundId] ?? 0) + transactionFund.amount;
-        }
-
-        for (final fund in funds) {
-          resultFunds.add(EnrichedFund(fund, balance: balances[fund.uuid] ?? 0));
-        }
-      }
-
-      return Success(resultFunds);
-    } catch (_) {
-      return const Failure(NoActiveWorkspace());
+    for (final fund in funds) {
+      fund.balance = balanceByFund[fund.uuid] ?? 0;
     }
+
+    return Success(funds);
   }
 
-  Future<AppError?> create({
-    required String name,
-    required int percent,
-    List<FundPercentUpdate> updates = const [],
-  }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return NoActiveWorkspace();
+  Stream<Result<List<EnrichedFund>>> watchAll({
+    bool includeBalance = false,
+  }) async* {
+    final workspaceUuid = await _getWorkspaceUuid();
 
-    final trimmedName = name.trim();
-    final validationError = _validateInput(name: trimmedName, percent: percent);
-    if (validationError != null) return validationError;
+    final fundsStream = _fundDao.watchByWorkspaceUuid(workspaceUuid);
 
-    try {
-      final existingFunds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
-      final updatesByUuid = {
-        for (final update in updates) update.uuid: update.percent,
-      };
-      final updateResult = _applyUpdates(
-        funds: existingFunds,
-        updates: updatesByUuid,
-        newFundPercent: percent,
+    if (!includeBalance) {
+      yield* fundsStream.map((funds) =>
+        Success(funds.map(EnrichedFund.new).toList()),
       );
-
-      switch (updateResult) {
-        case _FundUpdatesInvalid(:final error):
-          return error;
-        case _FundUpdatesApplied(:final funds, :final totalPercent):
-          if (totalPercent != _maxPercent) {
-            return InvalidTotalPercentage();
-          }
-
-          final newFund = FundsCompanion.insert(
-            uuid: const Uuid().v4(),
-            workspaceUuid: workspaceUuid,
-            name: trimmedName,
-            distributionPercent: Value(percent),
-          );
-
-          return await safeWrite(
-            () => _fundDao.bulkUpsert([...funds, newFund]),
-          );
-      }
-    } catch (_) {
-      return DatabaseError();
+      return;
     }
+
+    yield* fundsStream.switchMap((funds) {
+      final fundUuids = funds.map((f) => f.uuid).toList();
+      final enriched = funds.map(EnrichedFund.new).toList();
+
+      return _transactionFundDao.watchByFundUuids(fundUuids).map((tfs) {
+        final balanceByFund = <String, int>{};
+        for (final tf in tfs) {
+          balanceByFund[tf.fundUuid] = (balanceByFund[tf.fundUuid] ?? 0) + tf.amount;
+        }
+        for (final fund in enriched) {
+          fund.balance = balanceByFund[fund.uuid] ?? 0;
+        }
+        return Success(enriched);
+      });
+    });
   }
 
-  Future<AppError?> edit({
-    required String uuid,
-    required String name,
-    required int percent,
-    List<FundPercentUpdate> updates = const [],
-  }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return NoActiveWorkspace();
+  Future<Result<AppError?>> createSeed() async {
+    final workspaceUuid = await _getWorkspaceUuid();
 
-    final trimmedName = name.trim();
-    final validationError = _validateInput(name: trimmedName, percent: percent);
-    if (validationError != null) return validationError;
+    final fundsResult = await safeRead(() async => Success(await _fundDao.getByWorkspaceUuid(workspaceUuid)));
+    if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
+    if (fundsResult.valueOrNull!.isNotEmpty) return Failure(FundsAlreadyExist());
 
-    try {
-      final existingFunds = await _fundDao.getByWorkspaceUuid(workspaceUuid);
-
-      final targetIndex = existingFunds.indexWhere((f) => f.uuid == uuid);
-      if (targetIndex == -1) return FundNotFound();
-      final target = existingFunds[targetIndex];
-
-      final updatesByUuid = {
-        for (final update in updates) update.uuid: update.percent,
-      };
-
-      final otherFunds = existingFunds.where((f) => f.uuid != uuid).toList();
-      final updateResult = _applyUpdates(
-        funds: otherFunds,
-        updates: updatesByUuid,
-        newFundPercent: percent,
-      );
-
-      switch (updateResult) {
-        case _FundUpdatesInvalid(:final error):
-          return error;
-        case _FundUpdatesApplied(:final funds, :final totalPercent):
-          if (totalPercent != _maxPercent) {
-            return InvalidTotalPercentage();
-          }
-
-          final now = DateTime.now();
-          final updatedTarget = target.toCompanion(true).copyWith(
-            name: Value(trimmedName),
-            distributionPercent: Value(percent),
-            updatedAt: Value(now),
-          );
-
-          return await safeWrite(
-            () => _fundDao.bulkUpsert([...funds, updatedTarget]),
-          );
-      }
-    } catch (_) {
-      return DatabaseError();
-    }
-  }
-
-  Future<AppError?> createSeed() async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return NoActiveWorkspace();
-
-    const initialFundSeeds = <_FundSeed>[
-      _FundSeed('Жильё', 2500),
-      _FundSeed('Продукты', 2000),
-      _FundSeed('Транспорт', 1000),
-      _FundSeed('Развлечения', 1500),
-      _FundSeed('Здоровье', 500),
-      _FundSeed('Одежда', 500),
-      _FundSeed('Накопления', 2000),
+    List<FundsCompanion> fundsCompanions = [
+      for (final seed in _initialFundSeeds)
+        FundsCompanion.insert(
+          uuid: const Uuid().v4(),
+          workspaceUuid: workspaceUuid,
+          name: seed.name,
+          distributionPercent: Value(seed.percent),
+        )
     ];
 
-    try {
-      List<FundsCompanion> funds = [];
-      for (final fundSeed in initialFundSeeds) {
-        funds.add(
-          FundsCompanion.insert(
-            uuid: const Uuid().v4(),
-            workspaceUuid: workspaceUuid,
-            name: fundSeed.name,
-            distributionPercent: Value(fundSeed.percent),
-          )
-        );
-      }
-
-      return await safeWrite(
-        () => _fundDao.bulkUpsert(funds),
-      );
-    } catch (_) {
-      return DatabaseError();
-    }
+    return await safeWrite(() => _fundDao.bulkCreate(fundsCompanions));
   }
 
-  AppError? _validateInput({required String name, required int percent}) {
-    if (name.isEmpty) return EmptyFundName();
-    if (name.length > _maxNameLength) return FundNameTooLong();
-    if (percent < 0 || percent > _maxPercent) {
-      return PercentageOutOfRange();
+  AppError? _validateInput({
+    String? name,
+    int? percent,
+    Map<String, int>? allFundPercents,
+  }) {
+    if (name == null && percent == null && allFundPercents == null) return NothingToUpdate();
+
+    if (name != null) {
+      if (name.isEmpty) return EmptyFundName();
+      if (name.length > _maxNameLength) return FundNameTooLong();
     }
+    if (percent != null && percent != 0 && allFundPercents == null) return RebalanceRequired();
+
+    if (percent != null && (percent < _minPercent || percent > _maxPercent)) return PercentageOutOfRange();
+
+    if (allFundPercents != null) {
+      if (allFundPercents.values.any((p) => p < _minPercent || p > _maxPercent)) {
+        return PercentageOutOfRange();
+      }
+      final sum = allFundPercents.values.fold(0, (a, b) => a + b) + (percent ?? 0);
+      if (sum != _totalPercent) return InvalidTotalPercentage();
+    }
+
     return null;
   }
 
-  _FundUpdatesResult _applyUpdates({
-    required List<Fund> funds,
-    required Map<String, int> updates,
-    required int newFundPercent,
-  }) {
-    final now = DateTime.now();
-    final updatedFunds = <FundsCompanion>[];
-    int totalPercent = newFundPercent;
-
-    for (final fund in funds) {
-      final newPercent = updates[fund.uuid];
-
-      if (newPercent == null || fund.distributionPercent == newPercent) {
-        totalPercent += fund.distributionPercent;
-        updatedFunds.add(fund.toCompanion(true));
-        continue;
-      }
-
-      if (newPercent < 0 || newPercent > _maxPercent) {
-        return const _FundUpdatesInvalid(PercentageOutOfRange());
-      }
-
-      updatedFunds.add(
-        fund.toCompanion(true).copyWith(
-          distributionPercent: Value(newPercent),
-          updatedAt: Value(now)
-        )
-      );
-      totalPercent += newPercent;
+  Future<Result<List<FundsCompanion>>> _validateAndGetPercentUpdates(
+    String workspaceUuid,
+    Map<String, int> allFundPercents,
+  ) async {
+    final allFundUuids = await safeRead(() async =>
+        Success(await _fundDao.getUuidsByWorkspaceUuid(workspaceUuid)));
+    if (allFundUuids.isFailure) return Failure(allFundUuids.errorOrNull!);
+    if (allFundUuids.valueOrNull!.length != allFundPercents.length
+        || !allFundUuids.valueOrNull!.toSet().containsAll(allFundPercents.keys)) {
+      return Failure(FundSetMismatch());
     }
 
-    return _FundUpdatesApplied(funds: updatedFunds, totalPercent: totalPercent);
+    return Success([
+      for (final fundPercent in allFundPercents.entries)
+        FundsCompanion(
+          uuid: Value(fundPercent.key),
+          distributionPercent: Value(fundPercent.value),
+        ),
+    ]);
   }
-}
-
-class _FundSeed {
-  const _FundSeed(this.name, this.percent);
-
-  final String name;
-  final int percent;
-}
-
-sealed class _FundUpdatesResult {
-  const _FundUpdatesResult();
-}
-
-final class _FundUpdatesApplied extends _FundUpdatesResult {
-  const _FundUpdatesApplied({required this.funds, required this.totalPercent});
-
-  final List<FundsCompanion> funds;
-  final int totalPercent;
-}
-
-final class _FundUpdatesInvalid extends _FundUpdatesResult {
-  const _FundUpdatesInvalid(this.error);
-
-  final AppError error;
 }
 
 final fundRepositoryProvider = Provider<FundRepository>((ref) {
   return FundRepository(
     ref.read(fundDaoProvider),
     ref.read(transactionFundDaoProvider),
-    ref.read(preferencesServiceProvider),
   );
 });

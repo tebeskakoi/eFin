@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/dao/workspace_dao.dart';
 import 'package:efin/data/local/database.dart';
@@ -16,10 +17,10 @@ class WorkspaceRepository extends BaseRepository {
 
   WorkspaceRepository(this._workspaceDao, this._userDao, this._prefs);
 
-  Future<AppError?> create() async {
+  Future<Result<AppError?>> create() async {
     try {
       final currentUser = await _userDao.getCurrent();
-      if (currentUser == null) return CurrentUserNotFound();
+      if (currentUser == null) return Failure(CurrentUserNotFound());
 
       final workspace = WorkspacesCompanion.insert(
         uuid: const Uuid().v4(),
@@ -32,7 +33,7 @@ class WorkspaceRepository extends BaseRepository {
         await _prefs.setActiveWorkspaceUuid(workspace.uuid.value);
       });
     } catch (_) {
-      return DatabaseError();
+      return Failure(DatabaseError());
     }
   }
 }

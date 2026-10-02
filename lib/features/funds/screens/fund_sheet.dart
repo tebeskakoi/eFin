@@ -75,7 +75,7 @@ class FundSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${(fund.balance).format()} ₽',
+                    '${(fund.balance ?? 0).format()} ₽',
                     style: AppTypography.numberHero,
                   ),
                 ),

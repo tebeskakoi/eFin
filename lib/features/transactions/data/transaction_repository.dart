@@ -24,7 +24,7 @@ class TransactionRepository extends BaseRepository {
 
   TransactionRepository(this._transactionDao, this._fundDao, this._accountDao, this._categoryDao, this._prefs);
 
-  Future<AppError?> create({
+  Future<Result<AppError?>> create({
     required TransactionType txType,
     required int amount,
     required Map<String, int> divisionByFunds,
@@ -33,31 +33,31 @@ class TransactionRepository extends BaseRepository {
     String? category,
   }) async {
     final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return NoActiveWorkspace();
+    if (workspaceUuid == null) return Failure(NoActiveWorkspace());
 
-    if (amount < 1) return InvalidTransactionAmount();
-    if (amount > 99999999999999) return TransactionAmountTooLarge();
-    if (divisionByFunds.isEmpty) return EmptyFundDivision();
-    if (counterparty.isEmpty) return EmptyTransactionCounterparty();
-    if (category != null && category.isEmpty) return EmptyTransactionCategory();
-    if (category != null && category.length > 50) return CategoryNameTooLong();
+    if (amount < 1) return Failure(InvalidTransactionAmount());
+    if (amount > 99999999999999) return Failure(TransactionAmountTooLarge());
+    if (divisionByFunds.isEmpty) return Failure(EmptyFundDivision());
+    if (counterparty.isEmpty) return Failure(EmptyTransactionCounterparty());
+    if (category != null && category.isEmpty) return Failure(EmptyTransactionCategory());
+    if (category != null && category.length > 50) return Failure(CategoryNameTooLong());
 
     int sumPercent = 0;
     for (final i in divisionByFunds.values) {
-      if (i <= 0 || i > 10000) return PercentageOutOfRange();
+      if (i <= 0 || i > 10000) return Failure(PercentageOutOfRange());
       sumPercent += i;
     }
-    if (sumPercent != 10000) return InvalidTotalPercentage();
+    if (sumPercent != 10000) return Failure(InvalidTotalPercentage());
 
     try {
       final bool found = await _fundDao.allExistInWorkspace(
           workspaceUuid,
           divisionByFunds.keys.toList(),
         );
-      if (!found) return FundNotFound();
+      if (!found) return Failure(FundNotFound());
 
       final accounts = await _accountDao.getByWorkspaceUuid(workspaceUuid);
-      if (accounts.isEmpty) return DatabaseError();
+      if (accounts.isEmpty) return Failure(DatabaseError());
 
       CategoriesCompanion? cat;
       if (category != null) {
@@ -101,7 +101,7 @@ class TransactionRepository extends BaseRepository {
       );
     } catch (e, st) {
       debugPrint('create transaction failed: $e\n$st');
-      return DatabaseError();
+      return Failure(DatabaseError());
     }
   }
 

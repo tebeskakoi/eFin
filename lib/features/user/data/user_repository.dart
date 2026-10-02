@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:efin/core/enums/user_first_day_of_week.dart';
 import 'package:efin/core/enums/user_time_format.dart';
 import 'package:efin/core/error/app_error.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
@@ -19,10 +20,10 @@ class UserRepository extends BaseRepository {
     return await _dao.getCurrent() != null;
   }
 
-  Future<AppError?> create() async {
+  Future<Result<AppError?>> create() async {
     try {
       final hasUser = await hasCurrentUser();
-      if (hasUser) return UserAlreadyExists();
+      if (hasUser) return Failure(UserAlreadyExists());
 
       return await safeWrite(
         () => _dao.create(
@@ -35,7 +36,7 @@ class UserRepository extends BaseRepository {
         ),
       );
     } catch (_) {
-      return DatabaseError();
+      return Failure(DatabaseError());
     }
   }
 

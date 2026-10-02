@@ -8,11 +8,35 @@ part 'fund_dao.g.dart';
 class FundDao extends DatabaseAccessor<AppDatabase> with _$FundDaoMixin {
   FundDao(super.db);
 
-  Future<void> bulkUpsert(List<FundsCompanion> fundsList) =>
-      batch((b) => b.insertAllOnConflictUpdate(funds, fundsList));
+  Future<void> create(FundsCompanion fund) =>
+      into(funds).insert(fund);
+
+  Future<void> bulkCreate(List<FundsCompanion> fundsList) =>
+      batch((b) => b.insertAll(funds, fundsList));
+
+  Future<void> bulkUpdate(List<FundsCompanion> fundsList) {
+    return batch((b) {
+      for (final fund in fundsList) {
+        b.update(funds, fund, where: (f) => f.uuid.equals(fund.uuid.value));
+      }
+    });
+  }
 
   Future<List<Fund>> getByWorkspaceUuid(String workspaceUuid) =>
       (select(funds)..where((f) => f.workspaceUuid.equals(workspaceUuid))).get();
+
+  Stream<List<Fund>> watchByWorkspaceUuid(String workspaceUuid) =>
+      (select(funds)..where((f) => f.workspaceUuid.equals(workspaceUuid))).watch();
+
+  Future<List<String>> getUuidsByWorkspaceUuid(String workspaceUuid) =>
+      (select(funds)
+        ..where((f) => f.workspaceUuid.equals(workspaceUuid)))
+        .map((f) => f.uuid)
+        .get();
+
+  Future<bool> existInWorkspaceByUuid(String workspaceUuid, String uuid) async =>
+      (await (select(funds)..where((f) =>
+          f.workspaceUuid.equals(workspaceUuid) & f.uuid.equals(uuid))).getSingleOrNull()) != null;
 
   Future<bool> allExistInWorkspace(String workspaceUuid, List<String> uuids) async {
     if (uuids.isEmpty) return false;

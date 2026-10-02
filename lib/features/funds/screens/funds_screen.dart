@@ -55,9 +55,9 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
           ),
           fundsListAsync.when(
             data: (funds) {
-              funds.sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
+              funds.valueOrNull!.sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
 
-              return FundsGrid(funds: funds, onTapCard: (fund) => _showFundSheet(fund));
+              return FundsGrid(funds: funds.valueOrNull!, onTapCard: (fund) => _showFundSheet(fund));
             },
             error: (e, _) => const Text('Ошибка загрузки'),
             loading: () => const CircularProgressIndicator(),

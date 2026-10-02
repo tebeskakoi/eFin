@@ -15,6 +15,10 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase> with _$Transactio
         t.fundUuid.isIn(fundUuids))).get();
   }
 
+  Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
+      (select(transactionFunds)..where((t) =>
+          fundUuids.isEmpty ? const Constant(false) : t.fundUuid.isIn(fundUuids))).watch();
+
   Future<List<TransactionFund>> getByTransactionUuids(List<String> transactionUuids) async {
     if (transactionUuids.isEmpty) return [];
 

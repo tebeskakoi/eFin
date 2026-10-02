@@ -1,4 +1,5 @@
 import 'package:efin/core/error/app_error.dart';
+import 'package:efin/core/result.dart';
 import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
@@ -6,7 +7,6 @@ import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
-import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/shared/widgets/app_input.dart';
 import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
 import 'package:efin/shared/widgets/modal_form_sheet.dart';
@@ -130,39 +130,39 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     final repo = ref.read(fundRepositoryProvider);
 
-    final AppError? error;
-    if (_isEditing) {
+    final Result? error;
+    if (_isEditing && widget.editingFund!.distributionPercent == percent) {
       error = await repo.edit(
-        uuid: widget.editingFund!.uuid,
-        name: name,
-        percent: percent
+        widget.editingFund!.uuid,
+        name: name
       );
-    } else {
+    } else if (_isEditing) {
+      await _goToStep1(repo);
+      return;
+    } else if (percent == 0) {
       error = await repo.create(
         name: name,
         percent: percent,
       );
-    }
-
-    if (!mounted) return;
-
-    if (error is InvalidTotalPercentage) {
+    } else {
       await _goToStep1(repo);
       return;
     }
 
-    if (error is EmptyFundName) {
+    if (!mounted) return;
+
+    if (error.errorOrNull is EmptyFundName) {
       setState(() => _nameError = 'Тут надо ввести название фонда');
       return;
     }
-    if (error is FundNameTooLong) {
+    if (error.errorOrNull is FundNameTooLong) {
       setState(
         () => _nameError =
             'Название фонда должно содержать не больше 50 символов',
       );
       return;
     }
-    if (error is PercentageOutOfRange) {
+    if (error.errorOrNull is PercentageOutOfRange) {
       setState(
         () => _percentError =
             'Надо указать долю от 0,00% до 100,00% включительно',
@@ -170,21 +170,21 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       return;
     }
 
-    if (error != null) return;
+    if (error.errorOrNull != null) {
+      debugPrint(error.errorOrNull.toString());
+      return;
+    }
 
-    ref.invalidate(fundsListProvider);
     Navigator.of(context).pop();
   }
 
   Future<void> _goToStep1(FundRepository repo) async {
-    final result = await repo.get();
+    final result = await repo.getAll();
 
     if (!mounted) return;
 
     if (result.isFailure) return;
-    final existing = result.valueOrNull!
-        .where((f) => f.uuid != widget.editingFund?.uuid)
-        .toList();
+    final existing = result.valueOrNull!;
     existing.sort(
       (b, a) => a.distributionPercent.compareTo(b.distributionPercent),
     );
@@ -208,36 +208,38 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     final percent = _parsePercent(_percentController.text);
     if (percent == null) return;
 
-    final updates = <FundPercentUpdate>[];
+    final updates = <String, int>{};
     for (final fund in _existingFunds) {
       final input = _existingFundInputs[fund.uuid]!;
       final parsed = _parsePercent(input.controller.text);
       if (parsed == null) return;
-      updates.add(FundPercentUpdate(uuid: fund.uuid, percent: parsed));
+      updates.addEntries(<String, int>{fund.uuid: parsed}.entries);
     }
+    debugPrint(updates.toString());
 
     final repo = ref.read(fundRepositoryProvider);
 
-    final AppError? error;
+    final Result? error;
     if (_isEditing) {
       error = await repo.edit(
-        uuid: widget.editingFund!.uuid,
+        widget.editingFund!.uuid,
         name: name,
-        percent: percent,
-        updates: updates,
+        allFundPercents: updates,
       );
     } else {
       error = await repo.create(
         name: name,
         percent: percent,
-        updates: updates,
+        allFundPercents: updates,
       );
     }
 
     if (!mounted) return;
-    if (error != null) return;
+    if (error.errorOrNull != null) {
+      debugPrint(error.errorOrNull.toString());
+      return;
+    }
 
-    ref.invalidate(fundsListProvider);
     Navigator.of(context).pop();
   }
 

@@ -8,7 +8,7 @@ sealed class Result<T> {
         Failure<T>() => null,
       };
 
-  Object? get errorOrNull => switch (this) {
+  AppError? get errorOrNull => switch (this) {
         Success<T>() => null,
         Failure<T>(:final error) => error,
       };

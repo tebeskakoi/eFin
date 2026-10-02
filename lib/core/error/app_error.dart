@@ -30,6 +30,10 @@ final class InvalidTotalPercentage extends DomainError {
   const InvalidTotalPercentage();
 }
 
+final class RebalanceRequired extends DomainError {
+  const RebalanceRequired();
+}
+
 
 sealed class InfrastructureError extends AppError {
   const InfrastructureError();
@@ -44,6 +48,10 @@ sealed class ValidationError extends AppError {
   const ValidationError();
 }
 
+final class NothingToUpdate extends ValidationError {
+  const NothingToUpdate();
+}
+
 final class EmptyFundName extends ValidationError {
   const EmptyFundName();
 }
@@ -54,6 +62,14 @@ final class FundNameTooLong extends ValidationError {
 
 final class PercentageOutOfRange extends ValidationError {
   const PercentageOutOfRange();
+}
+
+final class FundSetMismatch extends ValidationError {
+  const FundSetMismatch();
+}
+
+final class FundsAlreadyExist extends ValidationError {
+  const FundsAlreadyExist();
 }
 
 final class InvalidTransactionAmount extends ValidationError {
@@ -82,8 +98,4 @@ final class CategoryNameTooLong extends ValidationError {
 
 final class EmptyAccountName extends ValidationError {
   const EmptyAccountName();
-}
-
-final class AccountNameTooLong extends ValidationError {
-  const AccountNameTooLong();
 }
