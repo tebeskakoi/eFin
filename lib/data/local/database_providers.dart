@@ -15,3 +15,5 @@ final fundDaoProvider = Provider((ref) => ref.read(databaseProvider).fundDao);
 final transactionDaoProvider = Provider((ref) => ref.read(databaseProvider).transactionDao);
 final categoryDaoProvider = Provider((ref) => ref.read(databaseProvider).categoryDao);
 final transactionFundDaoProvider = Provider((ref) => ref.read(databaseProvider).transactionFundDao);
+
+final appStateDaoProvider = Provider((ref) => ref.read(databaseProvider).appStateDao);

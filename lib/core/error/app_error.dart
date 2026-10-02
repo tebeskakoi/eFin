@@ -79,3 +79,11 @@ final class EmptyTransactionCategory extends ValidationError {
 final class CategoryNameTooLong extends ValidationError {
   const CategoryNameTooLong();
 }
+
+final class EmptyAccountName extends ValidationError {
+  const EmptyAccountName();
+}
+
+final class AccountNameTooLong extends ValidationError {
+  const AccountNameTooLong();
+}

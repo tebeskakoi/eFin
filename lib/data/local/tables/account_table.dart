@@ -8,7 +8,7 @@ class Accounts extends Table {
   TextColumn     get uuid           => text()();
   TextColumn     get workspaceUuid  => text().references(Workspaces, #uuid, onDelete: KeyAction.cascade)();
   TextColumn     get type           => textEnum<AccountType>()();
-  TextColumn     get name           => text()();
+  TextColumn     get name           => text().nullable()();
   TextColumn     get iconCode       => text().nullable()();
   TextColumn     get currencyCode   => text()();
   IntColumn      get initialBalance => integer().withDefault(const Constant(0))();

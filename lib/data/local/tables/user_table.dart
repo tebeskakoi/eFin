@@ -6,7 +6,7 @@ import 'package:efin/core/enums/user_time_format.dart';
 class Users extends Table {
   TextColumn     get uuid           => text()();
   TextColumn     get tag            => text()();
-  TextColumn     get name           => text().withDefault(const Constant('Пользователь'))();
+  TextColumn     get name           => text().nullable()();
   TextColumn     get avatarUuid     => text().nullable()();
   TextColumn     get dateFormat     => text().withDefault(const Constant('D MMMM YYYY'))();
   TextColumn     get timeFormat     => textEnum<UserTimeFormat>()();

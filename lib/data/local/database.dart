@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:efin/data/local/dao/account_dao.dart';
+import 'package:efin/data/local/dao/app_state_dao.dart';
 import 'package:efin/data/local/dao/category_dao.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
 import 'package:efin/data/local/dao/transaction_dao.dart';
@@ -8,6 +9,7 @@ import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/dao/workspace_dao.dart';
 import 'package:efin/data/local/tables/account_table.dart';
+import 'package:efin/data/local/tables/app_state.dart';
 import 'package:efin/data/local/tables/category_table.dart';
 import 'package:efin/data/local/tables/fund_table.dart';
 import 'package:efin/data/local/tables/transaction_fund_table.dart';
@@ -25,10 +27,12 @@ part 'database.g.dart';
   tables: [
     Users, Workspaces, Accounts, Funds,
     Categories, Transactions, TransactionFunds,
+    AppState
   ],
   daos: [
     UserDao, WorkspaceDao, AccountDao, FundDao,
     CategoryDao, TransactionDao, TransactionFundDao,
+    AppStateDao
   ],
 )
 class AppDatabase extends _$AppDatabase {

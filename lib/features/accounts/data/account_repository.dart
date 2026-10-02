@@ -3,30 +3,27 @@ import 'package:efin/core/error/app_error.dart';
 import 'package:efin/data/local/dao/account_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
+import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class AccountRepository extends BaseRepository {
-  final AccountDao _dao;
-  final PreferencesService _prefs;
+  AccountRepository(this._accountDao);
 
-  AccountRepository(this._dao, this._prefs);
+  final AccountDao _accountDao;
 
   Future<AppError?> create() async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return NoActiveWorkspace();
+    final workspace = await WorkspaceInitializer.I.ensureWorkspace();
 
     return safeWrite(() async {
-      await _dao.create(
+      await _accountDao.create(
         AccountsCompanion.insert(
           uuid: const Uuid().v4(),
-          workspaceUuid: workspaceUuid,
+          workspaceUuid: workspace.uuid.value,
           type: AccountType.debit,
-          name: "Основной счёт",
-          currencyCode: "RUB",
-        )
+          currencyCode: workspace.currencyCode.value,
+        ),
       );
     });
   }
@@ -35,6 +32,5 @@ class AccountRepository extends BaseRepository {
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   return AccountRepository(
     ref.read(accountDaoProvider),
-    ref.read(preferencesServiceProvider),
   );
 });

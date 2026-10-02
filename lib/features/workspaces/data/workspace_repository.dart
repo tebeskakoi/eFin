@@ -24,7 +24,6 @@ class WorkspaceRepository extends BaseRepository {
       final workspace = WorkspacesCompanion.insert(
         uuid: const Uuid().v4(),
         ownerUuid: currentUser.uuid,
-        name: 'Личное пространство',
         allowMembers: Value(false),
       );
 

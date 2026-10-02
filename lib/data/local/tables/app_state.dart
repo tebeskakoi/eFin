@@ -1,0 +1,15 @@
+import 'package:drift/drift.dart';
+import 'package:efin/data/local/tables/workspace_table.dart';
+
+class AppState extends Table {
+  IntColumn  get id                  => integer().withDefault(const Constant(1))();
+  TextColumn get activeWorkspaceUuid => text().nullable().references(Workspaces, #uuid, onDelete: KeyAction.setNull)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (id = 1)',
+  ];
+}

@@ -1,5 +1,7 @@
+import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/features/onboarding/di/onboarding_providers.dart';
+import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -19,11 +21,15 @@ Future<void> main() async {
     ],
   );
 
+  WorkspaceInitializer.init(
+    await container.read(appStateDaoProvider),
+    await container.read(userDaoProvider),
+    await container.read(workspaceDaoProvider),
+  );
   final onboardingError = await container.read(initializeAppUseCaseProvider)();
   if (onboardingError != null) {
     debugPrint('Onboarding failed: $onboardingError');
   }
-  debugPrint('Onboarding result: $onboardingError');
 
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 }

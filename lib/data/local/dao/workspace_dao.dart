@@ -9,5 +9,5 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase> with _$WorkspaceDaoMixi
   WorkspaceDao(super.db);
 
   Future<void> create(WorkspacesCompanion workspace) => into(workspaces).insert(workspace);
-  Future<bool> existsByUuid(String uuid) => managers.workspaces.filter((w) => w.uuid(uuid)).exists();
+  Future<List<Workspace>> getAll() => select(workspaces).get();
 }

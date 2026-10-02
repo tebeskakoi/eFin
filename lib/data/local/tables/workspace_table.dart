@@ -5,7 +5,7 @@ import 'package:efin/data/local/tables/user_table.dart';
 class Workspaces extends Table {
   TextColumn     get uuid         => text()();
   TextColumn     get ownerUuid    => text().references(Users, #uuid, onDelete: KeyAction.cascade)();
-  TextColumn     get name         => text()();
+  TextColumn     get name         => text().nullable()();
   TextColumn     get iconCode     => text().nullable()();
   TextColumn     get currencyCode => text().withDefault(const Constant('RUB'))();
   BoolColumn     get allowMembers => boolean().withDefault(const Constant(true))();
