@@ -12,43 +12,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class UserRepository extends BaseRepository {
-  final UserDao _dao;
+  static final _random = Random.secure();
+  static const _letters = 'abcdefghijklmnopqrstuvwxyz';
+  static const _lettersAndDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  static const _tagLength = 12;
 
-  UserRepository(this._dao);
+  UserRepository(this._userDao);
 
-  Future<bool> hasCurrentUser() async {
-    return await _dao.getCurrent() != null;
-  }
+  final UserDao _userDao;
 
   Future<Result<AppError?>> create() async {
-    try {
-      final hasUser = await hasCurrentUser();
-      if (hasUser) return Failure(UserAlreadyExists());
+    final hasUserResult = await hasCurrentUser();
+    if (hasUserResult.isFailure) return Failure(hasUserResult.errorOrNull!);
+    if (hasUserResult.valueOrNull!) return Failure(UserAlreadyExists());
 
-      return await safeWrite(
-        () => _dao.create(
-          UsersCompanion.insert(
-            uuid: const Uuid().v4(),
-            tag: _randomTag(),
-            timeFormat: UserTimeFormat.h24,
-            firstDayOfWeek: UserFirstDayOfWeek.monday,
-          )
-        ),
-      );
-    } catch (_) {
-      return Failure(DatabaseError());
-    }
+    return safeWrite(() => _userDao.create(
+      UsersCompanion.insert(
+        uuid: const Uuid().v4(),
+        tag: _randomTag(),
+        timeFormat: UserTimeFormat.h24,
+        firstDayOfWeek: UserFirstDayOfWeek.monday,
+      )
+    ));
   }
 
-  String _randomTag() {
-    const letters = 'abcdefghijklmnopqrstuvwxyz';
-    const lettersAndDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    final random = Random.secure();
+  Future<Result<bool>> hasCurrentUser() =>
+      safeRead(() async => Success(await _userDao.getCurrent() != null));
 
-    final first = letters[random.nextInt(letters.length)];
+  String _randomTag() {
+    final first = _letters[_random.nextInt(_letters.length)];
     final rest = List.generate(
-      11,
-      (_) => lettersAndDigits[random.nextInt(lettersAndDigits.length)],
+      _tagLength - 1,
+      (_) => _lettersAndDigits[_random.nextInt(_lettersAndDigits.length)],
     ).join();
 
     return '$first$rest';

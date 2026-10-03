@@ -29,7 +29,7 @@ class InitializeAppUseCase {
 
   Future<AppError?> call() async {
     // Уже инициализировано — выходим.
-    if (await _userRepo.hasCurrentUser()) return null;
+    if ((await _userRepo.hasCurrentUser()).valueOrNull!) return null;
 
     // Порядок важен: workspace зависит от user, account — от workspace,
     // seed фондов — от workspace.
