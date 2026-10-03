@@ -1,47 +1,48 @@
 import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
+import 'package:efin/data/local/dao/app_state_dao.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/dao/workspace_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class WorkspaceRepository extends BaseRepository {
+  WorkspaceRepository(this._workspaceDao, this._userDao, this._appStateDao);
+
   final WorkspaceDao _workspaceDao;
   final UserDao _userDao;
-  final PreferencesService _prefs;
-
-  WorkspaceRepository(this._workspaceDao, this._userDao, this._prefs);
+  final AppStateDao _appStateDao;
 
   Future<Result<AppError?>> create() async {
-    try {
-      final currentUser = await _userDao.getCurrent();
-      if (currentUser == null) return Failure(CurrentUserNotFound());
+    final currentUserResult = await safeRead(() async => Success(await _userDao.getCurrent()));
+    if (currentUserResult.isFailure) return Failure(currentUserResult.errorOrNull!);
+    final currentUser = currentUserResult.valueOrNull;
+    if (currentUser == null) return Failure(CurrentUserNotFound());
 
-      final workspace = WorkspacesCompanion.insert(
-        uuid: const Uuid().v4(),
+    final workspaceUuid = const Uuid().v4();
+
+    return await safeWrite(() async {
+      await _workspaceDao.create(WorkspacesCompanion.insert(
+        uuid: workspaceUuid,
         ownerUuid: currentUser.uuid,
         allowMembers: Value(false),
-      );
-
-      return await safeWrite(() async {
-        await _workspaceDao.create(workspace);
-        await _prefs.setActiveWorkspaceUuid(workspace.uuid.value);
-      });
-    } catch (_) {
-      return Failure(DatabaseError());
-    }
+      ));
+      return await _appStateDao.setActiveWorkspaceUuid(workspaceUuid);
+    });
   }
+
+  Future<Result<List<Workspace>>> getAll() =>
+      safeRead(() async => Success(await _workspaceDao.getAll()));
 }
 
 final workspaceRepositoryProvider = Provider<WorkspaceRepository>((ref) {
   return WorkspaceRepository(
     ref.read(workspaceDaoProvider),
     ref.read(userDaoProvider),
-    ref.read(preferencesServiceProvider),
+    ref.read(appStateDaoProvider),
   );
 });

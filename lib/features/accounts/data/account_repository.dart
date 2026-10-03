@@ -21,9 +21,9 @@ class AccountRepository extends BaseRepository {
       await _accountDao.create(
         AccountsCompanion.insert(
           uuid: const Uuid().v4(),
-          workspaceUuid: workspace.uuid.value,
+          workspaceUuid: workspace.uuid,
           type: AccountType.debit,
-          currencyCode: workspace.currencyCode.value,
+          currencyCode: workspace.currencyCode,
         ),
       );
     });

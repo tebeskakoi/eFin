@@ -33,7 +33,7 @@ class FundRepository extends BaseRepository {
   final TransactionFundDao _transactionFundDao;
 
   Future<String> _getWorkspaceUuid() async =>
-      (await WorkspaceInitializer.I.ensureWorkspace()).uuid.value;
+      (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
 
   Future<Result<AppError?>> create({
     required String name,

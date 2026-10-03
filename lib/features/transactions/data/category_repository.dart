@@ -15,7 +15,7 @@ class CategoryRepository extends BaseRepository {
   final CategoryDao _categoryDao;
 
   Future<String> _getWorkspaceUuid() async =>
-      (await WorkspaceInitializer.I.ensureWorkspace()).uuid.value;
+      (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
 
   Future<Result<List<Category>>> getAll({
     int limit = _defaultLimit,
