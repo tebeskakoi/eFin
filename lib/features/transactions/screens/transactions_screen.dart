@@ -47,7 +47,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               final items = <Widget>[];
               DateTime? lastDate;
 
-              for (final tx in transactions) {
+              if (transactions.isFailure) {
+                debugPrint('transactionsListProvider err: ${transactions.errorOrNull.toString()}');
+              }
+              debugPrint('transactionsListProvider: ${transactions.valueOrNull.toString()}');
+
+              for (final tx in transactions.valueOrNull!) {
+                debugPrint('transactionsListProvider: ${tx.toString()}');
                 final date = DateTime(tx.date.year, tx.date.month, tx.date.day);
                 if (lastDate == null || !isSameDay(lastDate, date)) {
                   items.add(DateDivider(dateTime: date));

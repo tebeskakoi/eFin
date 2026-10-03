@@ -18,6 +18,14 @@ final class FundNotFound extends DomainError {
   const FundNotFound();
 }
 
+final class AccountNotFound extends DomainError {
+  const AccountNotFound();
+}
+
+final class TransactionNotFound extends DomainError {
+  const TransactionNotFound();
+}
+
 final class CurrentUserNotFound extends DomainError {
   const CurrentUserNotFound();
 }
@@ -46,6 +54,14 @@ final class DatabaseError extends InfrastructureError {
 
 sealed class ValidationError extends AppError {
   const ValidationError();
+}
+
+final class InvalidLimit extends ValidationError {
+  const InvalidLimit();
+}
+
+final class InvalidOffset extends ValidationError {
+  const InvalidOffset();
 }
 
 final class NothingToUpdate extends ValidationError {
@@ -86,6 +102,10 @@ final class EmptyFundDivision extends ValidationError {
 
 final class EmptyTransactionCounterparty extends ValidationError {
   const EmptyTransactionCounterparty();
+}
+
+final class TransactionCounterpartyTooLong extends ValidationError {
+  const TransactionCounterpartyTooLong();
 }
 
 final class EmptyTransactionCategory extends ValidationError {

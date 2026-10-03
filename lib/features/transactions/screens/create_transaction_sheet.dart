@@ -10,6 +10,7 @@ import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
+import 'package:efin/features/transactions/data/category_repository.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
@@ -125,8 +126,8 @@ class _CreateTransactionSheetState
       );
     }
 
-    final repoCat = ref.read(transactionRepositoryProvider);
-    final resultCat = await repoCat.getCategories(limit: 5);
+    final repoCat = ref.read(categoryRepositoryProvider);
+    final resultCat = await repoCat.getAll(limit: 5);
     if (!mounted) return;
     setState(() => _categories = resultCat.getOrElse((_) => []));
   }
@@ -187,7 +188,7 @@ class _CreateTransactionSheetState
     final error = await ref
         .read(transactionRepositoryProvider)
         .create(
-          txType: _type,
+          transactionType: _type,
           amount: amount,
           divisionByFunds: divisionByFunds,
           date: _dateTimeTransaction ?? DateTime.now(),

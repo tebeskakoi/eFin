@@ -86,7 +86,7 @@ class FundRepository extends BaseRepository {
     if (existFund.isFailure) return Failure(existFund.errorOrNull!);
     if (existFund.valueOrNull! == false) return Failure(FundNotFound());
 
-    FundsCompanion updatedFund = FundsCompanion(uuid: Value(uuid));
+    FundsCompanion updatedFund = FundsCompanion(uuid: Value(uuid), updatedAt: Value(DateTime.now()));
 
     if (trimmedName != null) updatedFund = updatedFund.copyWith(name: Value(trimmedName));
 
@@ -221,6 +221,7 @@ class FundRepository extends BaseRepository {
         FundsCompanion(
           uuid: Value(fundPercent.key),
           distributionPercent: Value(fundPercent.value),
+          updatedAt: Value(DateTime.now()),
         ),
     ]);
   }

@@ -7,158 +7,246 @@ import 'package:efin/data/local/dao/account_dao.dart';
 import 'package:efin/data/local/dao/category_dao.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
 import 'package:efin/data/local/dao/transaction_dao.dart';
+import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/data/repositories/base_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+enum TransactionField { categoryName, fundsName }
+
 class TransactionRepository extends BaseRepository {
+  static const _totalPercent = 100 * 100; // 100,00%
+  static const _minPercent = 0;
+  static const _maxPercent = 100 * 100; // 100,00%
+  static const _minAmount = 1;
+  static const _maxAmount = 99999999999999;
+  static const _maxCounterpartyLength = 50;
+  static const _maxCategoryLength = 50;
+  static const _defaultLimit = 100;
+
+  TransactionRepository(
+    this._transactionDao,
+    this._fundDao,
+    this._accountDao,
+    this._categoryDao,
+    this._transactionFundDao,
+  );
+
   final TransactionDao _transactionDao;
   final FundDao _fundDao;
   final AccountDao _accountDao;
   final CategoryDao _categoryDao;
-  final PreferencesService _prefs;
+  final TransactionFundDao _transactionFundDao;
 
-  TransactionRepository(this._transactionDao, this._fundDao, this._accountDao, this._categoryDao, this._prefs);
+  Future<String> _getWorkspaceUuid() async =>
+      (await WorkspaceInitializer.I.ensureWorkspace()).uuid.value;
 
   Future<Result<AppError?>> create({
-    required TransactionType txType,
+    required TransactionType transactionType,
     required int amount,
     required Map<String, int> divisionByFunds,
-    required DateTime date,
-    required String counterparty,
+    String? counterparty,
     String? category,
+    DateTime? date,
   }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) return Failure(NoActiveWorkspace());
+    final workspaceUuid = await _getWorkspaceUuid();
+    final trimmedCounterparty = counterparty?.trim();
+    final trimmedCategory = category?.trim();
 
-    if (amount < 1) return Failure(InvalidTransactionAmount());
-    if (amount > 99999999999999) return Failure(TransactionAmountTooLarge());
+    if (amount < _minAmount) return Failure(InvalidTransactionAmount());
+    if (amount > _maxAmount) return Failure(TransactionAmountTooLarge());
     if (divisionByFunds.isEmpty) return Failure(EmptyFundDivision());
-    if (counterparty.isEmpty) return Failure(EmptyTransactionCounterparty());
-    if (category != null && category.isEmpty) return Failure(EmptyTransactionCategory());
-    if (category != null && category.length > 50) return Failure(CategoryNameTooLong());
-
-    int sumPercent = 0;
-    for (final i in divisionByFunds.values) {
-      if (i <= 0 || i > 10000) return Failure(PercentageOutOfRange());
-      sumPercent += i;
+    if (trimmedCounterparty != null && trimmedCounterparty.isEmpty) {
+      return Failure(EmptyTransactionCounterparty());
     }
-    if (sumPercent != 10000) return Failure(InvalidTotalPercentage());
+    if (trimmedCounterparty != null && trimmedCounterparty.length > _maxCounterpartyLength) {
+      return Failure(TransactionCounterpartyTooLong());
+    }
+    if (trimmedCategory != null && trimmedCategory.isEmpty) {
+      return Failure(EmptyTransactionCategory());
+    }
+    if (trimmedCategory != null && trimmedCategory.length > _maxCategoryLength) {
+      return Failure(CategoryNameTooLong());
+    }
+    for (final divisionByFund in divisionByFunds.entries) {
+      if (divisionByFund.value < _minPercent || divisionByFund.value > _maxPercent) {
+        return Failure(PercentageOutOfRange());
+      }
+    }
+    if (divisionByFunds.values.fold(0, (a, b) => a + b) != _totalPercent) {
+      return Failure(InvalidTotalPercentage());
+    }
 
-    try {
-      final bool found = await _fundDao.allExistInWorkspace(
+    final fundsCheck = await safeRead(() async =>
+        Success(await _fundDao.allExistInWorkspace(
           workspaceUuid,
-          divisionByFunds.keys.toList(),
-        );
-      if (!found) return Failure(FundNotFound());
+          divisionByFunds.keys.toList()
+        )));
+    if (fundsCheck.isFailure) return Failure(fundsCheck.errorOrNull!);
+    if (fundsCheck.valueOrNull != true) return Failure(FundNotFound());
 
-      final accounts = await _accountDao.getByWorkspaceUuid(workspaceUuid);
-      if (accounts.isEmpty) return Failure(DatabaseError());
+    final accountsFetch = await safeRead(() async =>
+        Success(await _accountDao.getByWorkspaceUuid(workspaceUuid)));
+    if (accountsFetch.isFailure) return Failure(accountsFetch.errorOrNull!);
+    if (accountsFetch.valueOrNull!.isEmpty) return Failure(AccountNotFound());
+    final account = accountsFetch.valueOrNull!.first;
 
-      CategoriesCompanion? cat;
-      if (category != null) {
-        final trimmed = category.trim();
-        cat = (await _categoryDao.getByWorkspaceUuidAndName(workspaceUuid, trimmed))?.toCompanion(false);
-        if (cat == null) {
-          cat = CategoriesCompanion.insert(
-            uuid: const Uuid().v4(),
-            workspaceUuid: workspaceUuid,
-            name: trimmed,
-          );
-          await safeWrite(() => _categoryDao.create(cat!));
+    final newTransaction = TransactionsCompanion.insert(
+        uuid: const Uuid().v4(),
+        workspaceUuid: workspaceUuid,
+        type: transactionType,
+        amount: amount,
+        currencyCode: account.currencyCode,
+        date: date ?? DateTime.now(),
+        accountUuid: Value(account.uuid),
+        counterparty: Value(trimmedCounterparty),
+    );
+
+    final entries = divisionByFunds.entries.toList();
+    final transactionFunds = <TransactionFundsCompanion>[];
+    var distributed = 0;
+
+    for (var i = 0; i < entries.length; i++) {
+      final fundUuid = entries[i].key;
+      final percent = entries[i].value;
+      final isLast = i == entries.length - 1;
+      final fundAmount = isLast
+          ? amount - distributed
+          : (amount * percent / _totalPercent).round();
+
+      transactionFunds.add(TransactionFundsCompanion.insert(
+        uuid: const Uuid().v4(),
+        transactionUuid: newTransaction.uuid.value,
+        fundUuid: fundUuid,
+        amount: fundAmount,
+      ));
+      distributed += fundAmount;
+    }
+
+    if (trimmedCategory == null) {
+      return safeWrite(() => _transactionDao.createWithFunds(newTransaction, transactionFunds));
+    }
+
+    final categoryResult = await safeRead(() async =>
+        Success(await _categoryDao.getByWorkspaceUuidAndName(workspaceUuid, trimmedCategory)));
+    if (categoryResult.isFailure) return Failure(categoryResult.errorOrNull!);
+    final categoryData = categoryResult.valueOrNull;
+    if (categoryData != null) {
+      return safeWrite(() => _transactionDao.createWithFunds(
+        newTransaction.copyWith(categoryUuid: Value(categoryData.uuid)),
+        transactionFunds,
+      ));
+    }
+    final newCategory = CategoriesCompanion.insert(
+      uuid: const Uuid().v4(),
+      workspaceUuid: workspaceUuid,
+      name: trimmedCategory,
+    );
+
+    return await safeWrite(() {
+      return _transactionDao.createWithFundsAndCategory(
+        newTransaction.copyWith(categoryUuid: Value(newCategory.uuid.value)),
+        transactionFunds,
+        newCategory,
+      );
+    });
+  }
+
+  Stream<Result<List<EnrichedTransaction>>> watchAll({
+    int limit = _defaultLimit,
+    int? offset,
+    List<TransactionField> fields = const [],
+  }) async* {
+    final workspaceUuid = await _getWorkspaceUuid();
+
+    if (limit < 1) { yield Failure(InvalidLimit()); return; }
+    if (offset != null && offset < 0) { yield Failure(InvalidOffset()); return; }
+
+    yield* _transactionDao
+        .watchRecentByWorkspaceUuid(workspaceUuid, limit: limit, offset: offset)
+        .asyncMap((transactions) async {
+      final enriched = transactions.map(EnrichedTransaction.new).toList();
+
+      final needCategory = fields.contains(TransactionField.categoryName);
+      final needFunds = fields.contains(TransactionField.fundsName);
+
+      if (enriched.isEmpty || !needCategory && !needFunds) return Success(enriched);
+
+      final transactionUuids = enriched.map((t) => t.uuid).toList();
+      final futures = <Future>[];
+
+      if (needCategory) {
+        futures.add(safeRead(() async => Success(await _categoryDao.getByUuids(
+          enriched.map((t) => t.categoryUuid).whereType<String>().toSet().toList()
+        ))));
+      }
+
+      if (needFunds) {
+        futures.add(safeRead(() async =>
+            Success(await _transactionFundDao.getByTransactionUuids(transactionUuids))));
+      }
+
+      final results = await Future.wait(futures);
+
+      if (needCategory) {
+        final categoryResult = results[0] as Result<List<Category>>;
+        if (categoryResult.isFailure) return Failure(categoryResult.errorOrNull!);
+        final categoryNames = {for (final c in categoryResult.valueOrNull!) c.uuid: c.name};
+        for (final t in enriched) {
+          t.categoryName = categoryNames[t.categoryUuid];
         }
       }
 
-      final transaction = TransactionsCompanion.insert(
-        uuid: const Uuid().v4(),
-        workspaceUuid: workspaceUuid,
-        type: txType,
-        amount: amount,
-        currencyCode: 'RUB',
-        counterparty: Value(counterparty),
-        date: date,
-      );
+      if (needFunds) {
+        final tfResult = results[needCategory ? 1 : 0] as Result<List<TransactionFund>>;
+        if (tfResult.isFailure) return Failure(tfResult.errorOrNull!);
+        final transactionFunds = tfResult.valueOrNull!;
 
-      final List<TransactionFundsCompanion> transactionFunds = [];
-      for (final divisionByFund in divisionByFunds.entries) {
-        transactionFunds.add(
-          TransactionFundsCompanion.insert(
-            uuid: const Uuid().v4(),
-            transactionUuid: transaction.uuid.value,
-            fundUuid: divisionByFund.key,
-            amount: txType.sign * ((amount * divisionByFund.value) ~/ 10000),
-          )
-        );
+        final fundUuids = transactionFunds.map((tf) => tf.fundUuid).toSet().toList();
+        final fundsResult = await safeRead(() async =>
+            Success(await _fundDao.getByUuids(fundUuids)));
+        if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
+        final fundNames = {for (final f in fundsResult.valueOrNull!) f.uuid: f.name};
+
+        final namesByTransaction = <String, List<String>>{};
+        for (final tf in transactionFunds) {
+          final name = fundNames[tf.fundUuid];
+          if (name != null) (namesByTransaction[tf.transactionUuid] ??= []).add(name);
+        }
+
+        for (final t in enriched) {
+          t.fundsName = namesByTransaction[t.uuid] ?? [];
+        }
       }
-      if (cat != null) await safeWrite(() => _categoryDao.create(cat!));
-      return await safeWrite(
-        () =>
-            _transactionDao.createWithFunds(transaction, transactionFunds),
-      );
-    } catch (e, st) {
-      debugPrint('create transaction failed: $e\n$st');
-      return Failure(DatabaseError());
-    }
+
+      return Success(enriched);
+    });
   }
 
-  Future<Result<List<Category>>> getCategories({
-    int limit = 100,
-  }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) {
-      return const Failure(NoActiveWorkspace());
-    }
+  Stream<Result<int>> watchTotalBalance() async* {
+    final workspaceUuid = await _getWorkspaceUuid();
 
-    try {
-      final categories = await _categoryDao.getByWorkspaceUuid(workspaceUuid);
-
-      return Success(categories);
-    } catch (_) {
-      return Failure(DatabaseError());
-    }
-  }
-
-  Future<Result<List<EnrichedTransaction>>> get({
-    int limit = 100
-  }) async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) {
-      return const Failure(NoActiveWorkspace());
-    }
-
-    try {
-      return Success((await _transactionDao.getRecentByWorkspaceUuid(workspaceUuid, limit: limit)).map((t) => EnrichedTransaction(t)).toList());
-    } catch (_) {
-      return Failure(DatabaseError());
-    }
-  }
-
-  Future<Result<int>> getTotalBalance() async {
-    final workspaceUuid = _prefs.activeWorkspaceUuid;
-    if (workspaceUuid == null) {
-      return const Failure(NoActiveWorkspace());
-    }
-
-    try {
-      int totalBalance = 0;
-
-      final transactions = await _transactionDao.getRecentByWorkspaceUuid(workspaceUuid);
-      for (final transaction in transactions) {
-        totalBalance += transaction.type.sign * transaction.amount;
-      }
+    yield* _transactionDao
+        .watchAllByWorkspaceUuid(workspaceUuid)
+        .map((transactions) {
+      int totalBalance = transactions.fold(0, (a, t) => a + t.type.sign * t.amount);
 
       return Success(totalBalance);
-    } catch (_) {
-      return Failure(DatabaseError());
-    }
+    });
   }
 
-  Future<void> delete(String uuid) async {
-    await _transactionDao.deleteByUuid(uuid);
+  Future<Result<AppError?>> delete(String uuid) async {
+    final workspaceUuid = await _getWorkspaceUuid();
+
+    final existsTransactionResult = await safeRead(() async =>
+        Success(await _transactionDao.existsByWorkspaceAndUuid(workspaceUuid, uuid)));
+    if (existsTransactionResult.isFailure) return Failure(existsTransactionResult.errorOrNull!);
+    if (existsTransactionResult.valueOrNull != true) return Failure(TransactionNotFound());
+
+    return await safeWrite(() async => Success(await _transactionDao.deleteByUuid(uuid)));
   }
 }
 
@@ -168,6 +256,6 @@ final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
     ref.read(fundDaoProvider),
     ref.read(accountDaoProvider),
     ref.read(categoryDaoProvider),
-    ref.read(preferencesServiceProvider),
+    ref.read(transactionFundDaoProvider),
   );
 });

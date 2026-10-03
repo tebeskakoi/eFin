@@ -49,7 +49,7 @@ class HomeScreen extends ConsumerWidget {
                 balanceAsync.when(
                   data: (value) =>
                       Text(
-                        '${value.format()} ₽',
+                        '${value.valueOrNull!.format()} ₽',
                         style: AppTypography.numberDisplay),
                   loading: () => const CircularProgressIndicator(),
                   error: (e, _) => const Text('Ошибка загрузки'),
@@ -91,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
                   data: (transactions) {
                     final items = <Widget>[];
 
-                    for (final tx in transactions) {
+                    for (final tx in transactions.valueOrNull!) {
                       items.add(TransactionRow(enrichedTransaction: tx));
                       if (items.length == 5) break;
                     }

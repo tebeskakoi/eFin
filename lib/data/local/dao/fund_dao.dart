@@ -28,6 +28,9 @@ class FundDao extends DatabaseAccessor<AppDatabase> with _$FundDaoMixin {
   Stream<List<Fund>> watchByWorkspaceUuid(String workspaceUuid) =>
       (select(funds)..where((f) => f.workspaceUuid.equals(workspaceUuid))).watch();
 
+  Future<List<Fund>> getByUuids(List<String> uuids) =>
+      (select(funds)..where((f) => f.uuid.isIn(uuids))).get();
+
   Future<List<String>> getUuidsByWorkspaceUuid(String workspaceUuid) =>
       (select(funds)
         ..where((f) => f.workspaceUuid.equals(workspaceUuid)))

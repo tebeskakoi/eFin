@@ -5,7 +5,7 @@ import 'package:efin/data/local/tables/transaction_table.dart';
 
 part 'transaction_dao.g.dart';
 
-@DriftAccessor(tables: [Transactions, TransactionFunds])
+@DriftAccessor(tables: [Transactions, TransactionFunds, Category])
 class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDaoMixin {
   TransactionDao(super.db);
 
@@ -14,6 +14,18 @@ class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDao
     List<TransactionFundsCompanion> transactionFundsList,
   ) async {
     await batch((b) {
+      b.insert(transactions, transaction);
+      b.insertAll(transactionFunds, transactionFundsList);
+    });
+  }
+
+  Future<void> createWithFundsAndCategory(
+    TransactionsCompanion transaction,
+    List<TransactionFundsCompanion> transactionFundsList,
+    CategoriesCompanion category,
+  ) async {
+    await batch((b) {
+      b.insert(categories, category);
       b.insert(transactions, transaction);
       b.insertAll(transactionFunds, transactionFundsList);
     });
@@ -32,6 +44,32 @@ class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDao
         ])
         ..limit(limit, offset: offset))
         .get();
+  }
+
+  Stream<List<Transaction>> watchRecentByWorkspaceUuid(String workspaceUuid, {
+    int limit = 100,
+    int? offset
+  }) {
+    return (select(transactions)
+        ..where((t) => t.workspaceUuid.equals(workspaceUuid))
+        ..orderBy([
+          (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+          (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+          (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
+        ])
+        ..limit(limit, offset: offset))
+        .watch();
+  }
+
+  Stream<List<Transaction>> watchAllByWorkspaceUuid(String workspaceUuid) {
+    return (select(transactions)
+        ..where((t) => t.workspaceUuid.equals(workspaceUuid)))
+        .watch();
+  }
+
+  Future<bool> existsByWorkspaceAndUuid(String workspaceUuid, String uuid) async {
+    return (await (select(transactions)..where((t) =>
+        t.uuid.equals(uuid) & t.workspaceUuid.equals(workspaceUuid))..limit(1)).get()).isNotEmpty;
   }
 
   Future<void> deleteByUuid(String uuid) => (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();

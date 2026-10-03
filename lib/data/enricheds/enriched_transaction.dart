@@ -1,8 +1,8 @@
 import 'package:efin/data/local/database.dart';
 
 class EnrichedTransaction extends Transaction {
-  final List<String> fundsName;
-  final String? categoryName;
+  List<String> fundsName;
+  String? categoryName;
 
   EnrichedTransaction(Transaction transaction, {
     this.fundsName = const [],

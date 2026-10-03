@@ -10,8 +10,16 @@ class CategoryDao extends DatabaseAccessor<AppDatabase> with _$CategoryDaoMixin 
 
   Future<void> create(CategoriesCompanion category) => into(categories).insert(category);
 
-  Future<List<Category>> getByWorkspaceUuid(String workspaceUuid) =>
-      (select(categories)..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
+  Future<List<Category>> getByWorkspaceUuid(String workspaceUuid, {
+    int limit = 100,
+    int? offset,
+  }) async {
+    return await (select(categories)..where((t) =>
+        t.workspaceUuid.equals(workspaceUuid))..limit(limit, offset: offset)).get();
+  }
+
+  Future<List<Category>> getByUuids(List<String> uuids) =>
+      (select(categories)..where((t) => t.uuid.isIn(uuids))).get();
 
   Future<Category?> getByWorkspaceUuidAndName(String workspaceUuid, String name) =>
       (select(categories)..where((t) =>
