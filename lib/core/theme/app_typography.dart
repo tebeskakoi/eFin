@@ -44,6 +44,10 @@ class AppTypography {
     fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w400, fontFeatures: _textFeatures,
   );
 
+  static const TextStyle textCaptionBold = TextStyle(
+    fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, fontFeatures: _textFeatures,
+  );
+
   static const TextStyle textOverline = TextStyle(
     fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w500, fontFeatures: _textFeatures,
   );

@@ -14,13 +14,12 @@ import 'package:efin/features/transactions/data/category_repository.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
-import 'package:efin/shared/widgets/app_input.dart';
-import 'package:efin/shared/widgets/app_segmented_control.dart';
-import 'package:efin/shared/widgets/categories_choice.dart';
-import 'package:efin/shared/widgets/date_picker_calendar.dart';
-import 'package:efin/shared/widgets/fund_choice.dart';
-import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
-import 'package:efin/shared/widgets/modal_form_sheet.dart';
+import 'package:efin/shared/widgets/controls/app_form_field.dart';
+import 'package:efin/shared/widgets/controls/app_segmented_control.dart';
+import 'package:efin/shared/widgets/controls/app_date_time_field.dart';
+import 'package:efin/features/funds/widgets/fund_choice.dart';
+import 'package:efin/features/funds/widgets/fund_share_row.dart';
+import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,7 +43,7 @@ class _CreateTransactionSheetState
   String? _counterpartyError;
   List<EnrichedFund>? _funds;
   List<Category>? _categories;
-  final List<Fund> _destributionFunds = [];
+  final List<EnrichedFund> _destributionFunds = [];
   Fund? _selectedFund;
   CreateTransactionViews _currentView = CreateTransactionViews.incomeAndExpenses;
 
@@ -221,7 +220,7 @@ class _CreateTransactionSheetState
       final input = _existingFundInputs[fund.uuid]!;
       final parsed = _parsePercent(input.controller.text);
       if (parsed == null) return;
-      _destributionFunds.add(fund.copyWith(distributionPercent: parsed));
+      _destributionFunds.add(EnrichedFund(fund.copyWith(distributionPercent: parsed)));
     }
 
     setState(() => _currentView = CreateTransactionViews.incomeAndExpenses);
@@ -263,7 +262,7 @@ class _CreateTransactionSheetState
                   activeSegment: _type,
                   onSelectionChanged: (value) => setState(() => _type = value),
                 ),
-                AppInput(
+                AppFormField(
                   label: 'Сумма',
                   controller: _amountController,
                   focusNode: _amountFocus,
@@ -275,7 +274,7 @@ class _CreateTransactionSheetState
                   inputFormatters: [AmountInputFormatter()],
                   errorText: _amountError,
                 ),
-                AppInput(
+                AppFormField(
                   label: 'Контрагент',
                   description: 'В чью пользу был совершён расход. Это может быть организация или человек',
                   controller: _counterpartyController,
@@ -289,13 +288,20 @@ class _CreateTransactionSheetState
                   onTapDistributeFunds: () => setState(() => _currentView = CreateTransactionViews.distributeFunds),
                   funds: _funds ?? [],
                   selectedFund: _selectedFund,
-                  destributionFunds: _destributionFunds,
+                  distributionFunds: _destributionFunds,
                 ),
-                CategoriesChoice(
+                AppFormField(
+                  label: 'Категория',
+                  hintText: 'Введите текст',
+                  maxLines: 1,
+                  maxLength: 50,
                   controller: _categoriesInputController,
-                  latestCategories: _categories ?? [],
+                  onChanged: (_) {
+                    setState(() {});
+                  },
+                  fastInputChips: (_categories ?? []).map((c) => c.name).toList(),
                 ),
-                DatePickerCalendar(onDateChanged: (dateTime) => _dateTimeTransaction = dateTime),
+                AppDateTimeField(onDateChanged: (dateTime) => _dateTimeTransaction = dateTime),
               ],
             ),
           ),
@@ -333,7 +339,7 @@ class _CreateTransactionSheetState
               children: [
                 ..._funds!.map((fund) {
                   final input = _existingFundInputs[fund.uuid]!;
-                  return FundEditPercentCard(
+                  return FundShareRow(
                     fundName: fund.name,
                     controller: input.controller,
                     focusNode: input.focusNode,

@@ -8,12 +8,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color positive;
   final Color textPrimary;
   final Color textSecondary;
+  final Color textInverse;
   final Color surfaceAction;
   final Color surfaceDefault;
   final Color background;
   final Color tabActive;
   final Color scrim;
-  final Color iconOnDark;
+  final Color divider;
+  final Color sheetDragHandle;
 
   const AppCustomColors({
     required this.primary,
@@ -21,12 +23,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     required this.positive,
     required this.textPrimary,
     required this.textSecondary,
+    required this.textInverse,
     required this.surfaceAction,
     required this.surfaceDefault,
     required this.background,
     required this.tabActive,
     required this.scrim,
-    required this.iconOnDark,
+    required this.divider,
+    required this.sheetDragHandle,
   });
 
   static const light = AppCustomColors(
@@ -35,12 +39,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     positive: AppColors.positive,
     textPrimary: AppColors.black,
     textSecondary: AppColors.nerolacRockslide,
+    textInverse: AppColors.white,
     surfaceAction: AppColors.antiflashWhite,
     surfaceDefault: AppColors.ghostWhite,
     background: AppColors.white,
     tabActive: AppColors.white30,
     scrim: AppColors.black50,
-    iconOnDark: AppColors.white,
+    divider: AppColors.nerolacRockslide,
+    sheetDragHandle: AppColors.black,
   );
 
   @override
@@ -50,12 +56,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? positive,
     Color? textPrimary,
     Color? textSecondary,
+    Color? textInverse,
     Color? surfaceAction,
     Color? surfaceDefault,
     Color? background,
     Color? tabActive,
     Color? scrim,
-    Color? iconOnDark,
+    Color? divider,
+    Color? sheetDragHandle,
   }) {
     return AppCustomColors(
       primary: primary ?? this.primary,
@@ -63,12 +71,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       positive: positive ?? this.positive,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
+      textInverse: textInverse ?? this.textInverse,
       surfaceAction: surfaceAction ?? this.surfaceAction,
       surfaceDefault: surfaceDefault ?? this.surfaceDefault,
       background: background ?? this.background,
       tabActive: tabActive ?? this.tabActive,
       scrim: scrim ?? this.scrim,
-      iconOnDark: iconOnDark ?? this.iconOnDark,
+      divider: divider ?? this.divider,
+      sheetDragHandle: sheetDragHandle ?? this.sheetDragHandle,
     );
   }
 
@@ -81,12 +91,14 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       positive: Color.lerp(positive, other.positive, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textInverse: Color.lerp(textInverse, other.textInverse, t)!,
       surfaceAction: Color.lerp(surfaceAction, other.surfaceAction, t)!,
       surfaceDefault: Color.lerp(surfaceDefault, other.surfaceDefault, t)!,
       background: Color.lerp(background, other.background, t)!,
       tabActive: Color.lerp(tabActive, other.tabActive, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
-      iconOnDark: Color.lerp(iconOnDark, other.iconOnDark, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      sheetDragHandle: Color.lerp(sheetDragHandle, other.sheetDragHandle, t)!,
     );
   }
 }

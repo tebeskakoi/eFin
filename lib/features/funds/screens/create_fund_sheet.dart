@@ -7,9 +7,9 @@ import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
-import 'package:efin/shared/widgets/app_input.dart';
-import 'package:efin/shared/widgets/fund_edit_percent_card.dart';
-import 'package:efin/shared/widgets/modal_form_sheet.dart';
+import 'package:efin/shared/widgets/controls/app_form_field.dart';
+import 'package:efin/features/funds/widgets/fund_share_row.dart';
+import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -263,13 +263,13 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
             child: Column(
               spacing: AppSpacing.s4,
               children: [
-                AppInput(
+                AppFormField(
                   label: 'Название',
                   controller: _nameController,
                   errorText: _nameError,
                   hintText: 'Введите текст',
                 ),
-                AppInput(
+                AppFormField(
                   label: 'Доля',
                   description:
                       'Именно тут решается какая часть дохода будет '
@@ -333,7 +333,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
             child: Column(
               spacing: AppSpacing.s8,
               children: [
-                FundEditPercentCard(
+                FundShareRow(
                   fundName: _nameController.text.trim(),
                   controller: _percentController,
                   focusNode: _percentFocus,
@@ -342,7 +342,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
                 ..._existingFunds.map((fund) {
                   final input = _existingFundInputs[fund.uuid]!;
-                  return FundEditPercentCard(
+                  return FundShareRow(
                     fundName: fund.name,
                     controller: input.controller,
                     focusNode: input.focusNode,

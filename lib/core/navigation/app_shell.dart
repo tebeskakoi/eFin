@@ -1,8 +1,8 @@
 import 'package:efin/core/navigation/nav_tab.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/features/transactions/screens/create_transaction_sheet.dart';
-import 'package:efin/shared/widgets/app_fab.dart';
-import 'package:efin/shared/widgets/bottom_nav_bar.dart';
+import 'package:efin/shared/widgets/layout/app_fab.dart';
+import 'package:efin/shared/widgets/layout/app_bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,6 +31,7 @@ class AppShell extends StatelessWidget {
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
           onTap: () => _showCreateTransactionSheet(context),
+          semanticLabel: 'Создать транзакцию',
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
@@ -38,7 +39,7 @@ class AppShell extends StatelessWidget {
             left: AppSpacing.s16,
             right: AppSpacing.s16,
           ),
-          child: BottomNavBar(
+          child: AppBottomNav(
             currentTab: currentTab,
             onTabSelected: (tab) => context.go(tab.route.path),
           ),

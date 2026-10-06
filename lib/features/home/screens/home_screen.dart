@@ -4,8 +4,9 @@ import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
-import 'package:efin/shared/widgets/section_header.dart';
-import 'package:efin/shared/widgets/transaction_row.dart';
+import 'package:efin/shared/widgets/layout/app_section_header.dart';
+import 'package:efin/shared/widgets/controls/app_icon_button.dart';
+import 'package:efin/features/transactions/widgets/transaction_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -67,22 +68,12 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               children: [
                 SectionHeader(
-                  label: "Последние операции",
+                  title: "Последние операции",
                   actions: [
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: InkWell(
-                        onTap: () => context.go('/transactions'),
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: Icon(Icons.east_rounded)
-                        ),
-                      ),
+                    AppIconButton(
+                      onTap: () => context.go('/transactions'),
+                      icon: Icons.east_rounded,
+                      hasBackground: false,
                     ),
                   ],
                 ),
@@ -92,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
                     final items = <Widget>[];
 
                     for (final tx in transactions.valueOrNull!) {
-                      items.add(TransactionRow(enrichedTransaction: tx));
+                      items.add(TransactionRow(tx));
                       if (items.length == 5) break;
                     }
 

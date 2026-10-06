@@ -1,10 +1,9 @@
 import 'dart:math';
 
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/shared/widgets/layout/app_drag_handle.dart';
 import 'package:flutter/material.dart';
 
-/// Provides the shared sizing, keyboard handling, and focus behavior of forms
-/// displayed in a modal bottom sheet.
 class ModalFormSheet extends StatelessWidget {
   const ModalFormSheet({super.key, required this.child});
 
@@ -24,13 +23,19 @@ class ModalFormSheet extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.only(
-            left: AppSpacing.s4,
-            right: AppSpacing.s4,
-            bottom: AppSpacing.s8,
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+            bottom: AppSpacing.s32,
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
-            child: child,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppDragHandle(),
+                Flexible(child: child),
+              ],
+            ),
           ),
         ),
       ),

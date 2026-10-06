@@ -1,0 +1,142 @@
+import 'package:efin/core/enums/transaction_type.dart';
+import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
+import 'package:efin/data/enricheds/enriched_fund.dart';
+import 'package:efin/data/local/database.dart';
+import 'package:efin/features/funds/widgets/fund_influence_card.dart';
+import 'package:efin/shared/widgets/base/app_chip.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:flutter/material.dart';
+
+class FundChoice extends StatelessWidget {
+  static const _fullPercent = 10000;
+
+  const FundChoice({
+    super.key,
+    required this.transactionType,
+    required this.amount,
+    required this.onChoice,
+    required this.onTapDistributeFunds,
+    this.funds = const [],
+    this.selectedFund,
+    this.distributionFunds = const [],
+  });
+
+  final TransactionType transactionType;
+  final int amount;
+  final ValueChanged<Fund?> onChoice;
+  final VoidCallback onTapDistributeFunds;
+  final List<EnrichedFund> funds;
+  final Fund? selectedFund;
+  final List<EnrichedFund> distributionFunds;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
+    final selected = selectedFund;
+    final isDistribution = distributionFunds.isNotEmpty;
+    final showInfluence = amount != 0;
+
+    final sortedFunds = [...funds]..sort(
+      (a, b) => (a.name.length + (a.balance ?? 0).format().toString().length)
+          .compareTo(b.name.length + (b.balance ?? 0).format().toString().length),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const AppText('Фонд', style: AppTypography.textBodyLargeBold),
+        const SizedBox(height: AppSpacing.s12),
+        if (!isDistribution) ...[
+          Wrap(
+            spacing: AppSpacing.s4,
+            runSpacing: AppSpacing.s4,
+            children: [
+              if (transactionType == TransactionType.income)
+                AppChip(
+                  'Все',
+                  onSelected: (_) => onChoice(null),
+                  selected: selected == null,
+                ),
+              for (final fund in sortedFunds)
+                AppChip(
+                  '${fund.name} · ${(fund.balance ?? 0).format()} ₽',
+                  onSelected: (_) => onChoice(fund),
+                  selected: selected != null && selected.uuid == fund.uuid,
+                  customColor: (fund.balance ?? 0) < 0 ? colors.negative : colors.surfaceAction,
+                  labelColor: _chipLabelColor(fund, selected, colors),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s12),
+        ],
+        if (showInfluence) ...[
+          Column(
+            spacing: AppSpacing.s4,
+            children: _buildInfluenceCards(selected),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+        ],
+        TextButton(
+          onPressed: onTapDistributeFunds,
+          child: const AppText(
+            'Распределить по фондам',
+            style: AppTypography.buttonSmall,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Color _chipLabelColor(EnrichedFund fund, Fund? selected, AppCustomColors colors) {
+    final isNegative = (fund.balance ?? 0) < 0;
+    final isUnselected = selected == null || selected.uuid != fund.uuid;
+    return isNegative && isUnselected ? colors.background : colors.textPrimary;
+  }
+
+  List<Widget> _buildInfluenceCards(Fund? selected) {    
+    if (distributionFunds.isNotEmpty) {
+      return [
+        for (final fund in distributionFunds)
+          if (fund.distributionPercent != 0)
+            FundInfluenceCard(
+              key: ValueKey('dist-${fund.uuid}'),
+              fundName: fund.name,
+              influenceAmount: (amount / _fullPercent * fund.distributionPercent).round(),
+              influencePercent: fund.distributionPercent,
+              transactionType: transactionType
+            ),
+      ];
+    }
+
+    if (selected != null) {
+      return [
+        FundInfluenceCard(
+          key: ValueKey('selected-${selected.uuid}'),
+          fundName: selected.name,
+          influenceAmount: amount,
+          influencePercent: _fullPercent,
+          transactionType: transactionType
+        ),
+      ];
+    }
+
+    if (transactionType == TransactionType.income) {
+      return [
+        for (final fund in funds)
+          if (fund.distributionPercent != 0)
+            FundInfluenceCard(
+              key: ValueKey('fund-${fund.uuid}'),
+              fundName: fund.name,
+              influenceAmount: (amount / _fullPercent * fund.distributionPercent).round(),
+              influencePercent: fund.distributionPercent,
+              transactionType: transactionType
+            ),
+      ];
+    }
+
+    return const [];
+  }
+}

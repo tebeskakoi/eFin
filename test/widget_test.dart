@@ -1,5 +1,5 @@
 import 'package:efin/main.dart';
-import 'package:efin/shared/widgets/app_fab.dart';
+import 'package:efin/shared/widgets/layout/app_fab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

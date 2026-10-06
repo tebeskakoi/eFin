@@ -41,9 +41,7 @@ class AppTheme {
       elevation: AppSizes.elevationDefault,
       modalBarrierColor: AppColors.black50,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.topLgAll),
-      showDragHandle: true, // убрать? (по умолчанию false)
-      dragHandleColor: AppColors.black,
-      dragHandleSize: AppSizes.sheetDragHandleSize,
+      showDragHandle: false,
     ),
 
     inputDecorationTheme: InputDecorationThemeData(
@@ -78,7 +76,7 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.black,
-        iconSize: AppSizes.outlinedIconSize,
+        iconSize: AppSizes.largeIconSize,
         textStyle: AppTypography.buttonSmall,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,

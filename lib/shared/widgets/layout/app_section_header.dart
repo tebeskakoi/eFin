@@ -1,0 +1,31 @@
+import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:efin/shared/widgets/controls/app_icon_button.dart';
+import 'package:flutter/material.dart';
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.actions = const [],
+  });
+
+  final String title;
+  final List<AppIconButton> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: AppSpacing.s32,
+      children: [
+        Expanded(child: AppText(title, style: AppTypography.textH2)),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: actions,
+        ),
+      ],
+    );
+  }
+}

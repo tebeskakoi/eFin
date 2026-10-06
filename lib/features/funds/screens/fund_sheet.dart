@@ -5,6 +5,7 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/screens/create_fund_sheet.dart';
+import 'package:efin/shared/widgets/controls/app_action_button.dart';
 import 'package:flutter/material.dart';
 
 class FundSheet extends StatelessWidget {
@@ -91,15 +92,11 @@ class FundSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OutlinedButton(
+                AppActionButton(
+                  icon: Icons.create_rounded,
+                  label: "Редактировать",
                   onPressed: () => _showEditFundSheet(context),
-                  child: Column(
-                    children: [
-                      Icon(Icons.create_rounded),
-                      Text("Редактировать")
-                    ],
-                  )
-                )
+                ),
               ],
             ),
           ),

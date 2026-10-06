@@ -4,57 +4,51 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class FundInfluenceCard extends StatelessWidget {
-  final String fundName;
-  final int influenceAmount;
-  final int influencePercent;
-  final TransactionType transactionType;
-
   const FundInfluenceCard({
     super.key,
     required this.fundName,
+    required this.transactionType,
     required this.influenceAmount,
     required this.influencePercent,
-    required this.transactionType,
   });
+
+  final String fundName;
+  final TransactionType transactionType;
+  final int influenceAmount;
+  final int influencePercent;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         vertical: AppSpacing.s8,
-        horizontal: AppSpacing.s4,
+        horizontal: AppSpacing.s16,
       ),
       decoration: BoxDecoration(
         color: colors.surfaceDefault,
         borderRadius: AppRadii.smAll,
       ),
       child: Row(
-        spacing: AppSpacing.s4,
+        spacing: AppSpacing.s16,
         children: [
           Expanded(
-            child: Text(
-              fundName,
-              style: AppTypography.textBodyBold,
-              maxLines: 1,
-            ),
+            child: AppText(fundName, style: AppTypography.textBodyBold),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                '${transactionType == TransactionType.expense ? '-' : '+'}${influenceAmount.format()} ₽',
+              AppText(
+                '${transactionType.sign == -1 ? '-' : '+'}${influenceAmount.format()} ₽',
                 style: AppTypography.numberMedium,
-                maxLines: 1,
               ),
-              Text(
+              AppText(
                 '${influencePercent.format()}%',
                 style: AppTypography.numberMicro,
-                maxLines: 1,
               ),
             ],
           ),

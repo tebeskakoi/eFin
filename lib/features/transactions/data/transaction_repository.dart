@@ -121,7 +121,7 @@ class TransactionRepository extends BaseRepository {
         uuid: const Uuid().v4(),
         transactionUuid: newTransaction.uuid.value,
         fundUuid: fundUuid,
-        amount: fundAmount,
+        amount: transactionType.sign * fundAmount,
       ));
       distributed += fundAmount;
     }

@@ -1,0 +1,18 @@
+import 'package:efin/core/theme/app_sizes.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:flutter/material.dart';
+
+class AppDivider extends StatelessWidget {
+  const AppDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
+    return Expanded(
+      child: Divider(
+        height: AppSizes.dividerHeight,
+        color: colors.divider,
+      ),
+    );
+  }
+}

@@ -2,19 +2,21 @@ import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class AppSegmentedControl<T> extends StatelessWidget {
-  final Map<T, String> segments;
-  final T activeSegment;
-  final ValueChanged<T> onSelectionChanged;
-
-  const AppSegmentedControl({
+  AppSegmentedControl({
     super.key,
     required this.segments,
     required this.activeSegment,
     required this.onSelectionChanged,
-  });
+  }) : assert(segments.containsKey(activeSegment),
+          'activeSegment must be a key in segments');
+
+  final Map<T, String> segments;
+  final T activeSegment;
+  final ValueChanged<T> onSelectionChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -26,30 +28,26 @@ class AppSegmentedControl<T> extends StatelessWidget {
     return Material(
       color: colors.surfaceDefault,
       borderRadius: AppRadii.fullAll,
-      clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
-        builder: (context, constraints) {
+        builder: (_, constraints) {
           final segmentWidth = constraints.maxWidth / count;
 
           return Stack(
             children: [
-              // Индикатор — ползёт к активному сегменту
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 500),
+                duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
-                left: activeIndex * segmentWidth,
+                left: (activeIndex != -1 ? activeIndex : 0) * segmentWidth,
                 top: 0,
                 bottom: 0,
                 width: segmentWidth,
-                child: Container(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: colors.surfaceAction,
                     borderRadius: AppRadii.fullAll,
                   ),
                 ),
               ),
-
-              // Сами сегменты поверх индикатора
               Row(
                 children: [
                   for (final entry in segments.entries)
@@ -72,11 +70,6 @@ class AppSegmentedControl<T> extends StatelessWidget {
 }
 
 class _Segment<T> extends StatelessWidget {
-  final T value;
-  final String label;
-  final bool isSelected;
-  final ValueChanged<T> onTap;
-
   const _Segment({
     required this.value,
     required this.label,
@@ -84,23 +77,32 @@ class _Segment<T> extends StatelessWidget {
     required this.onTap,
   });
 
+  final T value;
+  final String label;
+  final bool isSelected;
+  final ValueChanged<T> onTap;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onTap(value),
-      splashColor: Colors.transparent,
-      borderRadius: AppRadii.fullAll,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s12,
-          horizontal: AppSpacing.s4,
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: isSelected
-              ? AppTypography.textBodyBold
-              : AppTypography.textBody,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: () => onTap(value),
+        splashColor: Colors.transparent,
+        borderRadius: AppRadii.fullAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.s12,
+            horizontal: AppSpacing.s16,
+          ),
+          child: AppText(
+            label,
+            textAlign: TextAlign.center,
+            style: isSelected
+                ? AppTypography.textBodyBold
+                : AppTypography.textBody,
+          ),
         ),
       ),
     );

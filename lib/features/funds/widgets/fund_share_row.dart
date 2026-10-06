@@ -1,18 +1,15 @@
+import 'package:efin/core/theme/app_sizes.dart';
 import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/shared/widgets/app_input.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:efin/shared/widgets/controls/app_input.dart';
 import 'package:flutter/material.dart';
 
-class FundEditPercentCard extends StatelessWidget {
-  final String fundName;
-  final bool isHighlighted;
-  final TextEditingController controller;
-  final FocusNode? focusNode;
-
-  const FundEditPercentCard({
+class FundShareRow extends StatelessWidget {
+  const FundShareRow({
     super.key,
     required this.fundName,
     required this.controller,
@@ -20,35 +17,33 @@ class FundEditPercentCard extends StatelessWidget {
     this.isHighlighted = false,
   });
 
+  final String fundName;
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final bool isHighlighted;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s12,
-        horizontal: AppSpacing.s4,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.s8,
+        horizontal: AppSpacing.s16,
       ),
       decoration: BoxDecoration(
         color: isHighlighted ? colors.primary : colors.surfaceDefault,
         borderRadius: AppRadii.smAll,
       ),
       child: Row(
-        spacing: AppSpacing.s4,
+        spacing: AppSpacing.s16,
         children: [
-          Expanded(
-            child: Text(
-              fundName,
-              style: AppTypography.textBodyBold,
-              maxLines: 1,
-            ),
-          ),
+          Expanded(child: AppText(fundName, style: AppTypography.textBodyBold)),
           SizedBox(
-            width: 120,
+            width: AppSizes.fundShareInputWidth,
             child: AppInput(
               hintText: '0,00',
               suffixText: '%',
-              keyboardType: TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [PercentInputFormatter()],
               controller: controller,
               focusNode: focusNode,

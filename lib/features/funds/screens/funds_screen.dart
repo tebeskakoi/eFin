@@ -2,8 +2,9 @@ import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/funds/screens/fund_sheet.dart';
-import 'package:efin/shared/widgets/funds_grid.dart';
-import 'package:efin/shared/widgets/section_header.dart';
+import 'package:efin/shared/widgets/controls/app_icon_button.dart';
+import 'package:efin/features/funds/widgets/fund_card_grid.dart';
+import 'package:efin/shared/widgets/layout/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,24 +33,15 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
         spacing: AppSpacing.s8,
         children: [
           SectionHeader(
-            label: "Активные фонды",
+            title: "Активные фонды",
             actions: [
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: InkWell(
-                  onTap: _showCreateFundSheet,
-                  splashColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  child: Center(
-                    child: IconButton(
-                      onPressed: _showCreateFundSheet,
-                      icon: Icon(Icons.add_rounded),
-                    ),
-                  ),
-                ),
+              AppIconButton(
+                onTap: _showCreateFundSheet,
+                icon: Icons.add_rounded,
+              ),
+              AppIconButton(
+                onTap: _showCreateFundSheet,
+                icon: Icons.add_rounded,
               ),
             ],
           ),
@@ -57,7 +49,7 @@ class _FundsScreenState extends ConsumerState<FundsScreen> {
             data: (funds) {
               funds.valueOrNull!.sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
 
-              return FundsGrid(funds: funds.valueOrNull!, onTapCard: (fund) => _showFundSheet(fund));
+              return FundCardGrid(funds.valueOrNull!, onTapCard: (fund) => _showFundSheet(fund));
             },
             error: (e, _) => const Text('Ошибка загрузки'),
             loading: () => const CircularProgressIndicator(),

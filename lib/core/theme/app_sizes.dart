@@ -3,10 +3,21 @@ import 'package:flutter/material.dart';
 class AppSizes {
   static const double elevationDefault = 0;
   static const double outlinedBorderWidth = 1;
-  static const double outlinedIconSize = 32;
+  static const double dividerHeight = 1;
+  static const double errorIconSize = 20;
+  static const double calendarCellSize = 30;
+  static const double iconButtonTapSize = 48;
   static const double appBarHeight = 56;
+  static const double appFabSize = 64;
+  static const double appBottomNavHeight = 64;
+  static const double fundShareInputWidth = 120;
+
+  static const double sheetDragHandleHeight = 4;
+  static const double sheetDragHandleWidth = 160;
+
+  static const double mediumIconSize = 24;
+  static const double largeIconSize = 32;
 
   static const Size minSizeZero = Size(0, 0);
   static const Size iconButtonSize = Size(32, 32);
-  static const Size sheetDragHandleSize = Size(160, 4);
 }

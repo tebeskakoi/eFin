@@ -1,15 +1,11 @@
-import 'package:efin/core/theme/app_colors.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
-import 'package:efin/shared/widgets/date_divider.dart';
-import 'package:efin/shared/widgets/swipe_actions_row.dart';
-import 'package:efin/shared/widgets/transaction_row.dart';
+import 'package:efin/features/transactions/widgets/transaction_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -38,59 +34,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         top: AppSpacing.s8,
         bottom: AppSpacing.s16 * 3
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s8,
-        children: [
-          transactionsListAsync.when(
-            data: (transactions) {
-              final items = <Widget>[];
-              DateTime? lastDate;
-
-              if (transactions.isFailure) {
-                debugPrint('transactionsListProvider err: ${transactions.errorOrNull.toString()}');
-              }
-              debugPrint('transactionsListProvider: ${transactions.valueOrNull.toString()}');
-
-              for (final tx in transactions.valueOrNull!) {
-                debugPrint('transactionsListProvider: ${tx.toString()}');
-                final date = DateTime(tx.date.year, tx.date.month, tx.date.day);
-                if (lastDate == null || !isSameDay(lastDate, date)) {
-                  items.add(DateDivider(dateTime: date));
-                  lastDate = date;
-                }
-
-                items.add(
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
-                    child: SwipeActionsRow(
-                      id: tx.uuid,
-                      openIdNotifier: _openIdNotifier,
-                      actionSize: 32,
-                      actions: [
-                        SwipeAction(
-                          icon: Icons.delete_rounded,
-                          color: AppColors.negative,
-                          onTap: () => _deleteTransaction(tx),
-                        ),
-                      ],
-                      child: TransactionRow(enrichedTransaction: tx),
-                    ),
-                  ),
-                );
-              }
-
-              final transactionsColumn = Column(
-                spacing: AppSpacing.s8,
-                children: items,
-              );
-              return transactionsColumn;
-            },
-            loading: () => const CircularProgressIndicator(),
-            error: (e, _) => const Text('Ошибка загрузки'),
-          ),
-        ],
-      ),
+      child: transactionsListAsync.when(
+        data: (data) => TransactionListView(transactions: data.valueOrNull ?? [], onDelete: _deleteTransaction, showDateDividers: true,),
+        error: (error, stackTrace) => SizedBox.shrink(),
+        loading: () => SizedBox.shrink(),
+      )
+      
     );
   }
 

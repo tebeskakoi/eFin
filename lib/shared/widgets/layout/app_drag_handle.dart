@@ -1,0 +1,26 @@
+import 'package:efin/core/theme/app_radii.dart';
+import 'package:efin/core/theme/app_sizes.dart';
+import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:flutter/material.dart';
+
+class AppDragHandle extends StatelessWidget {
+  const AppDragHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
+    return Container(
+      width: AppSizes.sheetDragHandleWidth,
+      height: AppSizes.sheetDragHandleHeight,
+      margin: EdgeInsets.only(
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s12,
+      ),
+      decoration: BoxDecoration(
+        color: colors.sheetDragHandle,
+        borderRadius: AppRadii.fullAll,
+      ),
+    );
+  }
+}
