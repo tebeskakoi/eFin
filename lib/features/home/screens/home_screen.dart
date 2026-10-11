@@ -1,9 +1,12 @@
+import 'package:efin/core/router/app_route.dart';
 import 'package:efin/core/theme/app_radii.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/layout/app_section_header.dart';
 import 'package:efin/shared/widgets/controls/app_icon_button.dart';
 import 'package:efin/features/transactions/widgets/transaction_row.dart';
@@ -16,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final balanceAsync = ref.watch(totalBalanceProvider);
     final transactionsListAsync = ref.watch(transactionsListProvider);
 
@@ -24,36 +28,36 @@ class HomeScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 232,
+            padding: EdgeInsets.only(
+              left: AppSpacing.s16,
+              right: AppSpacing.s16,
+              bottom: AppSpacing.s32,
+              top: MediaQuery.paddingOf(context).top + AppSpacing.s32,
+            ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFFFD600),
-                  Color(0xFFFFD600),
-                  Color(0xFFFFAB3D),
-                ],
-                stops: [0.0, 0.55, 1.0],
-              ),
+              color: colors.primary,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadii.lg)),
             ),
-            padding: EdgeInsets.only(left: AppSpacing.s16, right: AppSpacing.s16, bottom: AppSpacing.s16),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  "Общий баланс",
+                AppText(
+                  'Общий баланс',
                   style: AppTypography.textOverline,
                 ),
                 balanceAsync.when(
-                  data: (value) =>
-                      Text(
-                        '${IntFormatting.format(value.valueOrNull!)} ₽',
-                        style: AppTypography.numberDisplay),
+                  data: (balanceResult) {
+                    if (balanceResult.isFailure) {
+                      debugPrint(balanceResult.errorOrNull.toString());
+                      return const Text('Ошибка загрузки');
+                    }
+                    return AppText(
+                      '${IntFormatting.format(balanceResult.valueOrNull!)} ₽',
+                      style: AppTypography.numberDisplay,
+                    );
+                  },
+                  error: (_, _) => const Text('Ошибка загрузки'),
                   loading: () => const CircularProgressIndicator(),
-                  error: (e, _) => const Text('Ошибка загрузки'),
                 ),
               ],
             ),
@@ -66,37 +70,33 @@ class HomeScreen extends ConsumerWidget {
               top: AppSpacing.s16,
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppSectionHeader(
-                  title: "Последние операции",
+                  title: 'Последние операции',
                   actions: [
                     AppIconButton(
-                      onTap: () => context.go('/transactions'),
+                      onTap: () => context.go(AppRoute.transactions.path),
                       icon: Icons.east_rounded,
                       hasBackground: false,
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.s4),
+                const SizedBox(height: AppSpacing.s8),
                 transactionsListAsync.when(
-                  data: (transactions) {
-                    final items = <Widget>[];
-
-                    for (final tx in transactions.valueOrNull!) {
-                      items.add(TransactionRow(tx));
-                      if (items.length == 5) break;
+                  data: (transactionsResult) {
+                    if (transactionsResult.isFailure) {
+                      debugPrint(transactionsResult.errorOrNull.toString());
+                      return const Text('Ошибка загрузки');
                     }
-
-                    final transactionsColumn = Column(
-                      spacing: AppSpacing.s8,
-                      children: items,
-                    );
-                    return transactionsColumn;
+                    final items = transactionsResult.valueOrNull!
+                        .take(5).map(TransactionRow.new).toList();
+                    return Column(spacing: AppSpacing.s8, children: items);
                   },
+                  error: (_, _) => const Text('Ошибка загрузки'),
                   loading: () => const CircularProgressIndicator(),
-                  error: (e, _) => const Text('Ошибка загрузки'),
                 ),
-              ]
+              ],
             ),
           ),
         ],
