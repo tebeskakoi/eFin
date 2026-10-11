@@ -11,6 +11,8 @@ import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/repositories/base_repository.dart';
+import 'package:efin/features/funds/fund_constants.dart';
+import 'package:efin/features/transactions/transaction_constants.dart';
 import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -18,15 +20,6 @@ import 'package:uuid/uuid.dart';
 enum TransactionField { categoryName, fundsName }
 
 class TransactionRepository extends BaseRepository {
-  static const _totalPercent = 100 * 100; // 100,00%
-  static const _minPercent = 0;
-  static const _maxPercent = 100 * 100; // 100,00%
-  static const _minAmount = 1;
-  static const _maxAmount = 99999999999999;
-  static const _maxCounterpartyLength = 50;
-  static const _maxCategoryLength = 50;
-  static const _defaultLimit = 100;
-
   TransactionRepository(
     this._transactionDao,
     this._fundDao,
@@ -56,27 +49,27 @@ class TransactionRepository extends BaseRepository {
     final trimmedCounterparty = counterparty?.trim();
     final trimmedCategory = category?.trim();
 
-    if (amount < _minAmount) return Failure(InvalidTransactionAmount());
-    if (amount > _maxAmount) return Failure(TransactionAmountTooLarge());
+    if (amount <= TransactionConstants.minAmount) return Failure(InvalidTransactionAmount());
+    if (amount > TransactionConstants.maxAmount) return Failure(TransactionAmountTooLarge());
     if (divisionByFunds.isEmpty) return Failure(EmptyFundDivision());
     if (trimmedCounterparty != null && trimmedCounterparty.isEmpty) {
       return Failure(EmptyTransactionCounterparty());
     }
-    if (trimmedCounterparty != null && trimmedCounterparty.length > _maxCounterpartyLength) {
+    if (trimmedCounterparty != null && trimmedCounterparty.length > TransactionConstants.maxCounterpartyLength) {
       return Failure(TransactionCounterpartyTooLong());
     }
     if (trimmedCategory != null && trimmedCategory.isEmpty) {
       return Failure(EmptyTransactionCategory());
     }
-    if (trimmedCategory != null && trimmedCategory.length > _maxCategoryLength) {
+    if (trimmedCategory != null && trimmedCategory.length > TransactionConstants.maxCategoryLength) {
       return Failure(CategoryNameTooLong());
     }
     for (final divisionByFund in divisionByFunds.entries) {
-      if (divisionByFund.value < _minPercent || divisionByFund.value > _maxPercent) {
+      if (divisionByFund.value < FundConstants.minPercent || divisionByFund.value > FundConstants.maxPercent) {
         return Failure(PercentageOutOfRange());
       }
     }
-    if (divisionByFunds.values.fold(0, (a, b) => a + b) != _totalPercent) {
+    if (divisionByFunds.values.fold(0, (a, b) => a + b) != FundConstants.totalPercent) {
       return Failure(InvalidTotalPercentage());
     }
 
@@ -115,7 +108,7 @@ class TransactionRepository extends BaseRepository {
       final isLast = i == entries.length - 1;
       final fundAmount = isLast
           ? amount - distributed
-          : (amount * percent / _totalPercent).round();
+          : (amount * percent / FundConstants.totalPercent).round();
 
       transactionFunds.add(TransactionFundsCompanion.insert(
         uuid: const Uuid().v4(),
@@ -156,7 +149,7 @@ class TransactionRepository extends BaseRepository {
   }
 
   Stream<Result<List<EnrichedTransaction>>> watchAll({
-    int limit = _defaultLimit,
+    int limit = TransactionConstants.defaultLimit,
     int? offset,
     List<TransactionField> fields = const [],
   }) async* {
