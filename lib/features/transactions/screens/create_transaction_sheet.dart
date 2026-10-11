@@ -156,11 +156,11 @@ class _CreateTransactionSheetState
   Future<void> _onCreate() async {
     final amount = _parseAmount(_amountController.text);
     if (amount == null || amount < 1) {
-      _amountController.errorText = InvalidTransactionAmount().message ?? InvalidTransactionAmount().toString();
+      _amountController.errorText = InvalidTransactionAmount().message;
       return;
     }
     if (_counterpartyController.text.isEmpty) {
-      _counterpartyController.errorText = EmptyTransactionCounterparty().message ?? EmptyTransactionCounterparty().toString();
+      _counterpartyController.errorText = EmptyTransactionCounterparty().message;
       return;
     }
     if (_selectedFund == null && _type != TransactionType.income && _destributionFunds.isEmpty) return;
@@ -197,11 +197,11 @@ class _CreateTransactionSheetState
     if (!mounted) return;
 
     if (error.errorOrNull is InvalidTransactionAmount) {
-      _amountController.errorText = error.errorOrNull!.message ?? error.toString();
+      _amountController.errorText = error.errorOrNull!.message;
       return;
     }
     if (error.errorOrNull is TransactionAmountTooLarge) {
-      _amountController.errorText = error.errorOrNull!.message ?? error.toString();
+      _amountController.errorText = error.errorOrNull!.message;
       return;
     }
     if (error.isFailure) return;

@@ -104,15 +104,15 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     final percent = _parsePercent(_percentController.text);
 
     if (name.isEmpty) {
-      _nameController.text = EmptyFundName().message ?? EmptyFundName().toString();
+      _nameController.text = EmptyFundName().message;
       return;
     }
     if (name.length > 50) {
-      _nameController.text = FundNameTooLong().message ?? FundNameTooLong().toString();
+      _nameController.text = FundNameTooLong().message;
       return;
     }
     if (percent == null) {
-      _percentController.text = PercentageOutOfRange().message ?? PercentageOutOfRange().toString();
+      _percentController.text = PercentageOutOfRange().message;
       return;
     }
 
