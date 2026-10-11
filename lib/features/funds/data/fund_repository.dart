@@ -7,26 +7,13 @@ import 'package:efin/data/local/dao/transaction_fund_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/repositories/base_repository.dart';
+import 'package:efin/features/funds/fund_constants.dart';
 import 'package:efin/features/workspaces/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_transform/stream_transform.dart';
 import 'package:uuid/uuid.dart';
 
 class FundRepository extends BaseRepository {
-  static const _totalPercent = 100 * 100; // 100,00%
-  static const _minPercent = 0;
-  static const _maxPercent = 100 * 100; // 100,00%
-  static const _maxNameLength = 50;
-  static const _initialFundSeeds = <({String name, int percent})>[
-    (name: 'Жильё', percent: 2500),
-    (name: 'Продукты', percent: 2000),
-    (name: 'Транспорт', percent: 1000),
-    (name: 'Развлечения', percent: 1500),
-    (name: 'Здоровье', percent: 500),
-    (name: 'Одежда', percent: 500),
-    (name: 'Накопления', percent: 2000),
-  ];
-
   FundRepository(this._fundDao, this._transactionFundDao);
 
   final FundDao _fundDao;
@@ -166,7 +153,7 @@ class FundRepository extends BaseRepository {
     if (fundsResult.valueOrNull!.isNotEmpty) return Failure(FundsAlreadyExist());
 
     List<FundsCompanion> fundsCompanions = [
-      for (final seed in _initialFundSeeds)
+      for (final seed in FundConstants.initialFundSeeds)
         FundsCompanion.insert(
           uuid: const Uuid().v4(),
           workspaceUuid: workspaceUuid,
@@ -187,18 +174,20 @@ class FundRepository extends BaseRepository {
 
     if (name != null) {
       if (name.isEmpty) return EmptyFundName();
-      if (name.length > _maxNameLength) return FundNameTooLong();
+      if (name.length > FundConstants.maxNameLength) return FundNameTooLong();
     }
     if (percent != null && percent != 0 && allFundPercents == null) return RebalanceRequired();
 
-    if (percent != null && (percent < _minPercent || percent > _maxPercent)) return PercentageOutOfRange();
+    if (percent != null && (percent < FundConstants.minPercent || percent > FundConstants.maxPercent)) {
+      return PercentageOutOfRange();
+    }
 
     if (allFundPercents != null) {
-      if (allFundPercents.values.any((p) => p < _minPercent || p > _maxPercent)) {
+      if (allFundPercents.values.any((p) => p < FundConstants.minPercent || p > FundConstants.maxPercent)) {
         return PercentageOutOfRange();
       }
       final sum = allFundPercents.values.fold(0, (a, b) => a + b) + (percent ?? 0);
-      if (sum != _totalPercent) return InvalidTotalPercentage();
+      if (sum != FundConstants.totalPercent) return InvalidTotalPercentage();
     }
 
     return null;
