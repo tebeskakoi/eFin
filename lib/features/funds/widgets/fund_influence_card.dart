@@ -43,11 +43,11 @@ class FundInfluenceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               AppText(
-                '${transactionType.sign == -1 ? '-' : '+'}${influenceAmount.format()} ₽',
+                '${transactionType.sign == -1 ? '-' : '+'}${IntFormatting.format(influenceAmount)} ₽',
                 style: AppTypography.numberMedium,
               ),
               AppText(
-                '${influencePercent.format()}%',
+                '${IntFormatting.format(influencePercent)}%',
                 style: AppTypography.numberMicro,
               ),
             ],

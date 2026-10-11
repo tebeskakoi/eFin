@@ -56,7 +56,7 @@ final class FundNameTooLong extends ValidationError {
 final class PercentageOutOfRange extends ValidationError {
   @override
   String get message =>
-      'Введите процент от ${FundConstants.minPercent.format()}% до ${FundConstants.maxPercent.format()}%';
+      'Введите процент от ${IntFormatting.format(FundConstants.minPercent)}% до ${IntFormatting.format(FundConstants.maxPercent)}%';
 }
 
 final class FundSetMismatch extends ValidationError {}
@@ -65,12 +65,12 @@ final class FundsAlreadyExist extends ValidationError {}
 
 final class InvalidTransactionAmount extends ValidationError {
   @override
-  String get message => 'Сумма транзакции должна быть больше ${TransactionConstants.minAmount.format()}';
+  String get message => 'Сумма транзакции должна быть больше ${IntFormatting.format(TransactionConstants.minAmount)}';
 }
 
 final class TransactionAmountTooLarge extends ValidationError {
   @override
-  String get message => 'Сумма транзакции должна быть не больше ${TransactionConstants.maxAmount.format()}';
+  String get message => 'Сумма транзакции должна быть не больше ${IntFormatting.format(TransactionConstants.maxAmount)}';
 }
 
 final class EmptyFundDivision extends ValidationError {}

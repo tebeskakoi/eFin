@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:flutter/material.dart';
 
@@ -62,12 +62,12 @@ class FundCardGrid extends StatelessWidget {
   double _neededCardWidth(EnrichedFund fund, TextScaler scaler) {
     final nameW = _textWidth(fund.name, AppTypography.textBodySmall, scaler);
     final percentW = _textWidth(
-      '${fund.distributionPercent.format()}%',
+      '${IntFormatting.format(fund.distributionPercent)}%',
       AppTypography.numberCaption,
       scaler
     );
     final balanceW = _textWidth(
-      '${(fund.balance ?? 0).format()} ₽',
+      '${IntFormatting.format(fund.balance ?? 0)} ₽',
       AppTypography.numberLarge,
       scaler
     );

@@ -40,7 +40,7 @@ class TransactionRow extends StatelessWidget {
             ),
           ),
           AppText(
-            '${transaction.type == TransactionType.expense ? '-' : '+'}${transaction.amount.format()} ₽',
+            '${transaction.type == TransactionType.expense ? '-' : '+'}${IntFormatting.format(transaction.amount)} ₽',
             style: AppTypography.numberMedium,
           ),
         ],

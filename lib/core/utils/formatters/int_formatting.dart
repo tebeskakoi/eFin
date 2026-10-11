@@ -1,11 +1,11 @@
 import 'dart:math';
 
-extension IntFormatting on int {
-  String format({
+class IntFormatting {
+  static String format(
+    int value, {
     int scale = 2,
     bool useGrouping = true,
   }) {
-    final value = this;
     final absValue = value.abs();
     final sign = value < 0 ? '-' : '';
 

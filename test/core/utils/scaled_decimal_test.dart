@@ -15,8 +15,8 @@ void main() {
     });
 
     test('formats integer hundredths with two decimal places', () {
-      expect(1234.format(), '12,34');
-      expect(100.format(), '1,00');
+      expect(IntFormatting.format(1234), '12,34');
+      expect(IntFormatting.format(100), '1,00');
     });
   });
 }

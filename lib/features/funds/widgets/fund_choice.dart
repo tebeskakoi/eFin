@@ -40,8 +40,8 @@ class FundChoice extends StatelessWidget {
     final showInfluence = amount != 0;
 
     final sortedFunds = [...funds]..sort(
-      (a, b) => (a.name.length + (a.balance ?? 0).format().toString().length)
-          .compareTo(b.name.length + (b.balance ?? 0).format().toString().length),
+      (a, b) => (a.name.length + IntFormatting.format(a.balance ?? 0).length)
+          .compareTo(b.name.length + IntFormatting.format(b.balance ?? 0).length),
     );
 
     return Column(
@@ -62,7 +62,7 @@ class FundChoice extends StatelessWidget {
                 ),
               for (final fund in sortedFunds)
                 AppChip(
-                  '${fund.name} · ${(fund.balance ?? 0).format()} ₽',
+                  '${fund.name} · ${IntFormatting.format(fund.balance ?? 0)} ₽',
                   onSelected: (_) => onChoice(fund),
                   selected: selected != null && selected.uuid == fund.uuid,
                   customColor: (fund.balance ?? 0) < 0 ? colors.negative : colors.surfaceAction,

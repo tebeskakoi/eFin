@@ -47,14 +47,14 @@ class FundCard extends StatelessWidget {
                   ),
                 ),
                 AppText(
-                  '${fund.distributionPercent.format()}%',
+                  '${IntFormatting.format(fund.distributionPercent)}%',
                   style: AppTypography.numberCaption,
                   color: colors.textSecondary,
                 ),
               ],
             ),
             AppText(
-              '${balance.format()} ₽',
+              '${IntFormatting.format(balance)} ₽',
               style: AppTypography.numberLarge,
               color: balance < 0 ? colors.negative : colors.textPrimary,
             ),

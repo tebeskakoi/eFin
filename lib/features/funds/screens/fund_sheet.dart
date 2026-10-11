@@ -68,7 +68,7 @@ class FundSheet extends StatelessWidget {
                       style: AppTypography.textBodyLarge,
                     ),
                     Text(
-                      '${fund.distributionPercent.format()} %',
+                      '${IntFormatting.format(fund.distributionPercent)} %',
                       style: AppTypography.numberSmall.copyWith(color: colors.scrim),
                     )
                   ],
@@ -76,7 +76,7 @@ class FundSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${(fund.balance ?? 0).format()} ₽',
+                    '${IntFormatting.format(fund.balance ?? 0)} ₽',
                     style: AppTypography.numberHero,
                   ),
                 ),

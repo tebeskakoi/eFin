@@ -1,9 +1,9 @@
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result.dart';
+import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
-import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
@@ -43,7 +43,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     if (widget.editingFund != null) {
       _nameController.text = widget.editingFund!.name;
-      _percentController.text = widget.editingFund!.distributionPercent.format(useGrouping: false);
+      _percentController.text = IntFormatting.format(widget.editingFund!.distributionPercent, useGrouping: false);
       _originalPercent = widget.editingFund!.distributionPercent;
     }
 
@@ -97,7 +97,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     return text.toScaledInt(emptyValue: 0);
   }
 
-  String _formatPercent(int value) => value.format(useGrouping: false);
+  String _formatPercent(int value) => IntFormatting.format(value, useGrouping: false);
 
   Future<void> _onContinue() async {
     final name = _nameController.text.trim();
@@ -348,7 +348,7 @@ class _ExistingFundPercentInput {
     required int initialValue,
     required this.onChanged,
   }) : controller = AppFormFieldController()
-          ..text = initialValue.format(useGrouping: false),
+          ..text = IntFormatting.format(initialValue, useGrouping: false),
        focusNode = FocusNode() {
          controller.addListener(onChanged);
          focusNode.addListener(_formatOnFocusLoss);
@@ -364,7 +364,7 @@ class _ExistingFundPercentInput {
     final value = controller.text.toScaledInt(emptyValue: 0);
     if (value == null || value < 0 || value > 10000) return;
 
-    final formatted = value.format(useGrouping: false);
+    final formatted = IntFormatting.format(value, useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),

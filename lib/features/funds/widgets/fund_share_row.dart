@@ -48,7 +48,7 @@ class FundShareRow extends StatelessWidget {
               suffixText: '%',
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [PercentInputFormatter()],
-              lostFocusFormatter: (s) => (s.toScaledInt() ?? 0).format(),
+              lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0),
               controller: controller,
             ),
           ),

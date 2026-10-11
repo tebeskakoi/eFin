@@ -96,7 +96,7 @@ class _CreateTransactionSheetState
   void _formatAndSet(TextEditingController controller) {
     final parsed = _parsePercent(controller.text);
     if (parsed == null || parsed < 0 || parsed > 10000) return;
-    final formatted = parsed.format(useGrouping: false);
+    final formatted = IntFormatting.format(parsed, useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
@@ -151,7 +151,7 @@ class _CreateTransactionSheetState
     return text.toScaledInt(emptyValue: 0);
   }
 
-  String _formatAmount(int value) => value.format(useGrouping: false);
+  String _formatAmount(int value) => IntFormatting.format(value, useGrouping: false);
 
   Future<void> _onCreate() async {
     final amount = _parseAmount(_amountController.text);
@@ -372,7 +372,7 @@ class _ExistingFundPercentInput {
     final value = controller.text.toScaledInt(emptyValue: 0);
     if (value == null || value < 0 || value > 10000) return;
 
-    final formatted = value.format(useGrouping: false);
+    final formatted = IntFormatting.format(value, useGrouping: false);
     controller.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),

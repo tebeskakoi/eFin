@@ -50,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
                 balanceAsync.when(
                   data: (value) =>
                       Text(
-                        '${value.valueOrNull!.format()} ₽',
+                        '${IntFormatting.format(value.valueOrNull!)} ₽',
                         style: AppTypography.numberDisplay),
                   loading: () => const CircularProgressIndicator(),
                   error: (e, _) => const Text('Ошибка загрузки'),
