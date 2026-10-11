@@ -67,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                SectionHeader(
+                AppSectionHeader(
                   title: "Последние операции",
                   actions: [
                     AppIconButton(

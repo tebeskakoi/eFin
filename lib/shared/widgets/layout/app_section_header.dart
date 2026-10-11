@@ -4,8 +4,8 @@ import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/controls/app_icon_button.dart';
 import 'package:flutter/material.dart';
 
-class SectionHeader extends StatelessWidget {
-  const SectionHeader({
+class AppSectionHeader extends StatelessWidget {
+  const AppSectionHeader({
     super.key,
     required this.title,
     this.actions = const [],

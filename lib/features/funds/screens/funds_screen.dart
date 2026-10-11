@@ -1,5 +1,4 @@
 import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/funds/screens/fund_sheet.dart';
 import 'package:efin/shared/widgets/controls/app_icon_button.dart';
@@ -10,71 +9,60 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'create_fund_sheet.dart';
 
-class FundsScreen extends ConsumerStatefulWidget {
+class FundsScreen extends ConsumerWidget {
   const FundsScreen({super.key});
 
   @override
-  ConsumerState<FundsScreen> createState() => _FundsScreenState();
-}
-
-class _FundsScreenState extends ConsumerState<FundsScreen> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final fundsListAsync = ref.watch(fundsListProvider);
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-        left: AppSpacing.s4,
-        right: AppSpacing.s4,
-        top: AppSpacing.s8,
-        bottom: AppSpacing.s16 * 3
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s192
       ),
       child: Column(
         spacing: AppSpacing.s8,
         children: [
-          SectionHeader(
-            title: "Активные фонды",
+          AppSectionHeader(
+            title: 'Активные фонды',
             actions: [
               AppIconButton(
-                onTap: _showCreateFundSheet,
-                icon: Icons.add_rounded,
-              ),
-              AppIconButton(
-                onTap: _showCreateFundSheet,
+                onTap: () => _showSheet(context, (_) => CreateFundSheet()),
                 icon: Icons.add_rounded,
               ),
             ],
           ),
           fundsListAsync.when(
-            data: (funds) {
-              funds.valueOrNull!.sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
+            data: (fundsResult) {
+              if (fundsResult.isFailure) {
+                debugPrint(fundsResult.errorOrNull.toString());
+                return const Text('Ошибка загрузки');
+              }
+              final sorted = [...fundsResult.valueOrNull!]
+                  ..sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
 
-              return FundCardGrid(funds.valueOrNull!, onTapCard: (fund) => _showFundSheet(fund));
+              return FundCardGrid(
+                sorted,
+                onTapCard: (fund) => _showSheet(context, (_) => FundSheet(fund: fund))
+              );
             },
-            error: (e, _) => const Text('Ошибка загрузки'),
+            error: (_, _) => const Text('Ошибка загрузки'),
             loading: () => const CircularProgressIndicator(),
-          )
+          ),
         ],
       ),
     );
   }
 
-  void _showCreateFundSheet() {
+  void _showSheet(BuildContext context, WidgetBuilder builder) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
-      builder: (context) => const CreateFundSheet(),
-    );
-  }
-
-  void _showFundSheet(EnrichedFund fund) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      useRootNavigator: true,
-      builder: (context) => FundSheet(fund: fund),
+      builder: builder,
     );
   }
 }
