@@ -1,6 +1,7 @@
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/range_input_formatter.dart';
+import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/controls/app_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,14 +23,16 @@ class AppTimeInput extends StatefulWidget {
 }
 
 class _AppTimeInputState extends State<AppTimeInput> {
-  late TextEditingController _hourController;
-  late TextEditingController _minuteController;
+  late AppFormFieldController _hourController;
+  late AppFormFieldController _minuteController;
 
   @override
   void initState() {
     super.initState();
-    _hourController = TextEditingController(text: widget.initialTime?.hour.toString());
-    _minuteController = TextEditingController(text: widget.initialTime?.minute.toString());
+    _hourController = AppFormFieldController();
+    _minuteController = AppFormFieldController();
+    _hourController.text = widget.initialTime?.hour.toString() ?? '';
+    _minuteController.text = widget.initialTime?.minute.toString() ?? '';
   }
 
   @override
@@ -51,7 +54,6 @@ class _AppTimeInputState extends State<AppTimeInput> {
           child: AppInput(
             controller: _hourController,
             hintText: 'Часы',
-            hasError: widget.hasError,
             centered: true,
             maxLines: 1,
             maxLength: 2,
@@ -68,7 +70,6 @@ class _AppTimeInputState extends State<AppTimeInput> {
           child: AppInput(
             controller: _minuteController,
             hintText: 'Минуты',
-            hasError: widget.hasError,
             centered: true,
             maxLines: 1,
             maxLength: 2,

@@ -7,6 +7,7 @@ import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
+import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/controls/app_form_field.dart';
 import 'package:efin/features/funds/widgets/fund_share_row.dart';
 import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
@@ -25,11 +26,9 @@ class CreateFundSheet extends ConsumerStatefulWidget {
 class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   static const _maxPercent = 100 * 100;
 
-  final _nameController = TextEditingController();
-  final _percentController = TextEditingController();
+  final _nameController = AppFormFieldController();
+  final _percentController = AppFormFieldController();
   final _percentFocus = FocusNode();
-  String? _nameError;
-  String? _percentError;
 
   int _step = 0;
   int? _originalPercent;
@@ -101,30 +100,19 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   String _formatPercent(int value) => value.format(useGrouping: false);
 
   Future<void> _onContinue() async {
-    setState(() {
-      _nameError = null;
-      _percentError = null;
-    });
-
     final name = _nameController.text.trim();
     final percent = _parsePercent(_percentController.text);
 
     if (name.isEmpty) {
-      setState(() => _nameError = 'Тут надо ввести название фонда');
+      _nameController.text = EmptyFundName().message ?? EmptyFundName().toString();
       return;
     }
     if (name.length > 50) {
-      setState(
-        () => _nameError =
-            'Название фонда должно содержать не больше 50 символов',
-      );
+      _nameController.text = FundNameTooLong().message ?? FundNameTooLong().toString();
       return;
     }
     if (percent == null) {
-      setState(
-        () => _percentError =
-            'Надо указать долю от 0,00% до 100,00% включительно',
-      );
+      _percentController.text = PercentageOutOfRange().message ?? PercentageOutOfRange().toString();
       return;
     }
 
@@ -152,21 +140,15 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     if (!mounted) return;
 
     if (error.errorOrNull is EmptyFundName) {
-      setState(() => _nameError = 'Тут надо ввести название фонда');
+      _nameController.text = error.errorOrNull?.message ?? error.errorOrNull.toString();
       return;
     }
     if (error.errorOrNull is FundNameTooLong) {
-      setState(
-        () => _nameError =
-            'Название фонда должно содержать не больше 50 символов',
-      );
+      _nameController.text = error.errorOrNull?.message ?? error.errorOrNull.toString();
       return;
     }
     if (error.errorOrNull is PercentageOutOfRange) {
-      setState(
-        () => _percentError =
-            'Надо указать долю от 0,00% до 100,00% включительно',
-      );
+      _percentController.text = error.errorOrNull?.message ?? error.errorOrNull.toString();
       return;
     }
 
@@ -266,7 +248,6 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
                 AppFormField(
                   label: 'Название',
                   controller: _nameController,
-                  errorText: _nameError,
                   hintText: 'Введите текст',
                 ),
                 AppFormField(
@@ -276,13 +257,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
                       'отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
                   hintText: '0,00',
                   controller: _percentController,
-                  focusNode: _percentFocus,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   suffixText: '%',
                   inputFormatters: [PercentInputFormatter()],
-                  errorText: _percentError,
                 ),
               ],
             ),
@@ -368,16 +347,15 @@ class _ExistingFundPercentInput {
   _ExistingFundPercentInput({
     required int initialValue,
     required this.onChanged,
-  }) : controller = TextEditingController(
-         text: initialValue.format(useGrouping: false),
-       ),
+  }) : controller = AppFormFieldController()
+          ..text = initialValue.format(useGrouping: false),
        focusNode = FocusNode() {
          controller.addListener(onChanged);
          focusNode.addListener(_formatOnFocusLoss);
        }
 
   final VoidCallback onChanged;
-  final TextEditingController controller;
+  final AppFormFieldController controller;
   final FocusNode focusNode;
 
   void _formatOnFocusLoss() {

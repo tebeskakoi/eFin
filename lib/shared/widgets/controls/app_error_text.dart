@@ -19,11 +19,17 @@ class AppErrorText extends StatelessWidget {
 
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s8,
       children: [
         Icon(Icons.error_outline, size: AppSizes.errorIconSize, color: colors.negative),
         Expanded(
-          child: AppText(text!, style: AppTypography.textBodySmall, color: colors.negative),
+          child: AppText(
+            text!,
+            style: AppTypography.textBodySmall,
+            color: colors.negative,
+            overflow: TextOverflow.clip,
+          ),
         ),
       ],
     );

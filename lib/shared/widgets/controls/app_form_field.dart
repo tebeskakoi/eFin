@@ -1,6 +1,7 @@
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/controls/app_chip_wrap.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/controls/app_error_text.dart';
@@ -14,82 +15,87 @@ class AppFormField extends StatelessWidget {
     required this.controller,
     this.label,
     this.description,
-    this.hintText,
+    required this.hintText,
     this.suffixText,
-    this.errorText,
     this.fastInputChips = const [],
     this.centered = false,
+    this.keyboardType = TextInputType.text,
     this.maxLines = 1,
     this.maxLength,
-    this.keyboardType = TextInputType.text,
-    this.inputFormatters,
-    this.focusNode,
+    this.inputFormatters = const [],
+    this.lostFocusFormatter,
     this.onChanged,
   });
 
-  final TextEditingController controller;
+  final AppFormFieldController controller;
   final String? label;
   final String? description;
-  final String? hintText;
+  final String hintText;
   final String? suffixText;
-  final String? errorText;
   final List<String> fastInputChips;
   final bool centered;
+  final TextInputType keyboardType;
   final int maxLines;
   final int? maxLength;
-  final TextInputType keyboardType;
-  final List<TextInputFormatter>? inputFormatters;
-  final FocusNode? focusNode;
+  final List<TextInputFormatter> inputFormatters;
+  final String Function(String)? lostFocusFormatter;
   final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (label != null) AppText(label!, style: AppTypography.textBodyLargeBold),
-        if (description != null)
-          AppText(
-            description!,
-            style: AppTypography.textBodySmall,
-            color: colors.textSecondary,
-          ),
-        if (label != null || description != null) const SizedBox(height: AppSpacing.s12),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) {
+        bool hasError = controller.errorText != null;
 
-        AppInput(
-          controller: controller,
-          hintText: hintText,
-          suffixText: suffixText,
-          hasError: errorText != null,
-          centered: centered,
-          maxLines: maxLines,
-          maxLength: maxLength,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          focusNode: focusNode,
-          onChanged: onChanged,
-        ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (label != null) AppText(label!, style: AppTypography.textBodyLargeBold),
+            if (description != null)
+              AppText(
+                description!,
+                style: AppTypography.textBodySmall,
+                color: colors.textSecondary,
+                overflow: TextOverflow.clip,
+              ),
+            if (label != null || description != null) const SizedBox(height: AppSpacing.s12),
 
-        if (errorText != null) ...[
-          const SizedBox(height: AppSpacing.s4),
-          AppErrorText(text: errorText),
-        ],
+            AppInput(
+              controller: controller,
+              hintText: hintText,
+              suffixText: suffixText,
+              centered: centered,
+              maxLines: maxLines,
+              maxLength: maxLength,
+              keyboardType: keyboardType,
+              inputFormatters: inputFormatters,
+              lostFocusFormatter: lostFocusFormatter,
+              onChanged: onChanged,
+            ),
 
-        if (fastInputChips.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.s12),
-          AppChipWrap(
-            chipNames: fastInputChips,
-            onSelected: (name) {
-              final value = name ?? '';
-              controller.text = value;
-              onChanged?.call(value);
-            },
-            selectedName: controller.text,
-          ),
-        ],
-      ],
+            if (hasError) ...[
+              const SizedBox(height: AppSpacing.s4),
+              AppErrorText(text: controller.errorText),
+            ],
+
+            if (fastInputChips.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s12),
+              AppChipWrap(
+                chipNames: fastInputChips,
+                onSelected: (name) {
+                  final value = name ?? '';
+                  controller.text = value;
+                  onChanged?.call(value);
+                },
+                selectedName: controller.text,
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

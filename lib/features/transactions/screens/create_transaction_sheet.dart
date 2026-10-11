@@ -14,6 +14,7 @@ import 'package:efin/features/transactions/data/category_repository.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
+import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/controls/app_form_field.dart';
 import 'package:efin/shared/widgets/controls/app_segmented_control.dart';
 import 'package:efin/shared/widgets/controls/app_date_time_field.dart';
@@ -37,10 +38,8 @@ class _CreateTransactionSheetState
     extends ConsumerState<CreateTransactionSheet> {
   static const _maxPercent = 100 * 100;
 
-  final _amountController = TextEditingController();
+  final _amountController = AppFormFieldController();
   final _amountFocus = FocusNode();
-  String? _amountError;
-  String? _counterpartyError;
   List<EnrichedFund>? _funds;
   List<Category>? _categories;
   final List<EnrichedFund> _destributionFunds = [];
@@ -49,9 +48,9 @@ class _CreateTransactionSheetState
 
   TransactionType _type = TransactionType.expense;
   final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
-  final _percentController = TextEditingController();
-  final _counterpartyController = TextEditingController();
-  final _categoriesInputController = TextEditingController();
+  final _percentController = AppFormFieldController();
+  final _counterpartyController = AppFormFieldController();
+  final _categoriesInputController = AppFormFieldController();
   final _percentFocus = FocusNode();
   DateTime? _dateTimeTransaction;
 
@@ -157,11 +156,11 @@ class _CreateTransactionSheetState
   Future<void> _onCreate() async {
     final amount = _parseAmount(_amountController.text);
     if (amount == null || amount < 1) {
-      setState(() => _amountError = 'Введите положительную сумму');
+      _amountController.errorText = InvalidTransactionAmount().message ?? InvalidTransactionAmount().toString();
       return;
     }
     if (_counterpartyController.text.isEmpty) {
-      setState(() => _counterpartyError = 'Введите контрагента');
+      _counterpartyController.errorText = EmptyTransactionCounterparty().message ?? EmptyTransactionCounterparty().toString();
       return;
     }
     if (_selectedFund == null && _type != TransactionType.income && _destributionFunds.isEmpty) return;
@@ -197,14 +196,12 @@ class _CreateTransactionSheetState
 
     if (!mounted) return;
 
-    if (error is InvalidTransactionAmount) {
-      setState(() => _amountError = 'Введите положительную сумму');
+    if (error.errorOrNull is InvalidTransactionAmount) {
+      _amountController.errorText = error.errorOrNull!.message ?? error.toString();
       return;
     }
-    if (error is TransactionAmountTooLarge) {
-      setState(
-        () => _amountError = 'Сумма не может быть больше 999 999 999 999,99',
-      );
+    if (error.errorOrNull is TransactionAmountTooLarge) {
+      _amountController.errorText = error.errorOrNull!.message ?? error.toString();
       return;
     }
     if (error.isFailure) return;
@@ -265,21 +262,18 @@ class _CreateTransactionSheetState
                 AppFormField(
                   label: 'Сумма',
                   controller: _amountController,
-                  focusNode: _amountFocus,
                   hintText: 'Введите число',
                   suffixText: '₽',
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   inputFormatters: [AmountInputFormatter()],
-                  errorText: _amountError,
                 ),
                 AppFormField(
                   label: 'Контрагент',
                   description: 'В чью пользу был совершён расход. Это может быть организация или человек',
                   controller: _counterpartyController,
                   hintText: 'Введите текст',
-                  errorText: _counterpartyError,
                 ),
                 FundChoice(
                   onChoice: (fund) => setState(() => _selectedFund = fund),
@@ -362,14 +356,14 @@ class _CreateTransactionSheetState
 class _ExistingFundPercentInput {
   _ExistingFundPercentInput({
     required this.onChanged,
-  }) : controller = TextEditingController(),
+  }) : controller = AppFormFieldController(),
        focusNode = FocusNode() {
          controller.addListener(onChanged);
          focusNode.addListener(_formatOnFocusLoss);
        }
 
   final VoidCallback onChanged;
-  final TextEditingController controller;
+  final AppFormFieldController controller;
   final FocusNode focusNode;
 
   void _formatOnFocusLoss() {
