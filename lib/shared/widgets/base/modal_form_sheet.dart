@@ -5,9 +5,20 @@ import 'package:efin/shared/widgets/layout/app_drag_handle.dart';
 import 'package:flutter/material.dart';
 
 class ModalFormSheet extends StatelessWidget {
-  const ModalFormSheet({super.key, required this.child});
+  const ModalFormSheet({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.only(
+      left: AppSpacing.s16,
+      right: AppSpacing.s16,
+      bottom: AppSpacing.s32,
+    ),
+    this.showDragHandle = true,
+  });
 
   final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final bool showDragHandle;
 
   @override
   Widget build(BuildContext context) {
@@ -22,17 +33,13 @@ class ModalFormSheet extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.only(
-            left: AppSpacing.s16,
-            right: AppSpacing.s16,
-            bottom: AppSpacing.s32,
-          ),
+          padding: padding,
           child: Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const AppDragHandle(),
+                if (showDragHandle) const AppDragHandle(),
                 Flexible(child: child),
               ],
             ),

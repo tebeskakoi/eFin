@@ -5,77 +5,74 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/features/funds/screens/create_fund_sheet.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
 import 'package:efin/shared/widgets/controls/app_action_button.dart';
+import 'package:efin/shared/widgets/layout/app_drag_handle.dart';
 import 'package:flutter/material.dart';
 
 class FundSheet extends StatelessWidget {
-  final EnrichedFund fund;
-
   const FundSheet({
     super.key,
     required this.fund,
   });
 
-  void _showEditFundSheet(BuildContext context) async {
+  final EnrichedFund fund;
+
+  void _showEditFundSheet(BuildContext context) {
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
     Navigator.of(context).pop();
-    await Future.delayed(Duration.zero);
-    if (context.mounted) {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => CreateFundSheet(editingFund: fund),
-      );
-    }
+    showModalBottomSheet(
+      context: rootContext,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (_) => CreateFundSheet(editingFund: fund),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
-    final mediaQuery = MediaQuery.of(context);
-    final maxHeight = mediaQuery.size.height * 0.85;
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+    return ModalFormSheet(
+      padding: null,
+      showDragHandle: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s4,
+        spacing: AppSpacing.s16,
         children: [
           Container(
             decoration: BoxDecoration(
               color: colors.primary,
-              borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)),
+              borderRadius: AppRadii.lgAll,
             ),
-            padding: EdgeInsets.all(AppSpacing.s4),
+            padding: const EdgeInsets.only(
+              right: AppSpacing.s16,
+              left: AppSpacing.s16,
+              bottom: AppSpacing.s16,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: AppSpacing.s8),
-                Container(
-                  width: 160,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colors.textPrimary,
-                    borderRadius: AppRadii.fullAll,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
+                const AppDragHandle(),
+                const SizedBox(height: AppSpacing.s64),
                 Row(
                   spacing: AppSpacing.s8,
                   children: [
-                    Text(
+                    AppText(
                       fund.name,
                       style: AppTypography.textBodyLarge,
                     ),
-                    Text(
-                      '${IntFormatting.format(fund.distributionPercent)} %',
-                      style: AppTypography.numberSmall.copyWith(color: colors.scrim),
-                    )
+                    AppText(
+                      '${IntFormatting.format(fund.distributionPercent)}%',
+                      style: AppTypography.numberSmall,
+                      color: colors.overlayBlack50,
+                    ),
                   ],
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AppText(
                     '${IntFormatting.format(fund.balance ?? 0)} ₽',
                     style: AppTypography.numberHero,
                   ),
@@ -84,17 +81,18 @@ class FundSheet extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(
-              left: AppSpacing.s4,
-              right: AppSpacing.s4,
-              bottom: AppSpacing.s8,
+            padding: const EdgeInsets.only(
+              left: AppSpacing.s16,
+              right: AppSpacing.s16,
+              bottom: AppSpacing.s32,
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppActionButton(
                   icon: Icons.create_rounded,
-                  label: "Редактировать",
+                  label: 'Редактировать',
                   onPressed: () => _showEditFundSheet(context),
                 ),
               ],

@@ -14,6 +14,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color background;
   final Color tabActive;
   final Color scrim;
+  final Color overlayBlack50;
   final Color divider;
   final Color sheetDragHandle;
 
@@ -29,6 +30,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     required this.background,
     required this.tabActive,
     required this.scrim,
+    required this.overlayBlack50,
     required this.divider,
     required this.sheetDragHandle,
   });
@@ -45,6 +47,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     background: AppColors.white,
     tabActive: AppColors.white30,
     scrim: AppColors.black50,
+    overlayBlack50: AppColors.black50,
     divider: AppColors.nerolacRockslide,
     sheetDragHandle: AppColors.black,
   );
@@ -62,6 +65,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? background,
     Color? tabActive,
     Color? scrim,
+    Color? overlayBlack50,
     Color? divider,
     Color? sheetDragHandle,
   }) {
@@ -77,6 +81,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       background: background ?? this.background,
       tabActive: tabActive ?? this.tabActive,
       scrim: scrim ?? this.scrim,
+      overlayBlack50: overlayBlack50 ?? this.overlayBlack50,
       divider: divider ?? this.divider,
       sheetDragHandle: sheetDragHandle ?? this.sheetDragHandle,
     );
@@ -97,6 +102,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       background: Color.lerp(background, other.background, t)!,
       tabActive: Color.lerp(tabActive, other.tabActive, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
+      overlayBlack50: Color.lerp(overlayBlack50, other.overlayBlack50, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
       sheetDragHandle: Color.lerp(sheetDragHandle, other.sheetDragHandle, t)!,
     );
