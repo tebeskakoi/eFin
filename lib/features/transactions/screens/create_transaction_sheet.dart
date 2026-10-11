@@ -336,7 +336,6 @@ class _CreateTransactionSheetState
                   return FundShareRow(
                     fundName: fund.name,
                     controller: input.controller,
-                    focusNode: input.focusNode,
                   );
                 }),
               ],

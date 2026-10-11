@@ -9,8 +9,8 @@ class RangeInputFormatter extends TextInputFormatter {
           'min must be <= max',
         );
 
-  final int? min;
-  final int? max;
+  final double? min;
+  final double? max;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -19,7 +19,7 @@ class RangeInputFormatter extends TextInputFormatter {
   ) {
     if (newValue.text.isEmpty) return newValue;
 
-    final value = int.tryParse(newValue.text);
+    final value = double.tryParse(newValue.text.replaceAll(',', '.'));
     if (value == null) return oldValue;
 
     if (min != null && value < min!) return oldValue;

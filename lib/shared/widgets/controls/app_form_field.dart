@@ -25,6 +25,7 @@ class AppFormField extends StatelessWidget {
     this.inputFormatters = const [],
     this.lostFocusFormatter,
     this.onChanged,
+    this.textInputAction = TextInputAction.next,
   });
 
   final AppFormFieldController controller;
@@ -40,6 +41,7 @@ class AppFormField extends StatelessWidget {
   final List<TextInputFormatter> inputFormatters;
   final String Function(String)? lostFocusFormatter;
   final ValueChanged<String>? onChanged;
+  final TextInputAction textInputAction;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,7 @@ class AppFormField extends StatelessWidget {
               inputFormatters: inputFormatters,
               lostFocusFormatter: lostFocusFormatter,
               onChanged: onChanged,
+              textInputAction: textInputAction,
             ),
 
             if (hasError) ...[

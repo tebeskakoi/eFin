@@ -20,6 +20,7 @@ class AppInput extends StatefulWidget {
     this.inputFormatters,
     this.lostFocusFormatter,
     this.onChanged,
+    this.textInputAction = TextInputAction.next,
   });
 
   final AppFormFieldController controller;
@@ -32,6 +33,7 @@ class AppInput extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final String Function(String)? lostFocusFormatter;
   final ValueChanged<String>? onChanged;
+  final TextInputAction textInputAction;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -93,6 +95,7 @@ class _AppInputState extends State<AppInput> {
           maxLength: widget.maxLength,
           inputFormatters: widget.inputFormatters,
           cursorColor: colors.primary,
+          textInputAction: widget.textInputAction,
           onChanged: (s) {
             widget.controller.clearError();
             widget.onChanged?.call(s);
