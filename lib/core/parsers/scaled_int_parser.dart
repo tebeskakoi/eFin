@@ -1,8 +1,5 @@
 extension ScaledIntParser on String {
-  int? toScaledInt({
-    int? emptyValue,
-    int scale = 2,
-  }) {
+  int? toScaledInt({int? emptyValue, int scale = 2}) {
     final input = this;
     final trimmed = input.trim();
     if (trimmed.isEmpty) return emptyValue;

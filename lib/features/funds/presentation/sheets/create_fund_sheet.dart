@@ -1,19 +1,19 @@
-import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/formatters/percent_input_formatter.dart';
 import 'package:fintuck/core/formatters/range_input_formatter.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
+import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
-import 'package:fintuck/shared/widgets/base/app_button.dart';
-import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_button.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:fintuck/shared/widgets/layout/modal_form_sheet.dart';
+import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,7 +47,9 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     final fund = widget.editingFund;
     if (fund != null) {
       _nameController.text = fund.name;
-      _percentController.text = NumberFormatting.format(fund.distributionPercent);
+      _percentController.text = NumberFormatting.format(
+        fund.distributionPercent,
+      );
       _originalPercent = fund.distributionPercent;
     }
   }
@@ -69,7 +71,9 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
   String _continueButtonLabel(AppLocalizations l10n) {
     if (_isEditing) {
-      return _percent == _originalPercent ? l10n.fundFormSaveButton : l10n.fundFormNextButton;
+      return _percent == _originalPercent
+          ? l10n.fundFormSaveButton
+          : l10n.fundFormNextButton;
     }
     return _percent == 0 ? l10n.fundFormCreateButton : l10n.fundFormNextButton;
   }
@@ -97,23 +101,24 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     if (result.isFailure) return debugPrint(result.errorOrNull.toString());
 
     final editingUuid = widget.editingFund?.uuid;
-    final funds = result.valueOrNull!..sort((a, b) {
-      if (editingUuid != null) {
-        final aIsEdited = a.uuid == editingUuid;
-        final bIsEdited = b.uuid == editingUuid;
-        if (aIsEdited != bIsEdited) return aIsEdited ? -1 : 1;
-      }
-      return b.distributionPercent.compareTo(a.distributionPercent);
-    });
+    final funds = result.valueOrNull!
+      ..sort((a, b) {
+        if (editingUuid != null) {
+          final aIsEdited = a.uuid == editingUuid;
+          final bIsEdited = b.uuid == editingUuid;
+          if (aIsEdited != bIsEdited) return aIsEdited ? -1 : 1;
+        }
+        return b.distributionPercent.compareTo(a.distributionPercent);
+      });
 
     _disposeFundInputs();
     _existingFunds = funds;
     for (final fund in funds) {
       _fundInputs[fund.uuid] = AppFormFieldController()
-          ..text = widget.editingFund != null
-              && fund.uuid == widget.editingFund!.uuid
-                  ? NumberFormatting.format(_percent)
-                  : NumberFormatting.format(fund.distributionPercent);
+        ..text =
+            widget.editingFund != null && fund.uuid == widget.editingFund!.uuid
+            ? NumberFormatting.format(_percent)
+            : NumberFormatting.format(fund.distributionPercent);
     }
 
     FocusScope.of(context).unfocus();
@@ -134,15 +139,15 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     final result = _isEditing
         ? await repo.edit(
-          widget.editingFund!.uuid,
-          name: name,
-          allFundPercents: updates
-        )
+            widget.editingFund!.uuid,
+            name: name,
+            allFundPercents: updates,
+          )
         : await repo.create(
-          name: name,
-          percent: percent,
-          allFundPercents: updates
-        );
+            name: name,
+            percent: percent,
+            allFundPercents: updates,
+          );
 
     if (!mounted) return;
     _handleResult(result);
@@ -158,9 +163,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return ModalFormSheet(child: _step == _CreateFundSheetStep.form
-        ? _buildFormStep(l10n)
-        : _buildRedistributionStep(l10n));
+    return ModalFormSheet(
+      child: _step == _CreateFundSheetStep.form
+          ? _buildFormStep(l10n)
+          : _buildRedistributionStep(l10n),
+    );
   }
 
   Widget _buildFormStep(AppLocalizations l10n) {
@@ -170,9 +177,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       action: ListenableBuilder(
         listenable: Listenable.merge([_nameController, _percentController]),
         builder: (context, _) {
-          return AppButton(_continueButtonLabel(l10n), _name.isNotEmpty
-              ? _onContinue
-              : null);
+          return AppButton(
+            _continueButtonLabel(l10n),
+            _name.isNotEmpty ? _onContinue : null,
+          );
         },
       ),
       children: [
@@ -193,7 +201,8 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
             PercentInputFormatter(),
             RangeInputFormatter(max: 100),
           ],
-          lostFocusFormatter: (s) => NumberFormatting.format(s.toScaledInt() ?? 0),
+          lostFocusFormatter: (s) =>
+              NumberFormatting.format(s.toScaledInt() ?? 0),
           textInputAction: TextInputAction.done,
         ),
       ],
@@ -215,11 +224,14 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         builder: (_, _) {
           final sum = buttonListenables.fold<int>(
             0,
-            (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
+            (acc, c) =>
+                acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
           );
 
           return AppButton(
-            _isEditing ? l10n.fundRedistributionSaveButton : l10n.fundRedistributionCreateButton,
+            _isEditing
+                ? l10n.fundRedistributionSaveButton
+                : l10n.fundRedistributionCreateButton,
             sum == FundConstants.maxPercent ? _onConfirmRedistribution : null,
           );
         },

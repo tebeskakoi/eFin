@@ -11,24 +11,28 @@ class TransactionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(transactionsListProvider).when(
-      data: (transactions) {
-        if (transactions.isFailure) debugPrint(transactions.errorOrNull.toString());
-        return TransactionListView(
-          transactions: transactions.valueOrNull ?? [],
-          onDelete: (tx) => _deleteTransaction(ref, tx),
-          showDateDividers: true,
-          padding: EdgeInsets.only(
-            left: AppSpacing.s16,
-            right: AppSpacing.s16,
-            top: AppSpacing.s16,
-            bottom: AppSpacing.s192
-          ),
+    return ref
+        .watch(transactionsListProvider)
+        .when(
+          data: (transactions) {
+            if (transactions.isFailure) {
+              debugPrint(transactions.errorOrNull.toString());
+            }
+            return TransactionListView(
+              transactions: transactions.valueOrNull ?? [],
+              onDelete: (tx) => _deleteTransaction(ref, tx),
+              showDateDividers: true,
+              padding: const EdgeInsets.only(
+                left: AppSpacing.s16,
+                right: AppSpacing.s16,
+                top: AppSpacing.s16,
+                bottom: AppSpacing.s192,
+              ),
+            );
+          },
+          error: (error, stackTrace) => const SizedBox.shrink(),
+          loading: () => const SizedBox.shrink(),
         );
-      },
-      error: (error, stackTrace) => SizedBox.shrink(),
-      loading: () => SizedBox.shrink(),
-    );
   }
 
   Future<void> _deleteTransaction(WidgetRef ref, Transaction tx) async {

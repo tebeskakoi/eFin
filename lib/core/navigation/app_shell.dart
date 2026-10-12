@@ -11,10 +11,7 @@ import 'package:go_router/go_router.dart';
 class AppShell extends StatelessWidget {
   final StatefulNavigationShell _navigationShell;
 
-  const AppShell({
-    super.key,
-    required this._navigationShell,
-  });
+  const AppShell({super.key, required this._navigationShell});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +24,7 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         extendBody: true,
         extendBodyBehindAppBar: currentTab == NavTab.home,
-        appBar: AppBar(
-          title: Text(currentTab.label(l10n))
-        ),
+        appBar: AppBar(title: Text(currentTab.label(l10n))),
         body: _navigationShell,
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,

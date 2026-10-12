@@ -30,18 +30,12 @@ class SheetLayout extends StatelessWidget {
         ),
         if (description != null) ...[
           const SizedBox(height: AppSpacing.s4),
-          AppText(
-            description!,
-            overflow: TextOverflow.clip,
-          ),
+          AppText(description!, overflow: TextOverflow.clip),
         ],
         const SizedBox(height: AppSpacing.s16),
         Flexible(
           child: SingleChildScrollView(
-            child: Column(
-              spacing: AppSpacing.s16,
-              children: children,
-            ),
+            child: Column(spacing: AppSpacing.s16, children: children),
           ),
         ),
         const SizedBox(height: AppSpacing.s16),

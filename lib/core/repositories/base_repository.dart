@@ -8,7 +8,7 @@ abstract class BaseRepository {
   Future<Result<AppError?>> safeWrite(Future<void> Function() action) async {
     try {
       await action();
-      return Success(null);
+      return const Success(null);
     } catch (e, st) {
       debugPrint('safeWrite failed: $e\n$st');
       return Failure(DatabaseError());

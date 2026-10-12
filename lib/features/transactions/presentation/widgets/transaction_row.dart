@@ -1,18 +1,15 @@
 import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class TransactionRow extends StatelessWidget {
-  const TransactionRow(
-    this.transaction, {
-    super.key,
-  });
+  const TransactionRow(this.transaction, {super.key});
 
   final EnrichedTransaction transaction;
 
@@ -32,7 +29,8 @@ class TransactionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(
-                  transaction.counterparty ?? l10n.transactionRowCounterpartyDefault,
+                  transaction.counterparty ??
+                      l10n.transactionRowCounterpartyDefault,
                   style: AppTypography.textBodyBold,
                 ),
                 AppText(
@@ -52,11 +50,14 @@ class TransactionRow extends StatelessWidget {
   }
 
   String _buildSubtitle(AppLocalizations l10n) {
-    final fund = transaction.fundsName.isNotEmpty 
-        ? transaction.fundsName.first 
+    final fund = transaction.fundsName.isNotEmpty
+        ? transaction.fundsName.first
         : l10n.transactionRowFundDefault;
-    final suffix = transaction.fundsName.length > 1 ? '${l10n.transactionRowManyFundsSuffix} ' : '';
-    final category = transaction.categoryName ?? l10n.transactionRowCategoryDefault;
+    final suffix = transaction.fundsName.length > 1
+        ? '${l10n.transactionRowManyFundsSuffix} '
+        : '';
+    final category =
+        transaction.categoryName ?? l10n.transactionRowCategoryDefault;
     return '$fund $suffix· $category';
   }
 }

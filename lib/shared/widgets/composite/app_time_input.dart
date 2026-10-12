@@ -1,9 +1,9 @@
+import 'package:fintuck/core/formatters/range_input_formatter.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/formatters/range_input_formatter.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:fintuck/shared/widgets/base/app_input.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -67,7 +67,7 @@ class _AppTimeInputState extends State<AppTimeInput> {
             onChanged: (_) => _notify(),
           ),
         ),
-        Text(':', style: AppTypography.textBodyLargeBold),
+        const Text(':', style: AppTypography.textBodyLargeBold),
         Expanded(
           child: AppInput(
             controller: _minuteController,

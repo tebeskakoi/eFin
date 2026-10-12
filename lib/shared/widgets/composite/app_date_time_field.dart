@@ -46,13 +46,15 @@ class _AppDateTimeFieldState extends State<AppDateTimeField> {
     }
   }
 
-  void _notify() => widget.onDateChanged(DateTime(
-    _selectedDate.year,
-    _selectedDate.month,
-    _selectedDate.day,
-    (int.tryParse(_hour ?? '') ?? 0).clamp(0, 23),
-    (int.tryParse(_minute ?? '') ?? 0).clamp(0, 59),
-  ));
+  void _notify() => widget.onDateChanged(
+    DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      (int.tryParse(_hour ?? '') ?? 0).clamp(0, 23),
+      (int.tryParse(_minute ?? '') ?? 0).clamp(0, 59),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,10 @@ class _AppDateTimeFieldState extends State<AppDateTimeField> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(l10n.dateTimeFieldLabel, style: AppTypography.textBodyLargeBold),
+        AppText(
+          l10n.dateTimeFieldLabel,
+          style: AppTypography.textBodyLargeBold,
+        ),
         const SizedBox(height: AppSpacing.s12),
         AppCalendar(
           initialDate: widget.initialDate,

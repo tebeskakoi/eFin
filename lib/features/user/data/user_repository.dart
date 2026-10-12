@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:fintuck/core/enums/user_first_day_of_week.dart';
 import 'package:fintuck/core/enums/user_time_format.dart';
 import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/user_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -26,14 +26,16 @@ class UserRepository extends BaseRepository {
     if (hasUserResult.isFailure) return Failure(hasUserResult.errorOrNull!);
     if (hasUserResult.valueOrNull!) return Failure(UserAlreadyExists());
 
-    return safeWrite(() => _userDao.create(
-      UsersCompanion.insert(
-        uuid: const Uuid().v4(),
-        tag: _randomTag(),
-        timeFormat: UserTimeFormat.h24,
-        firstDayOfWeek: UserFirstDayOfWeek.monday,
-      )
-    ));
+    return safeWrite(
+      () => _userDao.create(
+        UsersCompanion.insert(
+          uuid: const Uuid().v4(),
+          tag: _randomTag(),
+          timeFormat: UserTimeFormat.h24,
+          firstDayOfWeek: UserFirstDayOfWeek.monday,
+        ),
+      ),
+    );
   }
 
   Future<Result<bool>> hasCurrentUser() =>

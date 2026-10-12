@@ -11,6 +11,10 @@ class AppRadii {
   static const BorderRadius fullAll = BorderRadius.all(Radius.circular(full));
 
   static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius topLgAll = BorderRadius.vertical(top: Radius.circular(lg));
-  static const BorderRadius bottomLgAll = BorderRadius.vertical(bottom: Radius.circular(lg));
+  static const BorderRadius topLgAll = BorderRadius.vertical(
+    top: Radius.circular(lg),
+  );
+  static const BorderRadius bottomLgAll = BorderRadius.vertical(
+    bottom: Radius.circular(lg),
+  );
 }

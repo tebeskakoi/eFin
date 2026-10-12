@@ -19,13 +19,17 @@ class AppChipWrap extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.s4,
       runSpacing: AppSpacing.s4,
-      children: chipNames.map((n) => AppChip(
-        n,
-        selected: selectedName == n,
-        onSelected: (selected) {
-          onSelected(selected ? n : null);
-        },
-      )).toList(),
+      children: chipNames
+          .map(
+            (n) => AppChip(
+              n,
+              selected: selectedName == n,
+              onSelected: (selected) {
+                onSelected(selected ? n : null);
+              },
+            ),
+          )
+          .toList(),
     );
   }
 }

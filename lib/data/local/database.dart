@@ -1,5 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:fintuck/core/enums/account_type.dart';
+import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/enums/user_first_day_of_week.dart';
+import 'package:fintuck/core/enums/user_time_format.dart';
 import 'package:fintuck/data/local/daos/account_dao.dart';
 import 'package:fintuck/data/local/daos/app_state_dao.dart';
 import 'package:fintuck/data/local/daos/category_dao.dart';
@@ -16,23 +20,29 @@ import 'package:fintuck/data/local/tables/transaction_fund_table.dart';
 import 'package:fintuck/data/local/tables/transaction_table.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
-import 'package:fintuck/core/enums/account_type.dart';
-import 'package:fintuck/core/enums/transaction_type.dart';
-import 'package:fintuck/core/enums/user_first_day_of_week.dart';
-import 'package:fintuck/core/enums/user_time_format.dart';
 
 part 'database.g.dart';
 
 @DriftDatabase(
   tables: [
-    Users, Workspaces, Accounts, Funds,
-    Categories, Transactions, TransactionFunds,
-    AppState
+    Users,
+    Workspaces,
+    Accounts,
+    Funds,
+    Categories,
+    Transactions,
+    TransactionFunds,
+    AppState,
   ],
   daos: [
-    UserDao, WorkspaceDao, AccountDao, FundDao,
-    CategoryDao, TransactionDao, TransactionFundDao,
-    AppStateDao
+    UserDao,
+    WorkspaceDao,
+    AccountDao,
+    FundDao,
+    CategoryDao,
+    TransactionDao,
+    TransactionFundDao,
+    AppStateDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {

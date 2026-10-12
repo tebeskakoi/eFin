@@ -1,19 +1,15 @@
 import 'dart:math';
 
-import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:flutter/material.dart';
 
 import 'fund_card.dart';
 
 class FundsGrid extends StatelessWidget {
-  const FundsGrid(
-    this.funds, {
-    super.key,
-    required this.onTapCard,
-  });
+  const FundsGrid(this.funds, {super.key, required this.onTapCard});
 
   final List<EnrichedFund> funds;
   final void Function(EnrichedFund) onTapCard;
@@ -51,8 +47,7 @@ class FundsGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s8,
           children: [
-            for (final row in rows)
-              Row(spacing: AppSpacing.s8, children: row),
+            for (final row in rows) Row(spacing: AppSpacing.s8, children: row),
           ],
         );
       },
@@ -64,15 +59,16 @@ class FundsGrid extends StatelessWidget {
     final percentW = _textWidth(
       '${NumberFormatting.format(fund.distributionPercent)}%',
       AppTypography.numberCaption,
-      scaler
+      scaler,
     );
     final balanceW = _textWidth(
       '${NumberFormatting.format(fund.balance ?? 0)} ₽',
       AppTypography.numberLarge,
-      scaler
+      scaler,
     );
 
-    return AppSpacing.s16 * 2 + max(nameW + percentW + AppSpacing.s16, balanceW);
+    return AppSpacing.s16 * 2 +
+        max(nameW + percentW + AppSpacing.s16, balanceW);
   }
 
   double _textWidth(String text, TextStyle style, TextScaler scaler) {

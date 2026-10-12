@@ -1,7 +1,7 @@
 name: fintuck
-description: "App for money"
+description: Приложение для управления личными финансами
 publish_to: 'none'
-version: 0.0.18
+version: 0.1.0+1
 
 environment:
   sdk: ^3.13.4

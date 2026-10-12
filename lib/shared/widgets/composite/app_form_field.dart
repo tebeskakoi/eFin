@@ -1,13 +1,13 @@
 import 'dart:math';
 
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
-import 'package:fintuck/shared/widgets/composite/app_chip_wrap.dart';
-import 'package:fintuck/shared/widgets/base/app_text.dart';
-import 'package:fintuck/shared/widgets/composite/app_error_text.dart';
 import 'package:fintuck/shared/widgets/base/app_input.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_chip_wrap.dart';
+import 'package:fintuck/shared/widgets/composite/app_error_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -51,13 +51,14 @@ class AppFormField extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, child) {
-        bool hasError = controller.errorText != null;
+        final bool hasError = controller.errorText != null;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (label != null) AppText(label!, style: AppTypography.textBodyLargeBold),
+            if (label != null)
+              AppText(label!, style: AppTypography.textBodyLargeBold),
             if (description != null)
               AppText(
                 description!,
@@ -65,7 +66,8 @@ class AppFormField extends StatelessWidget {
                 color: colors.textSecondary,
                 overflow: TextOverflow.clip,
               ),
-            if (label != null || description != null) const SizedBox(height: AppSpacing.s12),
+            if (label != null || description != null)
+              const SizedBox(height: AppSpacing.s12),
 
             AppInput(
               controller: controller,
@@ -89,7 +91,10 @@ class AppFormField extends StatelessWidget {
             if (fastInputChips.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.s12),
               AppChipWrap(
-                chipNames: _sortChipsByLevenshtein(controller.text, fastInputChips).take(5).toList(),
+                chipNames: _sortChipsByLevenshtein(
+                  controller.text,
+                  fastInputChips,
+                ).take(5).toList(),
                 onSelected: (name) {
                   final value = name ?? '';
                   controller.text = value;
@@ -122,7 +127,7 @@ class AppFormField extends StatelessWidget {
         d[i][j] = [
           d[i - 1][j] + 1,
           d[i][j - 1] + 1,
-          d[i - 1][j - 1] + cost
+          d[i - 1][j - 1] + cost,
         ].reduce(min);
       }
     }

@@ -1,13 +1,11 @@
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
-
-import 'theme_extensions.dart';
-
 import 'package:flutter/material.dart';
 
+import 'theme_extensions.dart';
 import 'tokens/app_colors.dart';
-import 'tokens/app_typography.dart';
 import 'tokens/app_radii.dart';
 import 'tokens/app_spacing.dart';
+import 'tokens/app_typography.dart';
 
 class AppTheme {
   static ThemeData get light => ThemeData(
@@ -36,11 +34,11 @@ class AppTheme {
       titleTextStyle: AppTypography.textH1.copyWith(color: AppColors.black),
     ),
 
-    bottomSheetTheme: BottomSheetThemeData(
+    bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.white,
       elevation: AppSizes.elevationDefault,
       modalBarrierColor: AppColors.black50,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.topLgAll),
+      shape: RoundedRectangleBorder(borderRadius: AppRadii.topLgAll),
       showDragHandle: false,
     ),
 
@@ -80,7 +78,7 @@ class AppTheme {
         textStyle: AppTypography.buttonSmall,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,
-          vertical: AppSpacing.s12
+          vertical: AppSpacing.s12,
         ),
         minimumSize: AppSizes.minSizeZero,
         side: const BorderSide(
@@ -97,7 +95,7 @@ class AppTheme {
         textStyle: AppTypography.buttonSmall,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,
-          vertical: AppSpacing.s4
+          vertical: AppSpacing.s4,
         ),
       ),
     ),
@@ -123,7 +121,7 @@ class AppTheme {
       labelPadding: EdgeInsets.zero,
       padding: const EdgeInsets.symmetric(
         vertical: AppSpacing.s8,
-        horizontal: AppSpacing.s16
+        horizontal: AppSpacing.s16,
       ),
       side: BorderSide.none,
       shape: const StadiumBorder(),

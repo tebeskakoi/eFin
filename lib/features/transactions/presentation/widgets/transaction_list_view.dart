@@ -1,9 +1,9 @@
-import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
+import 'package:fintuck/features/transactions/presentation/widgets/date_divider.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
 import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
-import 'package:fintuck/features/transactions/presentation/widgets/date_divider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -27,9 +27,7 @@ class TransactionListView extends StatelessWidget {
 
     return ListView.builder(
       shrinkWrap: true,
-      physics: showDateDividers
-          ? null
-          : const NeverScrollableScrollPhysics(),
+      physics: showDateDividers ? null : const NeverScrollableScrollPhysics(),
       itemCount: transactions.length,
       padding: padding,
       itemBuilder: (context, index) {
@@ -44,10 +42,7 @@ class TransactionListView extends StatelessWidget {
               DateDivider(dateTime: current.date),
               const SizedBox(height: AppSpacing.s8),
             ],
-            _SlidableTransactionRow(
-              transaction: current,
-              onDelete: onDelete,
-            ),
+            _SlidableTransactionRow(transaction: current, onDelete: onDelete),
             if (!isLast) const SizedBox(height: AppSpacing.s8),
           ],
         );
@@ -65,10 +60,7 @@ class TransactionListView extends StatelessWidget {
 }
 
 class _SlidableTransactionRow extends StatelessWidget {
-  const _SlidableTransactionRow({
-    required this.transaction,
-    this.onDelete,
-  });
+  const _SlidableTransactionRow({required this.transaction, this.onDelete});
 
   final EnrichedTransaction transaction;
   final void Function(EnrichedTransaction)? onDelete;

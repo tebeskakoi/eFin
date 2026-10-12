@@ -1,7 +1,7 @@
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
-import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
+import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -25,17 +25,19 @@ Future<void> main() async {
     container.read(workspaceRepositoryProvider),
   );
 
-  final onboardingError = await container.read(initializeAppUseCaseProvider).call(
-    initialFunds: [
-      (name: l10n.fundSeedHousing, percent: 2500),
-      (name: l10n.fundSeedProducts, percent: 2000),
-      (name: l10n.fundSeedTransport, percent: 1000),
-      (name: l10n.fundSeedEntertainment, percent: 1500),
-      (name: l10n.fundSeedHealth, percent: 500),
-      (name: l10n.fundSeedClothes, percent: 500),
-      (name: l10n.fundSeedSavings, percent: 2000),
-    ],
-  );
+  final onboardingError = await container
+      .read(initializeAppUseCaseProvider)
+      .call(
+        initialFunds: [
+          (name: l10n.fundSeedHousing, percent: 2500),
+          (name: l10n.fundSeedProducts, percent: 2000),
+          (name: l10n.fundSeedTransport, percent: 1000),
+          (name: l10n.fundSeedEntertainment, percent: 1500),
+          (name: l10n.fundSeedHealth, percent: 500),
+          (name: l10n.fundSeedClothes, percent: 500),
+          (name: l10n.fundSeedSavings, percent: 2000),
+        ],
+      );
   if (onboardingError != null) {
     FlutterError.reportError(
       FlutterErrorDetails(
@@ -46,12 +48,7 @@ Future<void> main() async {
     );
   }
 
-  runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MyApp(),
-    ),
-  );
+  runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {

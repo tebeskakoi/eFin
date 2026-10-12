@@ -1,16 +1,16 @@
+import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/features/transactions/data/total_balance_provider.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
+import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_section_header.dart';
-import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
-import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +38,9 @@ class HomeScreen extends ConsumerWidget {
             ),
             decoration: BoxDecoration(
               color: colors.primary,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadii.lg)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(AppRadii.lg),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
               left: AppSpacing.s16,
               right: AppSpacing.s16,
               bottom: AppSpacing.s192,
@@ -92,7 +94,9 @@ class HomeScreen extends ConsumerWidget {
                       return Text(l10n.commonLoadError);
                     }
                     final items = transactionsResult.valueOrNull!
-                        .take(5).map(TransactionRow.new).toList();
+                        .take(5)
+                        .map(TransactionRow.new)
+                        .toList();
                     return Column(spacing: AppSpacing.s8, children: items);
                   },
                   error: (_, _) => Text(l10n.commonLoadError),

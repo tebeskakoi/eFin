@@ -2,6 +2,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   errors:
+    invalid_annotation_target: ignore
     experimental_member_use: ignore
   exclude:
     - build/**
@@ -11,3 +12,18 @@ analyzer:
     - web/**
     - windows/**
     - linux/**
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - directives_ordering
+    - prefer_single_quotes
+    - avoid_print
+    - use_key_in_widget_constructors
+    - sized_box_for_whitespace
+    - avoid_unnecessary_containers
+    - unnecessary_this
+    - unnecessary_const
+    - use_super_parameters

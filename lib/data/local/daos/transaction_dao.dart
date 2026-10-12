@@ -7,7 +7,8 @@ import 'package:fintuck/data/local/tables/transaction_table.dart';
 part 'transaction_dao.g.dart';
 
 @DriftAccessor(tables: [Transactions, TransactionFunds, Categories])
-class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDaoMixin {
+class TransactionDao extends DatabaseAccessor<AppDatabase>
+    with _$TransactionDaoMixin {
   TransactionDao(super.db);
 
   Future<void> createWithFunds(
@@ -32,46 +33,60 @@ class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDao
     });
   }
 
-  Future<List<Transaction>> getRecentByWorkspaceUuid(String workspaceUuid, {
+  Future<List<Transaction>> getRecentByWorkspaceUuid(
+    String workspaceUuid, {
     int limit = 100,
-    int? offset
+    int? offset,
   }) {
     return (select(transactions)
-        ..where((t) => t.workspaceUuid.equals(workspaceUuid))
-        ..orderBy([
-          (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
-          (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
-          (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
-        ])
-        ..limit(limit, offset: offset))
+          ..where((t) => t.workspaceUuid.equals(workspaceUuid))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+            (t) =>
+                OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
+          ])
+          ..limit(limit, offset: offset))
         .get();
   }
 
-  Stream<List<Transaction>> watchRecentByWorkspaceUuid(String workspaceUuid, {
+  Stream<List<Transaction>> watchRecentByWorkspaceUuid(
+    String workspaceUuid, {
     int limit = 100,
-    int? offset
+    int? offset,
   }) {
     return (select(transactions)
-        ..where((t) => t.workspaceUuid.equals(workspaceUuid))
-        ..orderBy([
-          (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
-          (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
-          (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
-        ])
-        ..limit(limit, offset: offset))
+          ..where((t) => t.workspaceUuid.equals(workspaceUuid))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
+            (t) =>
+                OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
+          ])
+          ..limit(limit, offset: offset))
         .watch();
   }
 
   Stream<List<Transaction>> watchAllByWorkspaceUuid(String workspaceUuid) {
-    return (select(transactions)
-        ..where((t) => t.workspaceUuid.equals(workspaceUuid)))
-        .watch();
+    return (select(
+      transactions,
+    )..where((t) => t.workspaceUuid.equals(workspaceUuid))).watch();
   }
 
-  Future<bool> existsByWorkspaceAndUuid(String workspaceUuid, String uuid) async {
-    return (await (select(transactions)..where((t) =>
-        t.uuid.equals(uuid) & t.workspaceUuid.equals(workspaceUuid))..limit(1)).get()).isNotEmpty;
+  Future<bool> existsByWorkspaceAndUuid(
+    String workspaceUuid,
+    String uuid,
+  ) async {
+    return (await (select(transactions)
+              ..where(
+                (t) =>
+                    t.uuid.equals(uuid) & t.workspaceUuid.equals(workspaceUuid),
+              )
+              ..limit(1))
+            .get())
+        .isNotEmpty;
   }
 
-  Future<void> deleteByUuid(String uuid) => (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();
+  Future<void> deleteByUuid(String uuid) =>
+      (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();
 }

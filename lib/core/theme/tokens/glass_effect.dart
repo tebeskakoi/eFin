@@ -23,6 +23,8 @@ class GlassEffect {
     stops: const [0.0, 0.5, 1.0],
   );
 
-  static final Border glassBorder =
-      Border.all(color: Colors.white.withValues(alpha: 0.15), width: 0.5);
+  static final Border glassBorder = Border.all(
+    color: Colors.white.withValues(alpha: 0.15),
+    width: 0.5,
+  );
 }

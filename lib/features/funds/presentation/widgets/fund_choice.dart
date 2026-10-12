@@ -1,10 +1,10 @@
 import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/core/formatters/number_formatting.dart';
-import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_influence_card.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_chip.dart';
@@ -41,10 +41,15 @@ class FundChoice extends StatelessWidget {
     final isDistribution = distributionFunds.isNotEmpty;
     final showInfluence = amount != 0;
 
-    final sortedFunds = [...funds]..sort(
-      (a, b) => (a.name.length + NumberFormatting.format(a.balance ?? 0).length)
-          .compareTo(b.name.length + NumberFormatting.format(b.balance ?? 0).length),
-    );
+    final sortedFunds = [...funds]
+      ..sort(
+        (a, b) =>
+            (a.name.length + NumberFormatting.format(a.balance ?? 0).length)
+                .compareTo(
+                  b.name.length +
+                      NumberFormatting.format(b.balance ?? 0).length,
+                ),
+      );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +72,9 @@ class FundChoice extends StatelessWidget {
                   '${fund.name} · ${NumberFormatting.format(fund.balance ?? 0)} ₽',
                   onSelected: (_) => onChoice(fund),
                   selected: selected != null && selected.uuid == fund.uuid,
-                  customColor: (fund.balance ?? 0) < 0 ? colors.negative : colors.surfaceAction,
+                  customColor: (fund.balance ?? 0) < 0
+                      ? colors.negative
+                      : colors.surfaceAction,
                   labelColor: _chipLabelColor(fund, selected, colors),
                 ),
             ],
@@ -93,13 +100,17 @@ class FundChoice extends StatelessWidget {
     );
   }
 
-  Color _chipLabelColor(EnrichedFund fund, Fund? selected, AppCustomColors colors) {
+  Color _chipLabelColor(
+    EnrichedFund fund,
+    Fund? selected,
+    AppCustomColors colors,
+  ) {
     final isNegative = (fund.balance ?? 0) < 0;
     final isUnselected = selected == null || selected.uuid != fund.uuid;
     return isNegative && isUnselected ? colors.background : colors.textPrimary;
   }
 
-  List<Widget> _buildInfluenceCards(Fund? selected) {    
+  List<Widget> _buildInfluenceCards(Fund? selected) {
     if (distributionFunds.isNotEmpty) {
       return [
         for (final fund in distributionFunds.entries)
@@ -109,7 +120,7 @@ class FundChoice extends StatelessWidget {
               fundName: funds.where((f) => f.uuid == fund.key).first.name,
               influenceAmount: (amount / _fullPercent * fund.value).round(),
               influencePercent: fund.value,
-              transactionType: transactionType
+              transactionType: transactionType,
             ),
       ];
     }
@@ -121,7 +132,7 @@ class FundChoice extends StatelessWidget {
           fundName: selected.name,
           influenceAmount: amount,
           influencePercent: _fullPercent,
-          transactionType: transactionType
+          transactionType: transactionType,
         ),
       ];
     }
@@ -133,9 +144,10 @@ class FundChoice extends StatelessWidget {
             FundInfluenceCard(
               key: ValueKey('fund-${fund.uuid}'),
               fundName: fund.name,
-              influenceAmount: (amount / _fullPercent * fund.distributionPercent).round(),
+              influenceAmount:
+                  (amount / _fullPercent * fund.distributionPercent).round(),
               influencePercent: fund.distributionPercent,
-              transactionType: transactionType
+              transactionType: transactionType,
             ),
       ];
     }

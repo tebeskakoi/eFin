@@ -4,31 +4,55 @@ sealed class AppError implements Exception {
 }
 
 sealed class DomainError extends AppError {}
+
 final class NoActiveWorkspace extends DomainError {}
+
 final class FundNotFound extends DomainError {}
+
 final class AccountNotFound extends DomainError {}
+
 final class TransactionNotFound extends DomainError {}
+
 final class CurrentUserNotFound extends DomainError {}
+
 final class UserAlreadyExists extends DomainError {}
+
 final class InvalidTotalPercentage extends DomainError {}
+
 final class RebalanceRequired extends DomainError {}
 
 sealed class InfrastructureError extends AppError {}
+
 final class DatabaseError extends InfrastructureError {}
 
 sealed class ValidationError extends AppError {}
+
 final class InvalidLimit extends ValidationError {}
+
 final class InvalidOffset extends ValidationError {}
+
 final class NothingToUpdate extends ValidationError {}
+
 final class EmptyFundName extends ValidationError {}
+
 final class FundNameTooLong extends ValidationError {}
+
 final class PercentageOutOfRange extends ValidationError {}
+
 final class FundSetMismatch extends ValidationError {}
+
 final class FundsAlreadyExist extends ValidationError {}
+
 final class InvalidTransactionAmount extends ValidationError {}
+
 final class TransactionAmountTooLarge extends ValidationError {}
+
 final class EmptyFundDivision extends ValidationError {}
+
 final class EmptyTransactionCounterparty extends ValidationError {}
+
 final class TransactionCounterpartyTooLong extends ValidationError {}
+
 final class EmptyTransactionCategory extends ValidationError {}
+
 final class CategoryNameTooLong extends ValidationError {}

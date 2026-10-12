@@ -1,9 +1,9 @@
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -108,7 +108,10 @@ class _AppInputState extends State<AppInput> {
             focusedBorder: border,
             errorBorder: border,
             focusedErrorBorder: border,
-            suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
             suffixIcon: widget.suffixText != null
                 ? Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.s16),

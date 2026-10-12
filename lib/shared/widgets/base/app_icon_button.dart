@@ -1,5 +1,5 @@
-import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:flutter/material.dart';
 
 class AppIconButton extends StatelessWidget {
@@ -33,9 +33,15 @@ class AppIconButton extends StatelessWidget {
         child: Center(
           child: IconButton(
             onPressed: onTap,
-            icon: Icon(icon, size: 24, color: foregroundColor ?? colors.textPrimary),
+            icon: Icon(
+              icon,
+              size: 24,
+              color: foregroundColor ?? colors.textPrimary,
+            ),
             style: IconButton.styleFrom(
-              backgroundColor: hasBackground ? backgroundColor ?? colors.surfaceAction : Colors.transparent,
+              backgroundColor: hasBackground
+                  ? backgroundColor ?? colors.surfaceAction
+                  : Colors.transparent,
             ),
           ),
         ),

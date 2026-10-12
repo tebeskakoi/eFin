@@ -1,18 +1,14 @@
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
-import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class FundCard extends StatelessWidget {
-  const FundCard(
-    this.fund, {
-    super.key,
-    required this.onTap,
-  });
+  const FundCard(this.fund, {super.key, required this.onTap});
 
   final EnrichedFund fund;
   final void Function(EnrichedFund) onTap;
@@ -41,10 +37,7 @@ class FundCard extends StatelessWidget {
               spacing: AppSpacing.s16,
               children: [
                 Expanded(
-                  child: AppText(
-                    fund.name,
-                    style: AppTypography.textBodySmall,
-                  ),
+                  child: AppText(fund.name, style: AppTypography.textBodySmall),
                 ),
                 AppText(
                   '${NumberFormatting.format(fund.distributionPercent)}%',

@@ -6,19 +6,20 @@ import 'package:fintuck/l10n/app_localizations.dart';
 String errorText(AppError error, AppLocalizations l10n) {
   return switch (error) {
     InvalidTransactionAmount() => l10n.transactionAmountTooSmallError(
-        NumberFormatting.format(TransactionConstants.minAmount),
-      ),
+      NumberFormatting.format(TransactionConstants.minAmount),
+    ),
     TransactionAmountTooLarge() => l10n.transactionAmountTooLargeError(
-        NumberFormatting.format(TransactionConstants.maxAmount),
-      ),
+      NumberFormatting.format(TransactionConstants.maxAmount),
+    ),
     EmptyTransactionCounterparty() => l10n.transactionCounterpartyEmptyError,
-    TransactionCounterpartyTooLong() => l10n.transactionCounterpartyTooLongError(
+    TransactionCounterpartyTooLong() =>
+      l10n.transactionCounterpartyTooLongError(
         TransactionConstants.maxCounterpartyLength,
       ),
     EmptyTransactionCategory() => l10n.transactionCategoryEmptyError,
     CategoryNameTooLong() => l10n.categoryNameTooLongError(
-        TransactionConstants.maxCategoryLength,
-      ),
+      TransactionConstants.maxCategoryLength,
+    ),
     _ => l10n.commonLoadError,
   };
 }

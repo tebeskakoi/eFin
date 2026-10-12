@@ -5,27 +5,27 @@ import 'package:fintuck/core/formatters/amount_input_formatter.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
-import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/features/categories/data/category_repository.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
-import 'package:fintuck/features/categories/data/category_repository.dart';
+import 'package:fintuck/features/funds/presentation/widgets/fund_choice.dart';
+import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
 import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
-import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
-import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
-import 'package:fintuck/shared/widgets/composite/app_segmented_control.dart';
 import 'package:fintuck/shared/widgets/composite/app_date_time_field.dart';
-import 'package:fintuck/features/funds/presentation/widgets/fund_choice.dart';
-import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
+import 'package:fintuck/shared/widgets/composite/app_segmented_control.dart';
 import 'package:fintuck/shared/widgets/layout/modal_form_sheet.dart';
+import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum _Step {main, distribution}
+enum _Step { main, distribution }
 
 class CreateTransactionSheet extends ConsumerStatefulWidget {
   const CreateTransactionSheet({super.key});
@@ -74,10 +74,13 @@ class _CreateTransactionSheetState
     final categoriesResult = await categoryRepo.getAll(limit: 500);
 
     if (fundsResult.isFailure) debugPrint(fundsResult.errorOrNull.toString());
-    if (categoriesResult.isFailure) debugPrint(categoriesResult.errorOrNull.toString());
+    if (categoriesResult.isFailure) {
+      debugPrint(categoriesResult.errorOrNull.toString());
+    }
 
     _existingFunds = fundsResult.getOrElse((_) => []);
-    _existingCategories = categoriesResult.getOrElse((_) => [])..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+    _existingCategories = categoriesResult.getOrElse((_) => [])
+      ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
 
     for (final fund in _existingFunds) {
       _percentControllers[fund.uuid] = AppFormFieldController();
@@ -124,7 +127,8 @@ class _CreateTransactionSheetState
 
   bool get _canCreate {
     final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
-    final hasDestination = _selectedFund != null || _distributionFunds.isNotEmpty;
+    final hasDestination =
+        _selectedFund != null || _distributionFunds.isNotEmpty;
     return hasAmount && hasDestination;
   }
 
@@ -134,13 +138,13 @@ class _CreateTransactionSheetState
     return ModalFormSheet(
       child: _step == _Step.main
           ? KeyedSubtree(
-            key: const ValueKey('view-income-expenses'),
-            child: _buildIncomeAndExpenses(l10n),
-          )
+              key: const ValueKey('view-income-expenses'),
+              child: _buildIncomeAndExpenses(l10n),
+            )
           : KeyedSubtree(
-            key: const ValueKey('view-distribute-funds'),
-            child: _buildDistributeFunds(l10n),
-          ),
+              key: const ValueKey('view-distribute-funds'),
+              child: _buildDistributeFunds(l10n),
+            ),
     );
   }
 
@@ -171,7 +175,8 @@ class _CreateTransactionSheetState
           suffixText: '₽',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [AmountInputFormatter()],
-          lostFocusFormatter: (s) => NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
+          lostFocusFormatter: (s) =>
+              NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
         ),
         AppFormField(
           label: l10n.transactionFormCounterpartyLabel,
@@ -187,12 +192,13 @@ class _CreateTransactionSheetState
               transactionType: _type,
               amount: _amountController.text.toScaledInt() ?? 0,
               onChoice: (fund) => setState(() => _selectedFund = fund),
-              onTapDistributeFunds: () => setState(() => _step = _Step.distribution),
+              onTapDistributeFunds: () =>
+                  setState(() => _step = _Step.distribution),
               funds: _existingFunds,
               selectedFund: _selectedFund,
               distributionFunds: _distributionFunds,
             );
-          }
+          },
         ),
         AppFormField(
           label: l10n.transactionFormCategoryLabel,
@@ -218,7 +224,8 @@ class _CreateTransactionSheetState
         builder: (_, _) {
           final sum = buttonListenables.fold<int>(
             0,
-            (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
+            (acc, c) =>
+                acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
           );
 
           return AppButton(
@@ -230,12 +237,14 @@ class _CreateTransactionSheetState
       children: [
         Column(
           spacing: AppSpacing.s8,
-          children: _existingFunds.map((fund) =>
-            FundShareRow(
-              fundName: fund.name,
-              controller: _percentControllers[fund.uuid]!,
-            ),
-          ).toList(),
+          children: _existingFunds
+              .map(
+                (fund) => FundShareRow(
+                  fundName: fund.name,
+                  controller: _percentControllers[fund.uuid]!,
+                ),
+              )
+              .toList(),
         ),
       ],
     );
