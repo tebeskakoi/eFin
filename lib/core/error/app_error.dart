@@ -1,6 +1,6 @@
-import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/features/funds/fund_constants.dart';
-import 'package:efin/features/transactions/transaction_constants.dart';
+import 'package:efin/core/formatters/number_formatting.dart';
+import 'package:efin/features/funds/domain/fund_constants.dart';
+import 'package:efin/features/transactions/domain/transaction_constants.dart';
 
 sealed class AppError implements Exception {
   String get message => toString();
@@ -56,7 +56,7 @@ final class FundNameTooLong extends ValidationError {
 final class PercentageOutOfRange extends ValidationError {
   @override
   String get message =>
-      'Введите процент от ${IntFormatting.format(FundConstants.minPercent)}% до ${IntFormatting.format(FundConstants.maxPercent)}%';
+      'Введите процент от ${NumberFormatting.format(FundConstants.minPercent)}% до ${NumberFormatting.format(FundConstants.maxPercent)}%';
 }
 
 final class FundSetMismatch extends ValidationError {}
@@ -65,12 +65,12 @@ final class FundsAlreadyExist extends ValidationError {}
 
 final class InvalidTransactionAmount extends ValidationError {
   @override
-  String get message => 'Сумма транзакции должна быть больше ${IntFormatting.format(TransactionConstants.minAmount)}';
+  String get message => 'Сумма транзакции должна быть больше ${NumberFormatting.format(TransactionConstants.minAmount)}';
 }
 
 final class TransactionAmountTooLarge extends ValidationError {
   @override
-  String get message => 'Сумма транзакции должна быть не больше ${IntFormatting.format(TransactionConstants.maxAmount)}';
+  String get message => 'Сумма транзакции должна быть не больше ${NumberFormatting.format(TransactionConstants.maxAmount)}';
 }
 
 final class EmptyFundDivision extends ValidationError {}

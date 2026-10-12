@@ -1,6 +1,6 @@
-import 'package:efin/core/theme/app_radii.dart';
-import 'package:efin/core/theme/app_sizes.dart';
-import 'package:efin/core/theme/app_spacing.dart';
+import 'package:efin/core/theme/tokens/app_radii.dart';
+import 'package:efin/core/theme/tokens/app_sizes.dart';
+import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
 

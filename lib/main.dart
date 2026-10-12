@@ -1,13 +1,13 @@
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/features/onboarding/di/onboarding_providers.dart';
+import 'package:efin/features/onboarding/data/onboarding_providers.dart';
 import 'package:efin/features/user/data/user_repository.dart';
-import 'package:efin/features/workspaces/data/workspace_initializer.dart';
+import 'package:efin/features/onboarding/data/workspace_initializer.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'core/router/app_router.dart';
+import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 Future<void> main() async {

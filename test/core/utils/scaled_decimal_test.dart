@@ -1,5 +1,5 @@
-import 'package:efin/core/utils/formatters/int_formatting.dart';
-import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
+import 'package:efin/core/formatters/number_formatting.dart';
+import 'package:efin/core/parsers/scaled_int_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,8 +15,8 @@ void main() {
     });
 
     test('formats integer hundredths with two decimal places', () {
-      expect(IntFormatting.format(1234), '12,34');
-      expect(IntFormatting.format(100), '1,00');
+      expect(NumberFormatting.format(1234), '12,34');
+      expect(NumberFormatting.format(100), '1,00');
     });
   });
 }

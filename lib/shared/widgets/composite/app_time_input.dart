@@ -1,0 +1,87 @@
+import 'package:efin/core/theme/tokens/app_spacing.dart';
+import 'package:efin/core/theme/tokens/app_typography.dart';
+import 'package:efin/core/formatters/range_input_formatter.dart';
+import 'package:efin/shared/widgets/composite/app_form_field_controller.dart';
+import 'package:efin/shared/widgets/base/app_input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class AppTimeInput extends StatefulWidget {
+  const AppTimeInput({
+    super.key,
+    required this.onTimeChanged,
+    this.initialTime,
+    this.hasError = false,
+  });
+
+  final ValueChanged<(String, String)> onTimeChanged;
+  final DateTime? initialTime;
+  final bool hasError;
+
+  @override
+  State<AppTimeInput> createState() => _AppTimeInputState();
+}
+
+class _AppTimeInputState extends State<AppTimeInput> {
+  late AppFormFieldController _hourController;
+  late AppFormFieldController _minuteController;
+
+  @override
+  void initState() {
+    super.initState();
+    _hourController = AppFormFieldController();
+    _minuteController = AppFormFieldController();
+    _hourController.text = widget.initialTime?.hour.toString() ?? '';
+    _minuteController.text = widget.initialTime?.minute.toString() ?? '';
+  }
+
+  @override
+  void dispose() {
+    _hourController.dispose();
+    _minuteController.dispose();
+    super.dispose();
+  }
+
+  void _notify() =>
+      widget.onTimeChanged((_hourController.text, _minuteController.text));
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: AppSpacing.s8,
+      children: [
+        Expanded(
+          child: AppInput(
+            controller: _hourController,
+            hintText: 'Часы',
+            centered: true,
+            maxLines: 1,
+            maxLength: 2,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              RangeInputFormatter(min: 0, max: 23),
+            ],
+            onChanged: (_) => _notify(),
+          ),
+        ),
+        Text(':', style: AppTypography.textBodyLargeBold),
+        Expanded(
+          child: AppInput(
+            controller: _minuteController,
+            hintText: 'Минуты',
+            centered: true,
+            maxLines: 1,
+            maxLength: 2,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              RangeInputFormatter(min: 0, max: 59),
+            ],
+            onChanged: (_) => _notify(),
+          ),
+        ),
+      ],
+    );
+  }
+}

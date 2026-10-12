@@ -1,7 +1,7 @@
-import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/core/theme/app_typography.dart';
+import 'package:efin/core/theme/tokens/app_spacing.dart';
+import 'package:efin/core/theme/tokens/app_typography.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
-import 'package:efin/shared/widgets/controls/app_icon_button.dart';
+import 'package:efin/shared/widgets/base/app_icon_button.dart';
 import 'package:flutter/material.dart';
 
 class AppSectionHeader extends StatelessWidget {

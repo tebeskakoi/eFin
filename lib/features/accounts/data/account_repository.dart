@@ -1,11 +1,11 @@
 import 'package:efin/core/enums/account_type.dart';
 import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/result/result.dart';
-import 'package:efin/data/local/dao/account_dao.dart';
+import 'package:efin/data/local/daos/account_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/data/repositories/base_repository.dart';
-import 'package:efin/features/workspaces/data/workspace_initializer.dart';
+import 'package:efin/core/repositories/base_repository.dart';
+import 'package:efin/features/onboarding/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 

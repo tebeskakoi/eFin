@@ -1,13 +1,13 @@
-import 'package:efin/core/theme/app_sizes.dart';
+import 'package:efin/core/theme/tokens/app_sizes.dart';
 
 import 'theme_extensions.dart';
 
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-import 'app_typography.dart';
-import 'app_radii.dart';
-import 'app_spacing.dart';
+import 'tokens/app_colors.dart';
+import 'tokens/app_typography.dart';
+import 'tokens/app_radii.dart';
+import 'tokens/app_spacing.dart';
 
 class AppTheme {
   static ThemeData get light => ThemeData(

@@ -1,4 +1,4 @@
-import 'package:efin/core/router/app_route.dart';
+import 'package:efin/core/navigation/app_route.dart';
 import 'package:flutter/material.dart';
 
 enum NavTab {
