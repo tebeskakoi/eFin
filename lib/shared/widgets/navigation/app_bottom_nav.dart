@@ -1,9 +1,11 @@
 import 'package:efin/core/navigation/nav_tab.dart';
+import 'package:efin/core/navigation/nav_tab_extension.dart';
 import 'package:efin/core/theme/tokens/app_radii.dart';
 import 'package:efin/core/theme/tokens/app_sizes.dart';
 import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/core/theme/tokens/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/layout/glass_container.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +24,7 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
+    final l10n = AppLocalizations.of(context);
 
     return GlassContainer(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
@@ -53,7 +56,7 @@ class AppBottomNav extends StatelessWidget {
                       Expanded(
                         child: _AppBottomItem(
                           icon: tab.icon,
-                          label: tab.label,
+                          label: tab.label(l10n),
                           onTap: () => onTabSelected(tab),
                         ),
                       ),

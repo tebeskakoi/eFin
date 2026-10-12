@@ -17,6 +17,7 @@ Future<void> main() async {
   await initializeDateFormatting('ru_RU', null);
 
   final container = ProviderContainer();
+  final l10n = lookupAppLocalizations(const Locale('ru'));
 
   WorkspaceInitializer.init(
     container.read(appStateDaoProvider),
@@ -24,7 +25,17 @@ Future<void> main() async {
     container.read(workspaceRepositoryProvider),
   );
 
-  final onboardingError = await container.read(initializeAppUseCaseProvider).call();
+  final onboardingError = await container.read(initializeAppUseCaseProvider).call(
+    initialFunds: [
+      (name: l10n.fundSeedHousing, percent: 2500),
+      (name: l10n.fundSeedProducts, percent: 2000),
+      (name: l10n.fundSeedTransport, percent: 1000),
+      (name: l10n.fundSeedEntertainment, percent: 1500),
+      (name: l10n.fundSeedHealth, percent: 500),
+      (name: l10n.fundSeedClothes, percent: 500),
+      (name: l10n.fundSeedSavings, percent: 2000),
+    ],
+  );
   if (onboardingError != null) {
     FlutterError.reportError(
       FlutterErrorDetails(

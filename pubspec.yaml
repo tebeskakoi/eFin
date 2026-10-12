@@ -39,31 +39,31 @@ flutter:
   fonts:
     - family: Inter
       fonts:
-        - asset: lib/assets/fonts/Inter-Regular.otf
-        - asset: lib/assets/fonts/Inter-Medium.otf
+        - asset: assets/fonts/Inter-Regular.otf
+        - asset: assets/fonts/Inter-Medium.otf
           weight: 500
-        - asset: lib/assets/fonts/Inter-SemiBold.otf
+        - asset: assets/fonts/Inter-SemiBold.otf
           weight: 600
-        - asset: lib/assets/fonts/Inter-Bold.otf
+        - asset: assets/fonts/Inter-Bold.otf
           weight: 700
-        - asset: lib/assets/fonts/Inter-Black.otf
+        - asset: assets/fonts/Inter-Black.otf
           weight: 900
-        - asset: lib/assets/fonts/Inter-Black.otf
+        - asset: assets/fonts/Inter-Black.otf
 
 flutter_launcher_icons:
-  image_path: "lib/assets/icon/app_icon.png"
+  image_path: "assets/images/app_icon.png"
   ios: true
   android: true
   macos:
     generate: true
-    image_path: "lib/assets/icon/app_icon.png"
+    image_path: "assets/images/app_icon.png"
   remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "lib/assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
 
 flutter_native_splash:
   color: "#FFFFFF"
-  image: "lib/assets/icon/app_icon_foreground.png"
+  image: "assets/images/app_icon_foreground.png"
   android_12:
     color: "#FFFFFF"
-    image: "lib/assets/icon/app_icon_foreground.png"
+    image: "assets/images/app_icon_foreground.png"

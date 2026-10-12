@@ -145,7 +145,9 @@ class FundRepository extends BaseRepository {
     });
   }
 
-  Future<Result<AppError?>> createSeed() async {
+  Future<Result<AppError?>> createSeed({
+    required List<({String name, int percent})> initialFunds,
+  }) async {
     final workspaceUuid = await _getWorkspaceUuid();
 
     final fundsResult = await safeRead(() async => Success(await _fundDao.getByWorkspaceUuid(workspaceUuid)));
@@ -153,7 +155,7 @@ class FundRepository extends BaseRepository {
     if (fundsResult.valueOrNull!.isNotEmpty) return Failure(FundsAlreadyExist());
 
     List<FundsCompanion> fundsCompanions = [
-      for (final seed in FundConstants.initialFundSeeds)
+      for (final seed in initialFunds)
         FundsCompanion.insert(
           uuid: const Uuid().v4(),
           workspaceUuid: workspaceUuid,

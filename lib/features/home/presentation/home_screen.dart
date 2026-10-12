@@ -6,6 +6,7 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/formatters/number_formatting.dart';
 import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transactions_list_provider.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/layout/app_section_header.dart';
 import 'package:efin/shared/widgets/base/app_icon_button.dart';
@@ -19,6 +20,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     final balanceAsync = ref.watch(totalBalanceProvider);
     final transactionsListAsync = ref.watch(transactionsListProvider);
@@ -42,21 +44,21 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(
-                  'Общий баланс',
+                  l10n.homeTotalBalanceLabel,
                   style: AppTypography.textOverline,
                 ),
                 balanceAsync.when(
                   data: (balanceResult) {
                     if (balanceResult.isFailure) {
                       debugPrint(balanceResult.errorOrNull.toString());
-                      return const Text('Ошибка загрузки');
+                      return Text(l10n.commonLoadError);
                     }
                     return AppText(
                       '${NumberFormatting.format(balanceResult.valueOrNull!)} ₽',
                       style: AppTypography.numberDisplay,
                     );
                   },
-                  error: (_, _) => const Text('Ошибка загрузки'),
+                  error: (_, _) => Text(l10n.commonLoadError),
                   loading: () => const CircularProgressIndicator(),
                 ),
               ],
@@ -73,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppSectionHeader(
-                  title: 'Последние операции',
+                  title: l10n.homeLastTransactionsTitle,
                   actions: [
                     AppIconButton(
                       onTap: () => context.go(AppRoute.transactions.path),
@@ -87,13 +89,13 @@ class HomeScreen extends ConsumerWidget {
                   data: (transactionsResult) {
                     if (transactionsResult.isFailure) {
                       debugPrint(transactionsResult.errorOrNull.toString());
-                      return const Text('Ошибка загрузки');
+                      return Text(l10n.commonLoadError);
                     }
                     final items = transactionsResult.valueOrNull!
                         .take(5).map(TransactionRow.new).toList();
                     return Column(spacing: AppSpacing.s8, children: items);
                   },
-                  error: (_, _) => const Text('Ошибка загрузки'),
+                  error: (_, _) => Text(l10n.commonLoadError),
                   loading: () => const CircularProgressIndicator(),
                 ),
               ],

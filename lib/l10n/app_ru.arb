@@ -138,6 +138,35 @@
     }
   },
 
+  "fundSeedHousing": "Жильё",
+  "@fundSeedHousing": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedProducts": "Продукты",
+  "@fundSeedProducts": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedTransport": "Транспорт",
+  "@fundSeedTransport": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedEntertainment": "Развлечения",
+  "@fundSeedEntertainment": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedHealth": "Здоровье",
+  "@fundSeedHealth": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedClothes": "Одежда",
+  "@fundSeedClothes": {
+    "description": "Фонд по умолчанию"
+  },
+  "fundSeedSavings": "Накопления",
+  "@fundSeedSavings": {
+    "description": "Фонд по умолчанию"
+  },
+
   "transactionFormCreateTitle": "Новая операция",
   "@transactionFormCreateTitle": {
     "description": "Заголовок формы создания операции в bottom sheet"
@@ -256,6 +285,10 @@
     }
   },
 
+  "dateTimeFieldLabel": "Дата и время",
+  "@dateTimeFieldLabel": {
+    "description": "Заголовок в виджете выбора даты и времени"
+  },
   "dateTimeFieldHourHint": "Часы",
   "@dateTimeFieldHourHint": {
     "description": "Подсказка в поле ввода часов в виджете выбора даты и времени"

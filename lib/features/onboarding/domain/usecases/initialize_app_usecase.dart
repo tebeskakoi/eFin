@@ -17,7 +17,9 @@ class InitializeAppUseCase {
   final AccountRepository accountRepo;
   final FundRepository fundRepo;
 
-  Future<AppError?> call() async {
+  Future<AppError?> call({
+    required List<({String name, int percent})> initialFunds,
+  }) async {
     final hasUser = await userRepo.hasCurrentUser();
     if (hasUser.isFailure) return hasUser.errorOrNull;
     if (hasUser.valueOrNull == true) return null;
@@ -31,7 +33,7 @@ class InitializeAppUseCase {
     final a = await accountRepo.create();
     if (a.isFailure) return a.errorOrNull;
 
-    final f = await fundRepo.createSeed();
+    final f = await fundRepo.createSeed(initialFunds: initialFunds);
     if (f.isFailure) return f.errorOrNull;
 
     return null;

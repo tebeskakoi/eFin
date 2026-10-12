@@ -1,5 +1,6 @@
 import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/core/theme/tokens/app_typography.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/composite/app_calendar.dart';
 import 'package:efin/shared/widgets/composite/app_error_text.dart';
@@ -55,11 +56,12 @@ class _AppDateTimeFieldState extends State<AppDateTimeField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppText('Дата и время', style: AppTypography.textBodyLargeBold),
+        AppText(l10n.dateTimeFieldLabel, style: AppTypography.textBodyLargeBold),
         const SizedBox(height: AppSpacing.s12),
         AppCalendar(
           initialDate: widget.initialDate,

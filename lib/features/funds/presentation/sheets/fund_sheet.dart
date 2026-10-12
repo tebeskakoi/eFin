@@ -5,6 +5,7 @@ import 'package:efin/core/theme/theme_extensions.dart';
 import 'package:efin/core/formatters/number_formatting.dart';
 import 'package:efin/data/local/models/enriched_fund.dart';
 import 'package:efin/features/funds/presentation/sheets/create_fund_sheet.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/layout/modal_form_sheet.dart';
 import 'package:efin/shared/widgets/base/app_action_button.dart';
@@ -32,7 +33,9 @@ class FundSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
+
     return ModalFormSheet(
       padding: null,
       showDragHandle: false,
@@ -92,7 +95,7 @@ class FundSheet extends StatelessWidget {
               children: [
                 AppActionButton(
                   icon: Icons.create_rounded,
-                  label: 'Редактировать',
+                  label: l10n.fundSheetEditButton,
                   onPressed: () => _showEditFundSheet(context),
                 ),
               ],

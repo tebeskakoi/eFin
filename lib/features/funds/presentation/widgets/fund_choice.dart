@@ -6,6 +6,7 @@ import 'package:efin/core/formatters/number_formatting.dart';
 import 'package:efin/data/local/models/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/presentation/widgets/fund_influence_card.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_chip.dart';
 import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class FundChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     final selected = selectedFund;
     final isDistribution = distributionFunds.isNotEmpty;
@@ -47,7 +49,7 @@ class FundChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppText('Фонд', style: AppTypography.textBodyLargeBold),
+        AppText(l10n.fundChoiceLabel, style: AppTypography.textBodyLargeBold),
         const SizedBox(height: AppSpacing.s12),
         if (!isDistribution) ...[
           Wrap(
@@ -56,7 +58,7 @@ class FundChoice extends StatelessWidget {
             children: [
               if (transactionType == TransactionType.income)
                 AppChip(
-                  'Все',
+                  l10n.fundChoiceAllLabel,
                   onSelected: (_) => onChoice(null),
                   selected: selected == null,
                 ),
@@ -81,8 +83,8 @@ class FundChoice extends StatelessWidget {
         ],
         TextButton(
           onPressed: onTapDistributeFunds,
-          child: const AppText(
-            'Распределить по фондам',
+          child: AppText(
+            l10n.fundChoiceDistributeButton,
             style: AppTypography.buttonSmall,
           ),
         ),

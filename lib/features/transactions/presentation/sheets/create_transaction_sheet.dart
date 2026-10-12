@@ -11,6 +11,7 @@ import 'package:efin/features/funds/domain/fund_constants.dart';
 import 'package:efin/features/categories/data/category_repository.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/domain/transaction_constants.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/base/app_button.dart';
 import 'package:efin/shared/widgets/layout/sheet_layout.dart';
@@ -128,53 +129,54 @@ class _CreateTransactionSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ModalFormSheet(
       child: _step == _Step.main
           ? KeyedSubtree(
             key: const ValueKey('view-income-expenses'),
-            child: _buildIncomeAndExpenses(),
+            child: _buildIncomeAndExpenses(l10n),
           )
           : KeyedSubtree(
             key: const ValueKey('view-distribute-funds'),
-            child: _buildDistributeFunds(),
+            child: _buildDistributeFunds(l10n),
           ),
     );
   }
 
-  Widget _buildIncomeAndExpenses() {
+  Widget _buildIncomeAndExpenses(AppLocalizations l10n) {
     return SheetLayout(
       key: const ValueKey('main_step'),
-      title: 'Создание операции',
+      title: l10n.transactionFormCreateTitle,
       action: ListenableBuilder(
         listenable: _amountController,
         builder: (_, _) => AppButton(
-          'Создать',
+          l10n.transactionFormCreateButton,
           _canCreate ? _onCreate : null,
         ),
       ),
       children: [
         AppSegmentedControl(
-          segments: const {
-            TransactionType.expense: 'Расход',
-            TransactionType.income: 'Доход',
+          segments: {
+            TransactionType.expense: l10n.transactionFormTypeExpense,
+            TransactionType.income: l10n.transactionFormTypeIncome,
           },
           activeSegment: _type,
           onSelectionChanged: (value) => setState(() => _type = value),
         ),
         AppFormField(
-          label: 'Сумма',
+          label: l10n.transactionFormAmountLabel,
           controller: _amountController,
-          hintText: 'Введите число',
+          hintText: l10n.transactionFormAmountHint,
           suffixText: '₽',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [AmountInputFormatter()],
           lostFocusFormatter: (s) => NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
         ),
         AppFormField(
-          label: 'Контрагент',
-          description: 'В чью пользу был совершён расход. Это может быть организация или человек',
+          label: l10n.transactionFormCounterpartyLabel,
+          description: l10n.transactionFormCounterpartyDescription,
           controller: _counterpartyController,
-          hintText: 'Введите текст',
+          hintText: l10n.transactionFormCounterpartyHint,
           maxLength: TransactionConstants.maxCounterpartyLength,
         ),
         ListenableBuilder(
@@ -192,8 +194,8 @@ class _CreateTransactionSheetState
           }
         ),
         AppFormField(
-          label: 'Категория',
-          hintText: 'Введите текст',
+          label: l10n.transactionFormCategoryLabel,
+          hintText: l10n.transactionFormCategoryHint,
           maxLength: TransactionConstants.maxCategoryLength,
           controller: _categoryController,
           fastInputChips: _existingCategories.map((c) => c.name).toList(),
@@ -203,14 +205,13 @@ class _CreateTransactionSheetState
     );
   }
 
-  Widget _buildDistributeFunds() {
+  Widget _buildDistributeFunds(AppLocalizations l10n) {
     final buttonListenables = <Listenable>[..._percentControllers.values];
 
     return SheetLayout(
       key: const ValueKey('distribution_step'),
-      title: 'Деление по фондам',
-      description: 'Здесь ты можешь поделить операцию по фондам на своё усмотрение. '
-          'Не забывай, что сумма процентов всегда должна равняться 100,00%!',
+      title: l10n.transactionDistributeTitle,
+      description: l10n.transactionDistributeDescription,
       action: ListenableBuilder(
         listenable: Listenable.merge(buttonListenables),
         builder: (_, _) {
@@ -220,7 +221,7 @@ class _CreateTransactionSheetState
           );
 
           return AppButton(
-            'Сохранить',
+            l10n.transactionDistributeSaveButton,
             sum == FundConstants.maxPercent ? _onSave : null,
           );
         },

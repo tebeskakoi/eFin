@@ -1,11 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:efin/data/local/database.dart';
+import 'package:efin/data/local/tables/category_table.dart';
 import 'package:efin/data/local/tables/transaction_fund_table.dart';
 import 'package:efin/data/local/tables/transaction_table.dart';
 
 part 'transaction_dao.g.dart';
 
-@DriftAccessor(tables: [Transactions, TransactionFunds, Category])
+@DriftAccessor(tables: [Transactions, TransactionFunds, Categories])
 class TransactionDao extends DatabaseAccessor<AppDatabase> with _$TransactionDaoMixin {
   TransactionDao(super.db);
 

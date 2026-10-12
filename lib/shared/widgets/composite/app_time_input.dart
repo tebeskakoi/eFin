@@ -1,6 +1,7 @@
 import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/core/theme/tokens/app_typography.dart';
 import 'package:efin/core/formatters/range_input_formatter.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/base/app_input.dart';
 import 'package:flutter/material.dart';
@@ -47,13 +48,14 @@ class _AppTimeInputState extends State<AppTimeInput> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       spacing: AppSpacing.s8,
       children: [
         Expanded(
           child: AppInput(
             controller: _hourController,
-            hintText: 'Часы',
+            hintText: l10n.dateTimeFieldHourHint,
             centered: true,
             maxLines: 1,
             maxLength: 2,
@@ -69,7 +71,7 @@ class _AppTimeInputState extends State<AppTimeInput> {
         Expanded(
           child: AppInput(
             controller: _minuteController,
-            hintText: 'Минуты',
+            hintText: l10n.dateTimeFieldMinuteHint,
             centered: true,
             maxLines: 1,
             maxLength: 2,

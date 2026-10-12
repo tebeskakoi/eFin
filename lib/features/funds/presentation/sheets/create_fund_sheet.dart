@@ -6,6 +6,7 @@ import 'package:efin/core/parsers/scaled_int_parser.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/domain/fund_constants.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/base/app_button.dart';
 import 'package:efin/shared/widgets/layout/sheet_layout.dart';
@@ -65,11 +66,11 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     _fundInputs.clear();
   }
 
-  String _continueButtonLabel() {
+  String _continueButtonLabel(AppLocalizations l10n) {
     if (_isEditing) {
-      return _percent == _originalPercent ? 'Сохранить' : 'Продолжить';
+      return _percent == _originalPercent ? l10n.fundFormSaveButton : l10n.fundFormNextButton;
     }
-    return _percent == 0 ? 'Создать' : 'Продолжить';
+    return _percent == 0 ? l10n.fundFormCreateButton : l10n.fundFormNextButton;
   }
 
   Future<void> _onContinue() async {
@@ -153,38 +154,40 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ModalFormSheet(child: _step == _CreateFundSheetStep.form
-          ? _buildFormStep()
-          : _buildRedistributionStep());
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
 
-  Widget _buildFormStep() {
+    return ModalFormSheet(child: _step == _CreateFundSheetStep.form
+        ? _buildFormStep(l10n)
+        : _buildRedistributionStep(l10n));
+  }
+
+  Widget _buildFormStep(AppLocalizations l10n) {
     return SheetLayout(
       key: const ValueKey('form_step'),
-      title: _isEditing ? 'Редактирование фонда' : 'Создание фонда',
+      title: _isEditing ? l10n.fundFormEditTitle : l10n.fundFormCreateTitle,
       action: ListenableBuilder(
         listenable: Listenable.merge([_nameController, _percentController]),
         builder: (context, _) {
-          return AppButton(_continueButtonLabel(), _name.isNotEmpty
+          return AppButton(_continueButtonLabel(l10n), _name.isNotEmpty
               ? _onContinue
               : null);
         },
       ),
       children: [
         AppFormField(
-          label: 'Название',
+          label: l10n.fundFormNameLabel,
           controller: _nameController,
-          hintText: 'Введите текст',
+          hintText: l10n.fundFormNameHint,
           maxLength: FundConstants.maxNameLength,
         ),
         AppFormField(
           controller: _percentController,
-          label: 'Доля',
-          description: 'Именно тут решается какая часть дохода будет '
-              'отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
-          hintText: '0,00',
+          label: l10n.fundFormPercentLabel,
+          description: l10n.fundFormPercentDescription,
+          hintText: l10n.fundFormPercentHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          suffixText: '%',
+          suffixText: l10n.fundFormPercentSuffix,
           inputFormatters: [
             PercentInputFormatter(),
             RangeInputFormatter(max: 100),
@@ -196,7 +199,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     );
   }
 
-  Widget _buildRedistributionStep() {
+  Widget _buildRedistributionStep(AppLocalizations l10n) {
     final buttonListenables = <Listenable>[
       if (!_isEditing) _percentController,
       ..._existingFunds.map((f) => _fundInputs[f.uuid]!),
@@ -204,8 +207,8 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
     return SheetLayout(
       key: const ValueKey('redistribution_step'),
-      title: 'Редактирование долей',
-      description: 'Сумма долей всех фондов всегда должна равняться 100,00%',
+      title: l10n.fundRedistributionTitle,
+      description: l10n.fundRedistributionDescription,
       action: ListenableBuilder(
         listenable: Listenable.merge(buttonListenables),
         builder: (_, _) {
@@ -215,7 +218,7 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
           );
 
           return AppButton(
-            _isEditing ? 'Сохранить' : 'Создать фонд',
+            _isEditing ? l10n.fundRedistributionSaveButton : l10n.fundRedistributionCreateButton,
             sum == FundConstants.maxPercent ? _onConfirmRedistribution : null,
           );
         },

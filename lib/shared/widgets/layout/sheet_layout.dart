@@ -26,6 +26,7 @@ class SheetLayout extends StatelessWidget {
         AppText(
           title,
           style: AppTypography.textH1,
+          overflow: TextOverflow.fade,
         ),
         if (description != null)
           AppText(

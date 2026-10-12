@@ -1,6 +1,7 @@
 import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/features/funds/data/funds_list_provider.dart';
 import 'package:efin/features/funds/presentation/sheets/fund_sheet.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/base/app_icon_button.dart';
 import 'package:efin/features/funds/presentation/widgets/funds_grid.dart';
 import 'package:efin/shared/widgets/layout/app_section_header.dart';
@@ -14,6 +15,7 @@ class FundsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final fundsListAsync = ref.watch(fundsListProvider);
 
     return SingleChildScrollView(
@@ -27,7 +29,7 @@ class FundsScreen extends ConsumerWidget {
         spacing: AppSpacing.s8,
         children: [
           AppSectionHeader(
-            title: 'Активные фонды',
+            title: l10n.fundsActiveListTitle,
             actions: [
               AppIconButton(
                 onTap: () => _showSheet(context, (_) => CreateFundSheet()),
@@ -39,7 +41,7 @@ class FundsScreen extends ConsumerWidget {
             data: (fundsResult) {
               if (fundsResult.isFailure) {
                 debugPrint(fundsResult.errorOrNull.toString());
-                return const Text('Ошибка загрузки');
+                return Text(l10n.commonLoadError);
               }
               final sorted = [...fundsResult.valueOrNull!]
                   ..sort((a, b) => b.distributionPercent.compareTo(a.distributionPercent));
@@ -49,7 +51,7 @@ class FundsScreen extends ConsumerWidget {
                 onTapCard: (fund) => _showSheet(context, (_) => FundSheet(fund: fund))
               );
             },
-            error: (_, _) => const Text('Ошибка загрузки'),
+            error: (_, _) => Text(l10n.commonLoadError),
             loading: () => const CircularProgressIndicator(),
           ),
         ],

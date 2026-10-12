@@ -1,6 +1,8 @@
 import 'package:efin/core/navigation/nav_tab.dart';
+import 'package:efin/core/navigation/nav_tab_extension.dart';
 import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/features/transactions/presentation/sheets/create_transaction_sheet.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:efin/shared/widgets/layout/app_fab.dart';
 import 'package:efin/shared/widgets/navigation/app_bottom_nav.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +19,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentTab = NavTab.values[_navigationShell.currentIndex];
+    final l10n = AppLocalizations.of(context);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -25,13 +28,13 @@ class AppShell extends StatelessWidget {
         extendBody: true,
         extendBodyBehindAppBar: currentTab == NavTab.home,
         appBar: AppBar(
-          title: Text(currentTab.label)
+          title: Text(currentTab.label(l10n))
         ),
         body: _navigationShell,
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
           onTap: () => _showCreateTransactionSheet(context),
-          semanticLabel: 'Создать транзакцию',
+          semanticLabel: l10n.transactionFabCreateSemantic,
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
