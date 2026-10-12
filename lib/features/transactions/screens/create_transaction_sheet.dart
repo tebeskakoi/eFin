@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/utils/formatters/amount_input_formatter.dart';
-import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
@@ -15,7 +13,7 @@ import 'package:efin/features/transactions/data/transaction_repository.dart';
 import 'package:efin/features/transactions/transaction_constants.dart';
 import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/base/app_button.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:efin/shared/widgets/base/sheet_layout.dart';
 import 'package:efin/shared/widgets/controls/app_form_field.dart';
 import 'package:efin/shared/widgets/controls/app_segmented_control.dart';
 import 'package:efin/shared/widgets/controls/app_date_time_field.dart';
@@ -144,76 +142,63 @@ class _CreateTransactionSheetState
   }
 
   Widget _buildIncomeAndExpenses() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SheetLayout(
+      key: const ValueKey('main_step'),
+      title: 'Создание операции',
+      action: ListenableBuilder(
+        listenable: _amountController,
+        builder: (_, _) => AppButton(
+          'Создать',
+          _canCreate ? _onCreate : null,
+        ),
+      ),
       children: [
-        AppText('Создание операции', style: AppTypography.textH1),
-        const SizedBox(height: AppSpacing.s12),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s16,
-              children: [
-                AppSegmentedControl(
-                  segments: const {
-                    TransactionType.expense: 'Расход',
-                    TransactionType.income: 'Доход',
-                  },
-                  activeSegment: _type,
-                  onSelectionChanged: (value) => setState(() => _type = value),
-                ),
-                AppFormField(
-                  label: 'Сумма',
-                  controller: _amountController,
-                  hintText: 'Введите число',
-                  suffixText: '₽',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [AmountInputFormatter()],
-                  lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
-                ),
-                AppFormField(
-                  label: 'Контрагент',
-                  description: 'В чью пользу был совершён расход. Это может быть организация или человек',
-                  controller: _counterpartyController,
-                  hintText: 'Введите текст',
-                  maxLength: TransactionConstants.maxCounterpartyLength,
-                ),
-                ListenableBuilder(
-                  listenable: Listenable.merge([_amountController]),
-                  builder: (_, _) {
-                    return FundChoice(
-                      transactionType: _type,
-                      amount: _amountController.text.toScaledInt() ?? 0,
-                      onChoice: (fund) => setState(() => _selectedFund = fund),
-                      onTapDistributeFunds: () => setState(() => _step = _Step.distribution),
-                      funds: _existingFunds,
-                      selectedFund: _selectedFund,
-                      distributionFunds: _destributionFunds,
-                    );
-                  }
-                ),
-                AppFormField(
-                  label: 'Категория',
-                  hintText: 'Введите текст',
-                  maxLength: TransactionConstants.maxCategoryLength,
-                  controller: _categoryController,
-                  fastInputChips: _existingCategories.map((c) => c.name).toList(),
-                ),
-                AppDateTimeField(onDateChanged: (dateTime) => _date = dateTime),
-              ],
-            ),
-          ),
+        AppSegmentedControl(
+          segments: const {
+            TransactionType.expense: 'Расход',
+            TransactionType.income: 'Доход',
+          },
+          activeSegment: _type,
+          onSelectionChanged: (value) => setState(() => _type = value),
         ),
-        const SizedBox(height: AppSpacing.s32),
+        AppFormField(
+          label: 'Сумма',
+          controller: _amountController,
+          hintText: 'Введите число',
+          suffixText: '₽',
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [AmountInputFormatter()],
+          lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
+        ),
+        AppFormField(
+          label: 'Контрагент',
+          description: 'В чью пользу был совершён расход. Это может быть организация или человек',
+          controller: _counterpartyController,
+          hintText: 'Введите текст',
+          maxLength: TransactionConstants.maxCounterpartyLength,
+        ),
         ListenableBuilder(
-          listenable: _amountController,
-          builder: (_, _) => AppButton(
-            'Создать',
-            _canCreate ? _onCreate : null,
-          ),
+          listenable: Listenable.merge([_amountController]),
+          builder: (_, _) {
+            return FundChoice(
+              transactionType: _type,
+              amount: _amountController.text.toScaledInt() ?? 0,
+              onChoice: (fund) => setState(() => _selectedFund = fund),
+              onTapDistributeFunds: () => setState(() => _step = _Step.distribution),
+              funds: _existingFunds,
+              selectedFund: _selectedFund,
+              distributionFunds: _destributionFunds,
+            );
+          }
         ),
+        AppFormField(
+          label: 'Категория',
+          hintText: 'Введите текст',
+          maxLength: TransactionConstants.maxCategoryLength,
+          controller: _categoryController,
+          fastInputChips: _existingCategories.map((c) => c.name).toList(),
+        ),
+        AppDateTimeField(onDateChanged: (dateTime) => _date = dateTime),
       ],
     );
   }
@@ -221,48 +206,31 @@ class _CreateTransactionSheetState
   Widget _buildDistributeFunds() {
     final buttonListenables = <Listenable>[..._percentControllers.values];
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText('Деление по фондам', style: AppTypography.textH1),
-        AppText(
-          'Здесь ты можешь поделить операцию по фондам на своё усмотрение. '
+    return SheetLayout(
+      key: const ValueKey('distribution_step'),
+      title: 'Деление по фондам',
+      description: 'Здесь ты можешь поделить операцию по фондам на своё усмотрение. '
           'Не забывай, что сумма процентов всегда должна равняться 100,00%!',
-          overflow: TextOverflow.clip,
-        ),
-        const SizedBox(height: AppSpacing.s12),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s16,
-              children: _existingFunds.map((fund) =>
-                FundShareRow(
-                  fundName: fund.name,
-                  controller: _percentControllers[fund.uuid]!,
-                ),
-              ).toList(),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s32),
-        ListenableBuilder(
-          listenable: Listenable.merge(buttonListenables),
-          builder: (_, _) {
-            final sum = buttonListenables.fold<int>(
-              0,
-              (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
-            );
+      action: ListenableBuilder(
+        listenable: Listenable.merge(buttonListenables),
+        builder: (_, _) {
+          final sum = buttonListenables.fold<int>(
+            0,
+            (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
+          );
 
-            return AppButton(
-              'Сохранить',
-              sum == FundConstants.maxPercent ? _onSave : null,
-            );
-          },
+          return AppButton(
+            'Сохранить',
+            sum == FundConstants.maxPercent ? _onSave : null,
+          );
+        },
+      ),
+      children: _existingFunds.map((fund) =>
+        FundShareRow(
+          fundName: fund.name,
+          controller: _percentControllers[fund.uuid]!,
         ),
-      ],
+      ).toList(),
     );
   }
 }

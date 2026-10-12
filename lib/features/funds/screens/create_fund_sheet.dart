@@ -1,8 +1,6 @@
 import 'package:efin/core/result.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
-import 'package:efin/core/theme/app_spacing.dart';
-import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/utils/formatters/range_input_formatter.dart';
 import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/local/database.dart';
@@ -10,7 +8,7 @@ import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/fund_constants.dart';
 import 'package:efin/shared/widgets/app_form_field_controller.dart';
 import 'package:efin/shared/widgets/base/app_button.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:efin/shared/widgets/base/sheet_layout.dart';
 import 'package:efin/shared/widgets/controls/app_form_field.dart';
 import 'package:efin/features/funds/widgets/fund_share_row.dart';
 import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
@@ -161,54 +159,38 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
           : _buildRedistributionStep());
 
   Widget _buildFormStep() {
-    return Column(
+    return SheetLayout(
       key: const ValueKey('form_step'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      title: _isEditing ? 'Редактирование фонда' : 'Создание фонда',
+      action: ListenableBuilder(
+        listenable: Listenable.merge([_nameController, _percentController]),
+        builder: (context, _) {
+          return AppButton(_continueButtonLabel(), _name.isNotEmpty
+              ? _onContinue
+              : null);
+        },
+      ),
       children: [
-        AppText(
-          _isEditing ? 'Редактирование фонда' : 'Создание фонда',
-          style: AppTypography.textH1
+        AppFormField(
+          label: 'Название',
+          controller: _nameController,
+          hintText: 'Введите текст',
+          maxLength: FundConstants.maxNameLength,
         ),
-        const SizedBox(height: AppSpacing.s12),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              spacing: AppSpacing.s16,
-              children: [
-                AppFormField(
-                  label: 'Название',
-                  controller: _nameController,
-                  hintText: 'Введите текст',
-                  maxLength: FundConstants.maxNameLength,
-                ),
-                AppFormField(
-                  controller: _percentController,
-                  label: 'Доля',
-                  description: 'Именно тут решается какая часть дохода будет '
-                      'отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
-                  hintText: '0,00',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  suffixText: '%',
-                  inputFormatters: [
-                    PercentInputFormatter(),
-                    RangeInputFormatter(max: 100),
-                  ],
-                  lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0),
-                  textInputAction: TextInputAction.done,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s32),
-        ListenableBuilder(
-          listenable: Listenable.merge([_nameController, _percentController]),
-          builder: (context, _) {
-            return AppButton(_continueButtonLabel(), _name.isNotEmpty
-                ? _onContinue
-                : null);
-          },
+        AppFormField(
+          controller: _percentController,
+          label: 'Доля',
+          description: 'Именно тут решается какая часть дохода будет '
+              'отчисляться на этот фонд. Если указать 0, то фонд будет целевым',
+          hintText: '0,00',
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          suffixText: '%',
+          inputFormatters: [
+            PercentInputFormatter(),
+            RangeInputFormatter(max: 100),
+          ],
+          lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0),
+          textInputAction: TextInputAction.done,
         ),
       ],
     );
@@ -220,58 +202,42 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
       ..._existingFunds.map((f) => _fundInputs[f.uuid]!),
     ];
 
-    return Column(
+    return SheetLayout(
       key: const ValueKey('redistribution_step'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      title: 'Редактирование долей',
+      description: 'Сумма долей всех фондов всегда должна равняться 100,00%',
+      action: ListenableBuilder(
+        listenable: Listenable.merge(buttonListenables),
+        builder: (_, _) {
+          final sum = buttonListenables.fold<int>(
+            0,
+            (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
+          );
+
+          return AppButton(
+            _isEditing ? 'Сохранить' : 'Создать фонд',
+            sum == FundConstants.maxPercent ? _onConfirmRedistribution : null,
+          );
+        },
+      ),
       children: [
-        const AppText('Редактирование долей', style: AppTypography.textH1),
-        const AppText(
-          'Сумма долей всех фондов всегда должна равняться 100,00%',
-          overflow: TextOverflow.clip,
-        ),
-        const SizedBox(height: AppSpacing.s12),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              spacing: AppSpacing.s8,
-              children: [
-                if (!_isEditing)
-                  FundShareRow(
-                    fundName: _nameController.text.trim(),
-                    controller: _percentController,
-                    isHighlighted: true,
-                  ),
-
-                ..._existingFunds.map((fund) {
-                  final input = _fundInputs[fund.uuid]!;
-                  return FundShareRow(
-                    fundName: fund.name,
-                    controller: input,
-                    isHighlighted: widget.editingFund != null
-                        ? widget.editingFund!.uuid == fund.uuid
-                        : false,
-                  );
-                }),
-              ],
-            ),
+        if (!_isEditing)
+          FundShareRow(
+            fundName: _nameController.text.trim(),
+            controller: _percentController,
+            isHighlighted: true,
           ),
-        ),
-        const SizedBox(height: AppSpacing.s32),
-        ListenableBuilder(
-          listenable: Listenable.merge(buttonListenables),
-          builder: (_, _) {
-            final sum = buttonListenables.fold<int>(
-              0,
-              (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
-            );
 
-            return AppButton(
-              _isEditing ? 'Сохранить' : 'Создать фонд',
-              sum == FundConstants.maxPercent ? _onConfirmRedistribution : null,
-            );
-          },
-        ),
+        ..._existingFunds.map((fund) {
+          final input = _fundInputs[fund.uuid]!;
+          return FundShareRow(
+            fundName: fund.name,
+            controller: input,
+            isHighlighted: widget.editingFund != null
+                ? widget.editingFund!.uuid == fund.uuid
+                : false,
+          );
+        }),
       ],
     );
   }
