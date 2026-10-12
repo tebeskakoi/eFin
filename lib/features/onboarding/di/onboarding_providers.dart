@@ -5,7 +5,7 @@ import 'package:efin/features/user/data/user_repository.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final initializeAppUseCaseProvider = Provider((ref) {
+final initializeAppUseCaseProvider = Provider<InitializeAppUseCase>((ref) {
   return InitializeAppUseCase(
     userRepo: ref.watch(userRepositoryProvider),
     workspaceRepo: ref.watch(workspaceRepositoryProvider),

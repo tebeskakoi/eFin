@@ -1,5 +1,5 @@
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/result.dart';
+import 'package:efin/core/result/result.dart';
 import 'package:efin/data/local/dao/category_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/data/local/database_providers.dart';

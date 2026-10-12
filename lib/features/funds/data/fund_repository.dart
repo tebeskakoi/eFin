@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/result.dart';
+import 'package:efin/core/result/result.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/dao/fund_dao.dart';
 import 'package:efin/data/local/dao/transaction_fund_dao.dart';

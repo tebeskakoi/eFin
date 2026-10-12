@@ -1,4 +1,4 @@
-import 'package:efin/core/result.dart';
+import 'package:efin/core/result/result.dart';
 import 'package:efin/core/utils/formatters/int_formatting.dart';
 import 'package:efin/core/utils/formatters/percent_input_formatter.dart';
 import 'package:efin/core/utils/formatters/range_input_formatter.dart';

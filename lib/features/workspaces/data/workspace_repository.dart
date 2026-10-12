@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/result.dart';
+import 'package:efin/core/result/result.dart';
 import 'package:efin/data/local/dao/app_state_dao.dart';
 import 'package:efin/data/local/dao/user_dao.dart';
 import 'package:efin/data/local/dao/workspace_dao.dart';

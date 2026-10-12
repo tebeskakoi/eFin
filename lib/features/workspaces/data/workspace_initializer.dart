@@ -1,4 +1,4 @@
-import 'package:efin/core/result.dart';
+import 'package:efin/core/result/result.dart';
 import 'package:efin/data/local/dao/app_state_dao.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/user/data/user_repository.dart';
