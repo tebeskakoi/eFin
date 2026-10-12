@@ -1,3 +1,5 @@
+import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
+
 import 'package:efin/data/local/database_providers.dart';
 import 'package:efin/data/local/preferences/preferences_service.dart';
 import 'package:efin/features/onboarding/di/onboarding_providers.dart';

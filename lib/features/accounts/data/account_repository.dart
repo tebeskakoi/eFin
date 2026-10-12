@@ -28,6 +28,11 @@ class AccountRepository extends BaseRepository {
       );
     });
   }
+
+  Future<Result<List<Account>>> getAll() async {
+    final workspace = await WorkspaceInitializer.I.ensureWorkspace();
+    return safeRead(() async => Success(await _accountDao.getByWorkspaceUuid(workspace.uuid)));
+  }
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {

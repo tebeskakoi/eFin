@@ -47,7 +47,7 @@ class _CreateTransactionSheetState
 
   List<EnrichedFund> _existingFunds = [];
   List<Category> _existingCategories = [];
-  final Map<String, int> _destributionFunds = {};
+  final Map<String, int> _distributionFunds = {};
 
   @override
   void initState() {
@@ -90,7 +90,7 @@ class _CreateTransactionSheetState
     final counterparty = _counterpartyController.text;
     final divisionByFunds = _selectedFund != null
         ? {_selectedFund!.uuid: FundConstants.totalPercent}
-        : _destributionFunds;
+        : _distributionFunds;
     final category = _categoryController.text;
     final txDateTime = _date;
 
@@ -110,19 +110,19 @@ class _CreateTransactionSheetState
   }
 
   Future<void> _onSave() async {
-    _destributionFunds.clear();
+    _distributionFunds.clear();
     _selectedFund = null;
     for (final fund in _existingFunds) {
       final parsed = _percentControllers[fund.uuid]?.text.toScaledInt() ?? 0;
       if (parsed == 0) continue;
-      _destributionFunds[fund.uuid] = parsed;
+      _distributionFunds[fund.uuid] = parsed;
     }
     setState(() => _step = _Step.main);
   }
 
   bool get _canCreate {
     final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
-    final hasDestination = _selectedFund != null || _destributionFunds.isNotEmpty;
+    final hasDestination = _selectedFund != null || _distributionFunds.isNotEmpty;
     return hasAmount && hasDestination;
   }
 
@@ -187,7 +187,7 @@ class _CreateTransactionSheetState
               onTapDistributeFunds: () => setState(() => _step = _Step.distribution),
               funds: _existingFunds,
               selectedFund: _selectedFund,
-              distributionFunds: _destributionFunds,
+              distributionFunds: _distributionFunds,
             );
           }
         ),

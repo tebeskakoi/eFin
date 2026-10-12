@@ -5,11 +5,11 @@ import 'package:efin/features/user/data/user_repository.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final initializeAppUseCaseProvider = Provider<InitializeAppUseCase>((ref) {
+final initializeAppUseCaseProvider = Provider((ref) {
   return InitializeAppUseCase(
-    userRepo: ref.read(userRepositoryProvider),
-    workspaceRepo: ref.read(workspaceRepositoryProvider),
-    accountRepo: ref.read(accountRepositoryProvider),
-    fundRepo: ref.read(fundRepositoryProvider),
+    userRepo: ref.watch(userRepositoryProvider),
+    workspaceRepo: ref.watch(workspaceRepositoryProvider),
+    accountRepo: ref.watch(accountRepositoryProvider),
+    fundRepo: ref.watch(fundRepositoryProvider),
   );
 });

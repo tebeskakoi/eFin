@@ -4,47 +4,35 @@ import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/user/data/user_repository.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
 
-enum OnboardingError {
-  userCreationFailed,
-  workspaceCreationFailed,
-  accountCreationFailed,
-  fundsCreationFailed,
-}
-
-/// Сценарий первичного запуска: создаёт пользователя, пространство,
-/// счёт и дефолтные фонды. Идемпотентен: если пользователь уже есть —
-/// ничего не делает.
 class InitializeAppUseCase {
-  final UserRepository _userRepo;
-  final WorkspaceRepository _workspaceRepo;
-  final AccountRepository _accountRepo;
-  final FundRepository _fundRepo;
-
   const InitializeAppUseCase({
-    required this._userRepo,
-    required this._workspaceRepo,
-    required this._accountRepo,
-    required this._fundRepo,
+    required this.userRepo,
+    required this.workspaceRepo,
+    required this.accountRepo,
+    required this.fundRepo,
   });
 
-  Future<AppError?> call() async {
-    // Уже инициализировано — выходим.
-    if ((await _userRepo.hasCurrentUser()).valueOrNull!) return null;
+  final UserRepository userRepo;
+  final WorkspaceRepository workspaceRepo;
+  final AccountRepository accountRepo;
+  final FundRepository fundRepo;
 
-    // Порядок важен: workspace зависит от user, account — от workspace,
-    // seed фондов — от workspace.
-    if ((await _userRepo.create()).errorOrNull != null) {
-      return (await _userRepo.create()).errorOrNull;
-    }
-    if ((await _workspaceRepo.create()).errorOrNull != null) {
-      return (await _workspaceRepo.create()).errorOrNull;
-    }
-    if ((await _accountRepo.create()).errorOrNull != null) {
-      return (await _accountRepo.create()).errorOrNull;
-    }
-    if ((await _fundRepo.createSeed()).errorOrNull != null) {
-      return (await _fundRepo.createSeed()).errorOrNull;
-    }
+  Future<AppError?> call() async {
+    final hasUser = await userRepo.hasCurrentUser();
+    if (hasUser.isFailure) return hasUser.errorOrNull;
+    if (hasUser.valueOrNull == true) return null;
+
+    final u = await userRepo.create();
+    if (u.isFailure) return u.errorOrNull;
+
+    final w = await workspaceRepo.create();
+    if (w.isFailure) return w.errorOrNull;
+
+    final a = await accountRepo.create();
+    if (a.isFailure) return a.errorOrNull;
+
+    final f = await fundRepo.createSeed();
+    if (f.isFailure) return f.errorOrNull;
 
     return null;
   }
