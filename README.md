@@ -1,3 +1,3 @@
-# efin
+# fintuck
 
 A new Flutter project.

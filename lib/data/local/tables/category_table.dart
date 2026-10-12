@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/tables/workspace_table.dart';
+import 'package:fintuck/data/local/tables/workspace_table.dart';
 
 @TableIndex(name: 'idx_categories_workspace_name', columns: {#workspaceUuid, #name}, unique: true)
 class Categories extends Table {

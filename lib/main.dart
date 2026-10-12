@@ -1,9 +1,9 @@
-import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/features/onboarding/data/onboarding_providers.dart';
-import 'package:efin/features/user/data/user_repository.dart';
-import 'package:efin/features/onboarding/data/workspace_initializer.dart';
-import 'package:efin/features/workspaces/data/workspace_repository.dart';
-import 'package:efin/l10n/app_localizations.dart';
+import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
+import 'package:fintuck/features/user/data/user_repository.dart';
+import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
+import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +60,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'eFin',
+      title: 'Fintuck',
       theme: AppTheme.light,
       routerConfig: appRouter,
       locale: const Locale('ru'),

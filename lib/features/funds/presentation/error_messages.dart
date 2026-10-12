@@ -1,7 +1,7 @@
-import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/formatters/number_formatting.dart';
-import 'package:efin/features/funds/domain/fund_constants.dart';
-import 'package:efin/l10n/app_localizations.dart';
+import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/features/funds/domain/fund_constants.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
 
 String errorText(AppError error, AppLocalizations l10n) {
   return switch (error) {

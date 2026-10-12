@@ -1,8 +1,8 @@
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/shared/widgets/base/app_divider.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/shared/widgets/base/app_divider.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

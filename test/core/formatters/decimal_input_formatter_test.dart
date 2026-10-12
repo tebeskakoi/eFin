@@ -1,5 +1,5 @@
-import 'package:efin/core/formatters/amount_input_formatter.dart';
-import 'package:efin/core/formatters/percent_input_formatter.dart';
+import 'package:fintuck/core/formatters/amount_input_formatter.dart';
+import 'package:fintuck/core/formatters/percent_input_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

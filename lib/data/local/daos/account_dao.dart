@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/data/local/tables/account_table.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/tables/account_table.dart';
 
 part 'account_dao.g.dart';
 

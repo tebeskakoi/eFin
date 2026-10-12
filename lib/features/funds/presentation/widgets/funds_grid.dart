@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/formatters/number_formatting.dart';
-import 'package:efin/data/local/models/enriched_fund.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:flutter/material.dart';
 
 import 'fund_card.dart';

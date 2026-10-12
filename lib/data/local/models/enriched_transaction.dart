@@ -1,4 +1,4 @@
-import 'package:efin/data/local/database.dart';
+import 'package:fintuck/data/local/database.dart';
 
 class EnrichedTransaction extends Transaction {
   List<String> fundsName;

@@ -1,10 +1,10 @@
-import 'package:efin/core/navigation/nav_tab.dart';
-import 'package:efin/core/navigation/nav_tab_extension.dart';
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/features/transactions/presentation/sheets/create_transaction_sheet.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/layout/app_fab.dart';
-import 'package:efin/shared/widgets/navigation/app_bottom_nav.dart';
+import 'package:fintuck/core/navigation/nav_tab.dart';
+import 'package:fintuck/core/navigation/nav_tab_extension.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/features/transactions/presentation/sheets/create_transaction_sheet.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/layout/app_fab.dart';
+import 'package:fintuck/shared/widgets/navigation/app_bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

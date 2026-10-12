@@ -1,10 +1,10 @@
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
-import 'package:efin/shared/widgets/composite/app_calendar.dart';
-import 'package:efin/shared/widgets/composite/app_error_text.dart';
-import 'package:efin/shared/widgets/composite/app_time_input.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_calendar.dart';
+import 'package:fintuck/shared/widgets/composite/app_error_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_time_input.dart';
 import 'package:flutter/material.dart';
 
 class AppDateTimeField extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:efin/core/enums/user_first_day_of_week.dart';
-import 'package:efin/core/enums/user_time_format.dart';
+import 'package:fintuck/core/enums/user_first_day_of_week.dart';
+import 'package:fintuck/core/enums/user_time_format.dart';
 
 @TableIndex(name: 'idx_user_tag', columns: {#tag}, unique: true)
 class Users extends Table {

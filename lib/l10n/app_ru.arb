@@ -1,7 +1,7 @@
 {
   "@@locale": "ru",
 
-  "appTitle": "eFin",
+  "appTitle": "Fintuck",
   "@appTitle": {
     "description": "Название приложения. Показывается в системных диалогах и заголовке окна на десктопе"
   },

@@ -1,5 +1,5 @@
-import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/result/result.dart';
+import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/result/result.dart';
 import 'package:flutter/material.dart';
 
 abstract class BaseRepository {

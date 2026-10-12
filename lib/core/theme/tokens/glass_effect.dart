@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:efin/core/theme/tokens/app_colors.dart';
+import 'package:fintuck/core/theme/tokens/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class GlassEffect {

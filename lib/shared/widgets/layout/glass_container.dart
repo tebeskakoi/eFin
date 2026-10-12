@@ -1,5 +1,5 @@
-import 'package:efin/core/theme/tokens/app_radii.dart';
-import 'package:efin/core/theme/tokens/glass_effect.dart';
+import 'package:fintuck/core/theme/tokens/app_radii.dart';
+import 'package:fintuck/core/theme/tokens/glass_effect.dart';
 import 'package:flutter/material.dart';
 
 class GlassContainer extends StatelessWidget {

@@ -1,13 +1,13 @@
 import 'dart:math';
 
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/shared/widgets/composite/app_form_field_controller.dart';
-import 'package:efin/shared/widgets/composite/app_chip_wrap.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
-import 'package:efin/shared/widgets/composite/app_error_text.dart';
-import 'package:efin/shared/widgets/base/app_input.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
+import 'package:fintuck/shared/widgets/composite/app_chip_wrap.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/composite/app_error_text.dart';
+import 'package:fintuck/shared/widgets/base/app_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/shared/widgets/layout/app_drag_handle.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/shared/widgets/layout/app_drag_handle.dart';
 import 'package:flutter/material.dart';
 
 class ModalFormSheet extends StatelessWidget {

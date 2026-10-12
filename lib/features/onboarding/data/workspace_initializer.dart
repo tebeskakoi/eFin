@@ -1,8 +1,8 @@
-import 'package:efin/core/result/result.dart';
-import 'package:efin/data/local/daos/app_state_dao.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/features/user/data/user_repository.dart';
-import 'package:efin/features/workspaces/data/workspace_repository.dart';
+import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/daos/app_state_dao.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/features/user/data/user_repository.dart';
+import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
 
 class WorkspaceInitializer {
   WorkspaceInitializer._(

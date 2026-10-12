@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/data/local/tables/app_state_table.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/tables/app_state_table.dart';
 
 part 'app_state_dao.g.dart';
 

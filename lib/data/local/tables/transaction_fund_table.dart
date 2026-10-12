@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/tables/fund_table.dart';
-import 'package:efin/data/local/tables/transaction_table.dart';
+import 'package:fintuck/data/local/tables/fund_table.dart';
+import 'package:fintuck/data/local/tables/transaction_table.dart';
 
 @TableIndex(name: 'idx_transaction_funds_transaction_uuid', columns: {#transactionUuid})
 @TableIndex(name: 'idx_transaction_funds_fund_uuid', columns: {#fundUuid})

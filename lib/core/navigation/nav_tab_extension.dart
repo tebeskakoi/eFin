@@ -1,5 +1,5 @@
-import 'package:efin/core/navigation/nav_tab.dart';
-import 'package:efin/l10n/app_localizations.dart';
+import 'package:fintuck/core/navigation/nav_tab.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
 
 extension NavTabX on NavTab {
   String label(AppLocalizations l10n) {

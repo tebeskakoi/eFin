@@ -1,14 +1,14 @@
-import 'package:efin/core/enums/transaction_type.dart';
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/formatters/number_formatting.dart';
-import 'package:efin/data/local/models/enriched_fund.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/features/funds/presentation/widgets/fund_influence_card.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/base/app_chip.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
+import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/features/funds/presentation/widgets/fund_influence_card.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_chip.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class FundChoice extends StatelessWidget {

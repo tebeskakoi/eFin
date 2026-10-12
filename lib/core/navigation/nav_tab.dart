@@ -1,4 +1,4 @@
-import 'package:efin/core/navigation/app_route.dart';
+import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:flutter/material.dart';
 
 enum NavTab {

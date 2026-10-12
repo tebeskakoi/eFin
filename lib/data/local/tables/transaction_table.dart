@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:efin/core/enums/transaction_type.dart';
-import 'package:efin/data/local/tables/account_table.dart';
-import 'package:efin/data/local/tables/category_table.dart';
-import 'package:efin/data/local/tables/workspace_table.dart';
+import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/data/local/tables/account_table.dart';
+import 'package:fintuck/data/local/tables/category_table.dart';
+import 'package:fintuck/data/local/tables/workspace_table.dart';
 
 @TableIndex(name: 'idx_transactions_workspace_uuid', columns: {#workspaceUuid})
 @TableIndex(name: 'idx_transaction_type', columns: {#type})

@@ -1,13 +1,13 @@
-import 'package:efin/core/navigation/nav_tab.dart';
-import 'package:efin/core/navigation/nav_tab_extension.dart';
-import 'package:efin/core/theme/tokens/app_radii.dart';
-import 'package:efin/core/theme/tokens/app_sizes.dart';
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
-import 'package:efin/shared/widgets/layout/glass_container.dart';
+import 'package:fintuck/core/navigation/nav_tab.dart';
+import 'package:fintuck/core/navigation/nav_tab_extension.dart';
+import 'package:fintuck/core/theme/tokens/app_radii.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/layout/glass_container.dart';
 import 'package:flutter/material.dart';
 
 class AppBottomNav extends StatelessWidget {

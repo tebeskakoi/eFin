@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:efin/core/enums/account_type.dart';
-import 'package:efin/data/local/tables/workspace_table.dart';
+import 'package:fintuck/core/enums/account_type.dart';
+import 'package:fintuck/data/local/tables/workspace_table.dart';
 
 @TableIndex(name: 'idx_accounts_workspace_uuid', columns: {#workspaceUuid})
 @TableIndex(name: 'idx_accounts_debt_uuid', columns: {#debtUuid})

@@ -1,10 +1,10 @@
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/features/funds/data/funds_list_provider.dart';
-import 'package:efin/features/funds/presentation/sheets/fund_sheet.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/base/app_icon_button.dart';
-import 'package:efin/features/funds/presentation/widgets/funds_grid.dart';
-import 'package:efin/shared/widgets/layout/app_section_header.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/features/funds/data/funds_list_provider.dart';
+import 'package:fintuck/features/funds/presentation/sheets/fund_sheet.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
+import 'package:fintuck/features/funds/presentation/widgets/funds_grid.dart';
+import 'package:fintuck/shared/widgets/layout/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

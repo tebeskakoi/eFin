@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/tables/user_table.dart';
+import 'package:fintuck/data/local/tables/user_table.dart';
 
 @TableIndex(name: 'idx_workspaces_owber_uuid', columns: {#ownerUuid})
 class Workspaces extends Table {

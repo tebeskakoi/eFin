@@ -1,5 +1,5 @@
-import 'package:efin/core/formatters/number_formatting.dart';
-import 'package:efin/core/parsers/scaled_int_parser.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/core/parsers/scaled_int_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

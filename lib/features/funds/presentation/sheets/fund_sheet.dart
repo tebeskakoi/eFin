@@ -1,15 +1,15 @@
-import 'package:efin/core/theme/tokens/app_radii.dart';
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/core/theme/tokens/app_typography.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/core/formatters/number_formatting.dart';
-import 'package:efin/data/local/models/enriched_fund.dart';
-import 'package:efin/features/funds/presentation/sheets/create_fund_sheet.dart';
-import 'package:efin/l10n/app_localizations.dart';
-import 'package:efin/shared/widgets/base/app_text.dart';
-import 'package:efin/shared/widgets/layout/modal_form_sheet.dart';
-import 'package:efin/shared/widgets/base/app_action_button.dart';
-import 'package:efin/shared/widgets/layout/app_drag_handle.dart';
+import 'package:fintuck/core/theme/tokens/app_radii.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/formatters/number_formatting.dart';
+import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/features/funds/presentation/sheets/create_fund_sheet.dart';
+import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/layout/modal_form_sheet.dart';
+import 'package:fintuck/shared/widgets/base/app_action_button.dart';
+import 'package:fintuck/shared/widgets/layout/app_drag_handle.dart';
 import 'package:flutter/material.dart';
 
 class FundSheet extends StatelessWidget {

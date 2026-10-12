@@ -1,4 +1,4 @@
-name: efin
+name: fintuck
 description: "App for money"
 publish_to: 'none'
 version: 0.0.18
@@ -51,13 +51,13 @@ flutter:
         - asset: assets/fonts/Inter-Black.otf
 
 flutter_launcher_icons:
-  image_path: "assets/images/app_icon.png"
-  ios: true
   android: true
+  ios: true
+  image_path: "assets/images/app_icon.png"
+  remove_alpha_ios: true
   macos:
     generate: true
     image_path: "assets/images/app_icon.png"
-  remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
 

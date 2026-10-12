@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:efin/data/local/tables/workspace_table.dart';
+import 'package:fintuck/data/local/tables/workspace_table.dart';
 
 class AppState extends Table {
   IntColumn  get id                  => integer().withDefault(const Constant(1))();

@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
-import 'package:efin/core/error/app_error.dart';
-import 'package:efin/core/result/result.dart';
-import 'package:efin/data/local/daos/app_state_dao.dart';
-import 'package:efin/data/local/daos/user_dao.dart';
-import 'package:efin/data/local/daos/workspace_dao.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/data/local/database_providers.dart';
-import 'package:efin/core/repositories/base_repository.dart';
+import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/daos/app_state_dao.dart';
+import 'package:fintuck/data/local/daos/user_dao.dart';
+import 'package:fintuck/data/local/daos/workspace_dao.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 

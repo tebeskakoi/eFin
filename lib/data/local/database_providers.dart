@@ -1,4 +1,4 @@
-import 'package:efin/data/local/database.dart';
+import 'package:fintuck/data/local/database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {

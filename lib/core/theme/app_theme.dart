@@ -1,4 +1,4 @@
-import 'package:efin/core/theme/tokens/app_sizes.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 
 import 'theme_extensions.dart';
 

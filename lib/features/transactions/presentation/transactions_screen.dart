@@ -1,8 +1,8 @@
-import 'package:efin/core/theme/tokens/app_spacing.dart';
-import 'package:efin/data/local/database.dart';
-import 'package:efin/features/transactions/data/transaction_repository.dart';
-import 'package:efin/features/transactions/data/transactions_list_provider.dart';
-import 'package:efin/features/transactions/presentation/widgets/transaction_list_view.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/features/transactions/data/transaction_repository.dart';
+import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
+import 'package:fintuck/features/transactions/presentation/widgets/transaction_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

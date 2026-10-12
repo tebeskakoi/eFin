@@ -1,4 +1,4 @@
-import 'package:efin/core/error/app_error.dart';
+import 'package:fintuck/core/error/app_error.dart';
 
 sealed class Result<T> {
   const Result();

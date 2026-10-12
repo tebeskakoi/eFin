@@ -1,7 +1,7 @@
-import 'package:efin/core/theme/tokens/app_radii.dart';
-import 'package:efin/core/theme/tokens/app_sizes.dart';
-import 'package:efin/core/theme/theme_extensions.dart';
-import 'package:efin/shared/widgets/layout/glass_container.dart';
+import 'package:fintuck/core/theme/tokens/app_radii.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/shared/widgets/layout/glass_container.dart';
 import 'package:flutter/material.dart';
 
 class AppFab extends StatelessWidget {

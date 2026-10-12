@@ -1,8 +1,8 @@
-import 'package:efin/core/navigation/app_route.dart';
-import 'package:efin/features/funds/presentation/funds_screen.dart';
-import 'package:efin/features/home/presentation/home_screen.dart';
-import 'package:efin/features/transactions/presentation/transactions_screen.dart';
-import 'package:efin/core/navigation/app_shell.dart';
+import 'package:fintuck/core/navigation/app_route.dart';
+import 'package:fintuck/features/funds/presentation/funds_screen.dart';
+import 'package:fintuck/features/home/presentation/home_screen.dart';
+import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
+import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

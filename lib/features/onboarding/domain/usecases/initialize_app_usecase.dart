@@ -1,8 +1,8 @@
-import 'package:efin/core/error/app_error.dart';
-import 'package:efin/features/accounts/data/account_repository.dart';
-import 'package:efin/features/funds/data/fund_repository.dart';
-import 'package:efin/features/user/data/user_repository.dart';
-import 'package:efin/features/workspaces/data/workspace_repository.dart';
+import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/features/accounts/data/account_repository.dart';
+import 'package:fintuck/features/funds/data/fund_repository.dart';
+import 'package:fintuck/features/user/data/user_repository.dart';
+import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
 
 class InitializeAppUseCase {
   const InitializeAppUseCase({
