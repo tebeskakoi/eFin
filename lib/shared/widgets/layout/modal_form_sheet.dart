@@ -23,8 +23,8 @@ class ModalFormSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    final maxHeight = mediaQuery.size.height * 0.85;
-    final bottomInset = max(0.0, mediaQuery.viewInsets.bottom - AppSpacing.s4);
+    final maxHeight = mediaQuery.size.height * 0.9;
+    final bottomInset = max(0.0, mediaQuery.viewInsets.bottom - AppSpacing.s16);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),

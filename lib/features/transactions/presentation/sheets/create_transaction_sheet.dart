@@ -4,6 +4,7 @@ import 'package:efin/core/enums/transaction_type.dart';
 import 'package:efin/core/formatters/amount_input_formatter.dart';
 import 'package:efin/core/formatters/number_formatting.dart';
 import 'package:efin/core/parsers/scaled_int_parser.dart';
+import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/data/local/models/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
@@ -226,12 +227,17 @@ class _CreateTransactionSheetState
           );
         },
       ),
-      children: _existingFunds.map((fund) =>
-        FundShareRow(
-          fundName: fund.name,
-          controller: _percentControllers[fund.uuid]!,
+      children: [
+        Column(
+          spacing: AppSpacing.s8,
+          children: _existingFunds.map((fund) =>
+            FundShareRow(
+              fundName: fund.name,
+              controller: _percentControllers[fund.uuid]!,
+            ),
+          ).toList(),
         ),
-      ).toList(),
+      ],
     );
   }
 }

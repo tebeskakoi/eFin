@@ -3,6 +3,7 @@ import 'package:efin/core/formatters/number_formatting.dart';
 import 'package:efin/core/formatters/percent_input_formatter.dart';
 import 'package:efin/core/formatters/range_input_formatter.dart';
 import 'package:efin/core/parsers/scaled_int_parser.dart';
+import 'package:efin/core/theme/tokens/app_spacing.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
 import 'package:efin/features/funds/domain/fund_constants.dart';
@@ -224,23 +225,28 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         },
       ),
       children: [
-        if (!_isEditing)
-          FundShareRow(
-            fundName: _nameController.text.trim(),
-            controller: _percentController,
-            isHighlighted: true,
-          ),
+        Column(
+          spacing: AppSpacing.s8,
+          children: [
+            if (!_isEditing)
+              FundShareRow(
+                fundName: _nameController.text.trim(),
+                controller: _percentController,
+                isHighlighted: true,
+              ),
 
-        ..._existingFunds.map((fund) {
-          final input = _fundInputs[fund.uuid]!;
-          return FundShareRow(
-            fundName: fund.name,
-            controller: input,
-            isHighlighted: widget.editingFund != null
-                ? widget.editingFund!.uuid == fund.uuid
-                : false,
-          );
-        }),
+            ..._existingFunds.map((fund) {
+              final input = _fundInputs[fund.uuid]!;
+              return FundShareRow(
+                fundName: fund.name,
+                controller: input,
+                isHighlighted: widget.editingFund != null
+                    ? widget.editingFund!.uuid == fund.uuid
+                    : false,
+              );
+            }),
+          ],
+        ),
       ],
     );
   }

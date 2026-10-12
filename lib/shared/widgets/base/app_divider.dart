@@ -10,7 +10,7 @@ class AppDivider extends StatelessWidget {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     return Expanded(
       child: Divider(
-        height: AppSizes.dividerHeight,
+        thickness: AppSizes.dividerHeight,
         color: colors.divider,
       ),
     );

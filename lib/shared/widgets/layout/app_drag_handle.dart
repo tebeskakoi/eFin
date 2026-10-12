@@ -15,7 +15,7 @@ class AppDragHandle extends StatelessWidget {
       height: AppSizes.sheetDragHandleHeight,
       margin: EdgeInsets.only(
         top: AppSpacing.s16,
-        bottom: AppSpacing.s12,
+        bottom: AppSpacing.s24,
       ),
       decoration: BoxDecoration(
         color: colors.sheetDragHandle,

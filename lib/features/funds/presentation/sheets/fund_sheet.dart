@@ -58,7 +58,7 @@ class FundSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const AppDragHandle(),
-                const SizedBox(height: AppSpacing.s64),
+                const SizedBox(height: AppSpacing.s32),
                 Row(
                   spacing: AppSpacing.s8,
                   children: [

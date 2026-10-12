@@ -72,14 +72,15 @@ class FundChoice extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s12),
+          const SizedBox(height: AppSpacing.s4),
         ],
         if (showInfluence) ...[
+          const SizedBox(height: AppSpacing.s12),
           Column(
             spacing: AppSpacing.s4,
             children: _buildInfluenceCards(selected),
           ),
-          const SizedBox(height: AppSpacing.s12),
+          const SizedBox(height: AppSpacing.s4),
         ],
         TextButton(
           onPressed: onTapDistributeFunds,

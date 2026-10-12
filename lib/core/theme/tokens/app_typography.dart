@@ -9,7 +9,7 @@ class AppTypography {
   // ── Текст ────────────────────────────────────────────────
 
   static const TextStyle textH1 = TextStyle(
-    fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w700, fontFeatures: _textFeatures,
+    fontSize: 28, height: 32 / 28, fontWeight: FontWeight.w700, fontFeatures: _textFeatures,
   );
 
   static const TextStyle textH2 = TextStyle(
