@@ -120,9 +120,9 @@ class AppFormField extends StatelessWidget {
       for (var j = 1; j <= n; j++) {
         final cost = s1[i - 1] == s2[j - 1] ? 0 : 1;
         d[i][j] = [
-          d[i - 1][j] + 1,      // удаление
-          d[i][j - 1] + 1,      // вставка
-          d[i - 1][j - 1] + cost // замена
+          d[i - 1][j] + 1,
+          d[i][j - 1] + 1,
+          d[i - 1][j - 1] + cost
         ].reduce(min);
       }
     }

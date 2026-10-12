@@ -3,7 +3,9 @@ import 'package:efin/features/onboarding/data/onboarding_providers.dart';
 import 'package:efin/features/user/data/user_repository.dart';
 import 'package:efin/features/onboarding/data/workspace_initializer.dart';
 import 'package:efin/features/workspaces/data/workspace_repository.dart';
+import 'package:efin/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -50,6 +52,14 @@ class MyApp extends StatelessWidget {
       title: 'eFin',
       theme: AppTheme.light,
       routerConfig: appRouter,
+      locale: const Locale('ru'),
+      supportedLocales: const [Locale('ru')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
     );
   }
 }

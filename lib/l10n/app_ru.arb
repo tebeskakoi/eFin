@@ -1,0 +1,267 @@
+{
+  "@@locale": "ru",
+
+  "appTitle": "eFin",
+  "@appTitle": {
+    "description": "Название приложения. Показывается в системных диалогах и заголовке окна на десктопе"
+  },
+
+  "commonLoadError": "Не удалось загрузить. Попробуй ещё раз",
+  "@commonLoadError": {
+    "description": "Универсальное сообщение об ошибке загрузки данных. Показывается, когда запрос к БД или сети упал"
+  },
+
+  "navHome": "Главная",
+  "@navHome": {
+    "description": "Заголовок вкладки нижней навигации — главный экран"
+  },
+  "navTransactions": "Операции",
+  "@navTransactions": {
+    "description": "Заголовок вкладки нижней навигации — список операций"
+  },
+  "navFunds": "Фонды",
+  "@navFunds": {
+    "description": "Заголовок вкладки нижней навигации — список фондов"
+  },
+
+  "homeTotalBalanceLabel": "Общий баланс",
+  "@homeTotalBalanceLabel": {
+    "description": "Подпись под суммой общего баланса на главном экране"
+  },
+  "homeLastTransactionsTitle": "Последние операции",
+  "@homeLastTransactionsTitle": {
+    "description": "Заголовок секции с последними операциями на главном экране"
+  },
+
+  "fundsActiveListTitle": "Активные фонды",
+  "@fundsActiveListTitle": {
+    "description": "Заголовок секции со списком активных фондов на экране фондов"
+  },
+
+  "fundFormCreateTitle": "Новый фонд",
+  "@fundFormCreateTitle": {
+    "description": "Заголовок формы создания фонда в bottom sheet"
+  },
+  "fundFormEditTitle": "Редактирование фонда",
+  "@fundFormEditTitle": {
+    "description": "Заголовок формы редактирования существующего фонда"
+  },
+  "fundFormNameLabel": "Название",
+  "@fundFormNameLabel": {
+    "description": "Заголовок поля ввода названия фонда"
+  },
+  "fundFormNameHint": "Например, Отпуск",
+  "@fundFormNameHint": {
+    "description": "Подсказка в поле названия фонда. Показывается, когда поле пустое"
+  },
+  "fundFormPercentLabel": "Доля",
+  "@fundFormPercentLabel": {
+    "description": "Заголовок поля ввода доли фонда (процента от дохода)"
+  },
+  "fundFormPercentDescription": "Часть дохода, которая идёт сюда. Поставь 0, если копишь на конкретную цель",
+  "@fundFormPercentDescription": {
+    "description": "Пояснение под полем доли фонда. Объясняет, что такое доля и что значит 0"
+  },
+  "fundFormPercentHint": "0,00",
+  "@fundFormPercentHint": {
+    "description": "Подсказка в поле доли фонда. Показывается, когда поле пустое"
+  },
+  "fundFormPercentSuffix": "%",
+  "@fundFormPercentSuffix": {
+    "description": "Суффикс после поля доли фонда — знак процента"
+  },
+  "fundFormNextButton": "Продолжить",
+  "@fundFormNextButton": {
+    "description": "Кнопка перехода на следующий шаг формы фонда, если сумма долей не сходится"
+  },
+  "fundFormCreateButton": "Создать",
+  "@fundFormCreateButton": {
+    "description": "Кнопка создания фонда, если сумма долей уже сходится"
+  },
+  "fundFormSaveButton": "Сохранить",
+  "@fundFormSaveButton": {
+    "description": "Кнопка сохранения при редактировании фонда"
+  },
+
+  "fundRedistributionTitle": "Распределение долей",
+  "@fundRedistributionTitle": {
+    "description": "Заголовок шага редактирования долей всех фондов"
+  },
+  "fundRedistributionDescription": "Сумма долей всех фондов — ровно 100%",
+  "@fundRedistributionDescription": {
+    "description": "Пояснение на шаге редактирования долей — напоминание про 100%"
+  },
+  "fundRedistributionCreateButton": "Создать фонд",
+  "@fundRedistributionCreateButton": {
+    "description": "Кнопка создания фонда на шаге редактирования долей"
+  },
+  "fundRedistributionSaveButton": "Сохранить",
+  "@fundRedistributionSaveButton": {
+    "description": "Кнопка сохранения на шаге редактирования долей при редактировании фонда"
+  },
+
+  "fundSheetEditButton": "Редактировать",
+  "@fundSheetEditButton": {
+    "description": "Кнопка открытия формы редактирования в bottom sheet фонда"
+  },
+
+  "fundChoiceLabel": "Фонд",
+  "@fundChoiceLabel": {
+    "description": "Заголовок блока выбора фонда в форме создания операции"
+  },
+  "fundChoiceAllLabel": "Все",
+  "@fundChoiceAllLabel": {
+    "description": "Чипс «Все фонды» в блоке выбора фонда при создании дохода"
+  },
+  "fundChoiceDistributeButton": "Распределить по фондам",
+  "@fundChoiceDistributeButton": {
+    "description": "Кнопка перехода к шагу ручного распределения по фондам"
+  },
+
+  "fundNameEmptyError": "Придумай название для фонда",
+  "@fundNameEmptyError": {
+    "description": "Ошибка под полем названия фонда, когда поле пустое"
+  },
+  "fundNameTooLongError": "Слишком длинное имя — не больше {count} символов",
+  "@fundNameTooLongError": {
+    "description": "Ошибка под полем названия фонда, когда превышена максимальная длина",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "fundPercentRangeError": "Доля должна быть от {minPercent}% до {maxPercent}%",
+  "@fundPercentRangeError": {
+    "description": "Ошибка под полем доли фонда, когда значение вышло за допустимый диапазон",
+    "placeholders": {
+      "minPercent": { "type": "String" },
+      "maxPercent": { "type": "String" }
+    }
+  },
+
+  "transactionFormCreateTitle": "Новая операция",
+  "@transactionFormCreateTitle": {
+    "description": "Заголовок формы создания операции в bottom sheet"
+  },
+  "transactionFormCreateButton": "Создать",
+  "@transactionFormCreateButton": {
+    "description": "Кнопка создания операции"
+  },
+  "transactionFormTypeExpense": "Расход",
+  "@transactionFormTypeExpense": {
+    "description": "Сегмент «Расход» в переключателе типа операции"
+  },
+  "transactionFormTypeIncome": "Доход",
+  "@transactionFormTypeIncome": {
+    "description": "Сегмент «Доход» в переключателе типа операции"
+  },
+  "transactionFormAmountLabel": "Сумма",
+  "@transactionFormAmountLabel": {
+    "description": "Заголовок поля ввода суммы операции"
+  },
+  "transactionFormAmountHint": "0,00",
+  "@transactionFormAmountHint": {
+    "description": "Подсказка в поле суммы операции"
+  },
+  "transactionFormCounterpartyLabel": "Контрагент",
+  "@transactionFormCounterpartyLabel": {
+    "description": "Заголовок поля ввода контрагента (с кем была операция)"
+  },
+  "transactionFormCounterpartyDescription": "С кем была операция — организация, магазин или человек",
+  "@transactionFormCounterpartyDescription": {
+    "description": "Пояснение под полем контрагента. Объясняет, что сюда вписывать"
+  },
+  "transactionFormCounterpartyHint": "Например, Пятёрочка",
+  "@transactionFormCounterpartyHint": {
+    "description": "Подсказка в поле контрагента. Показывается, когда поле пустое"
+  },
+  "transactionFormCategoryLabel": "Категория",
+  "@transactionFormCategoryLabel": {
+    "description": "Заголовок поля ввода категории операции"
+  },
+  "transactionFormCategoryHint": "Например, Продукты",
+  "@transactionFormCategoryHint": {
+    "description": "Подсказка в поле категории. Показывается, когда поле пустое"
+  },
+
+  "transactionDistributeTitle": "Распределение по фондам",
+  "@transactionDistributeTitle": {
+    "description": "Заголовок шага ручного распределения операции по фондам"
+  },
+  "transactionDistributeDescription": "Раздели операцию между фондами. Главное — сумма долей ровно 100%",
+  "@transactionDistributeDescription": {
+    "description": "Пояснение на шаге распределения операции по фондам"
+  },
+  "transactionDistributeSaveButton": "Сохранить",
+  "@transactionDistributeSaveButton": {
+    "description": "Кнопка сохранения распределения по фондам"
+  },
+
+  "transactionFabCreateSemantic": "Создать операцию",
+  "@transactionFabCreateSemantic": {
+    "description": "Семантическое описание FAB-кнопки создания операции для screen reader"
+  },
+
+  "transactionAmountTooSmallError": "Сумма должна быть больше {amount}",
+  "@transactionAmountTooSmallError": {
+    "description": "Ошибка под полем суммы, когда она меньше минимально допустимой",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "transactionAmountTooLargeError": "Сумма не может быть больше {amount}",
+  "@transactionAmountTooLargeError": {
+    "description": "Ошибка под полем суммы, когда она превышает максимум",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "transactionCounterpartyEmptyError": "Укажи контрагента",
+  "@transactionCounterpartyEmptyError": {
+    "description": "Ошибка под полем контрагента, когда поле пустое"
+  },
+  "transactionCounterpartyTooLongError": "Слишком длинное имя — не больше {count} символов",
+  "@transactionCounterpartyTooLongError": {
+    "description": "Ошибка под полем контрагента, когда превышена максимальная длина",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "transactionCategoryEmptyError": "Выбери или введи категорию",
+  "@transactionCategoryEmptyError": {
+    "description": "Ошибка под полем категории, когда поле пустое"
+  },
+
+  "transactionRowCounterpartyDefault": "Без контрагента",
+  "@transactionRowCounterpartyDefault": {
+    "description": "Значение по умолчанию в строке операции, если контрагент не указан"
+  },
+  "transactionRowFundDefault": "Без фонда",
+  "@transactionRowFundDefault": {
+    "description": "Значение по умолчанию в строке операции, если фонд не указан"
+  },
+  "transactionRowManyFundsSuffix": "и др.",
+  "@transactionRowManyFundsSuffix": {
+    "description": "Суффикс в строке операции, если фондов больше одного. Пример: «Продукты и др.»"
+  },
+  "transactionRowCategoryDefault": "Без категории",
+  "@transactionRowCategoryDefault": {
+    "description": "Значение по умолчанию в строке операции, если категория не указана"
+  },
+
+  "categoryNameTooLongError": "Слишком длинное имя — не больше {count} символов",
+  "@categoryNameTooLongError": {
+    "description": "Ошибка под полем названия категории, когда превышена максимальная длина",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "dateTimeFieldHourHint": "Часы",
+  "@dateTimeFieldHourHint": {
+    "description": "Подсказка в поле ввода часов в виджете выбора даты и времени"
+  },
+  "dateTimeFieldMinuteHint": "Минуты",
+  "@dateTimeFieldMinuteHint": {
+    "description": "Подсказка в поле ввода минут в виджете выбора даты и времени"
+  }
+}

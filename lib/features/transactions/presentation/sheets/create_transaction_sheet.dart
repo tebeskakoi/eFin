@@ -99,8 +99,8 @@ class _CreateTransactionSheetState
       transactionType: type,
       amount: amount,
       divisionByFunds: divisionByFunds,
-      counterparty: counterparty.isNotEmpty ? counterparty : 'Неизвестно',
-      category: category.isNotEmpty ? category : 'Неизвестно',
+      counterparty: counterparty,
+      category: category,
       date: txDateTime,
     );
     if (result.isFailure) return debugPrint(result.errorOrNull.toString());
