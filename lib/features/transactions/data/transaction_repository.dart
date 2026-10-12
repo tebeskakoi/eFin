@@ -110,6 +110,8 @@ class TransactionRepository extends BaseRepository {
           ? amount - distributed
           : (amount * percent / FundConstants.totalPercent).round();
 
+      if (fundAmount == 0) continue;
+
       transactionFunds.add(TransactionFundsCompanion.insert(
         uuid: const Uuid().v4(),
         transactionUuid: newTransaction.uuid.value,

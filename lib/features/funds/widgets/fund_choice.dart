@@ -21,7 +21,7 @@ class FundChoice extends StatelessWidget {
     required this.onTapDistributeFunds,
     this.funds = const [],
     this.selectedFund,
-    this.distributionFunds = const [],
+    this.distributionFunds = const {},
   });
 
   final TransactionType transactionType;
@@ -30,7 +30,7 @@ class FundChoice extends StatelessWidget {
   final VoidCallback onTapDistributeFunds;
   final List<EnrichedFund> funds;
   final Fund? selectedFund;
-  final List<EnrichedFund> distributionFunds;
+  final Map<String, int> distributionFunds;
 
   @override
   Widget build(BuildContext context) {
@@ -99,13 +99,13 @@ class FundChoice extends StatelessWidget {
   List<Widget> _buildInfluenceCards(Fund? selected) {    
     if (distributionFunds.isNotEmpty) {
       return [
-        for (final fund in distributionFunds)
-          if (fund.distributionPercent != 0)
+        for (final fund in distributionFunds.entries)
+          if (fund.value != 0)
             FundInfluenceCard(
-              key: ValueKey('dist-${fund.uuid}'),
-              fundName: fund.name,
-              influenceAmount: (amount / _fullPercent * fund.distributionPercent).round(),
-              influencePercent: fund.distributionPercent,
+              key: ValueKey('dist-${fund.key}'),
+              fundName: funds.where((f) => f.uuid == fund.key).first.name,
+              influenceAmount: (amount / _fullPercent * fund.value).round(),
+              influencePercent: fund.value,
               transactionType: transactionType
             ),
       ];

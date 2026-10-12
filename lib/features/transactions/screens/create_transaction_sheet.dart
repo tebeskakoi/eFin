@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:efin/core/enums/transaction_type.dart';
-import 'package:efin/core/error/app_error.dart';
 import 'package:efin/core/utils/formatters/amount_input_formatter.dart';
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
@@ -10,11 +9,13 @@ import 'package:efin/core/utils/parsers/string_to_scaled_int.dart';
 import 'package:efin/data/enricheds/enriched_fund.dart';
 import 'package:efin/data/local/database.dart';
 import 'package:efin/features/funds/data/fund_repository.dart';
+import 'package:efin/features/funds/fund_constants.dart';
 import 'package:efin/features/transactions/data/category_repository.dart';
-import 'package:efin/features/transactions/data/total_balance_provider.dart';
 import 'package:efin/features/transactions/data/transaction_repository.dart';
-import 'package:efin/features/transactions/data/transactions_list_provider.dart';
+import 'package:efin/features/transactions/transaction_constants.dart';
 import 'package:efin/shared/widgets/app_form_field_controller.dart';
+import 'package:efin/shared/widgets/base/app_button.dart';
+import 'package:efin/shared/widgets/base/app_text.dart';
 import 'package:efin/shared/widgets/controls/app_form_field.dart';
 import 'package:efin/shared/widgets/controls/app_segmented_control.dart';
 import 'package:efin/shared/widgets/controls/app_date_time_field.dart';
@@ -24,7 +25,7 @@ import 'package:efin/shared/widgets/base/modal_form_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum CreateTransactionViews {incomeAndExpenses, distributeFunds}
+enum _Step {main, distribution}
 
 class CreateTransactionSheet extends ConsumerStatefulWidget {
   const CreateTransactionSheet({super.key});
@@ -36,197 +37,101 @@ class CreateTransactionSheet extends ConsumerStatefulWidget {
 
 class _CreateTransactionSheetState
     extends ConsumerState<CreateTransactionSheet> {
-  static const _maxPercent = 100 * 100;
-
   final _amountController = AppFormFieldController();
-  final _amountFocus = FocusNode();
-  List<EnrichedFund>? _funds;
-  List<Category>? _categories;
-  final List<EnrichedFund> _destributionFunds = [];
-  Fund? _selectedFund;
-  CreateTransactionViews _currentView = CreateTransactionViews.incomeAndExpenses;
+  final _counterpartyController = AppFormFieldController();
+  final _categoryController = AppFormFieldController();
+  final _percentControllers = <String, AppFormFieldController>{};
 
   TransactionType _type = TransactionType.expense;
-  final Map<String, _ExistingFundPercentInput> _existingFundInputs = {};
-  final _percentController = AppFormFieldController();
-  final _counterpartyController = AppFormFieldController();
-  final _categoriesInputController = AppFormFieldController();
-  final _percentFocus = FocusNode();
-  DateTime? _dateTimeTransaction;
+  Fund? _selectedFund;
+  DateTime? _date;
+  _Step _step = _Step.main;
+
+  List<EnrichedFund> _existingFunds = [];
+  List<Category> _existingCategories = [];
+  final Map<String, int> _destributionFunds = {};
 
   @override
   void initState() {
     super.initState();
-    _amountFocus.addListener(_onAmountFocusChange);
-    _percentController.addListener(_onPercentChanged);
-    _percentFocus.addListener(_onPercentFocusChanged);
-    _amountController.addListener(() => setState(() => {}));
     unawaited(_getFundsAndCategories());
   }
 
   @override
   void dispose() {
-    _percentController.removeListener(_onPercentChanged);
-    _percentController.dispose();
-    _amountFocus.removeListener(_onAmountFocusChange);
-    _amountFocus.dispose();
-    _amountController.dispose();
-    _percentFocus.removeListener(_onPercentFocusChanged);
-    _percentFocus.dispose();
-
-    _disposeExistingFundInputs();
-
+    for (final controller in _percentControllers.values) {
+      controller.dispose();
+    }
+    _percentControllers.clear();
     super.dispose();
   }
 
-  void _onPercentFocusChanged() {
-    if (!_percentFocus.hasFocus) {
-      _formatAndSet(_percentController);
+  Future<void> _getFundsAndCategories() async {
+    final fundRepo = ref.read(fundRepositoryProvider);
+    final categoryRepo = ref.read(categoryRepositoryProvider);
+
+    final fundsResult = await fundRepo.getAll(includeBalance: true);
+    final categoriesResult = await categoryRepo.getAll(limit: 500);
+
+    if (fundsResult.isFailure) debugPrint(fundsResult.errorOrNull.toString());
+    if (categoriesResult.isFailure) debugPrint(categoriesResult.errorOrNull.toString());
+
+    _existingFunds = fundsResult.getOrElse((_) => []);
+    _existingCategories = categoriesResult.getOrElse((_) => [])..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+
+    for (final fund in _existingFunds) {
+      _percentControllers[fund.uuid] = AppFormFieldController();
     }
-  }
 
-  void _disposeExistingFundInputs() {
-    for (final input in _existingFundInputs.values) {
-      input.dispose();
-    }
-
-    _existingFundInputs.clear();
-  }
-
-  void _formatAndSet(TextEditingController controller) {
-    final parsed = _parsePercent(controller.text);
-    if (parsed == null || parsed < 0 || parsed > 10000) return;
-    final formatted = IntFormatting.format(parsed, useGrouping: false);
-    controller.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
-  void _onPercentChanged() {
     if (mounted) setState(() {});
   }
 
-  int? _parsePercent(String text) {
-    return text.toScaledInt(emptyValue: 0);
-  }
-
-  Future<void> _getFundsAndCategories() async {
-    final repo = ref.read(fundRepositoryProvider);
-
-    final result = await repo.getAll(includeBalance: true);
-    if (!mounted) return;
-    setState(() => _funds = result.getOrElse((_) => []));
-
-    for (final fund in _funds!) {
-      _existingFundInputs[fund.uuid] = _ExistingFundPercentInput(
-        onChanged: _onPercentChanged,
-      );
-    }
-
-    final repoCat = ref.read(categoryRepositoryProvider);
-    final resultCat = await repoCat.getAll(limit: 5);
-    if (!mounted) return;
-    setState(() => _categories = resultCat.getOrElse((_) => []));
-  }
-
-  void _onAmountFocusChange() {
-    if (!_amountFocus.hasFocus) {
-      _formatAmountOnBlur();
-    }
-  }
-
-  void _formatAmountOnBlur() {
-    final parsed = _parseAmount(_amountController.text);
-    if (parsed == null) return;
-
-    final formatted = _formatAmount(parsed);
-    _amountController.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
-  int? _parseAmount(String text) {
-    return text.toScaledInt(emptyValue: 0);
-  }
-
-  String _formatAmount(int value) => IntFormatting.format(value, useGrouping: false);
-
   Future<void> _onCreate() async {
-    final amount = _parseAmount(_amountController.text);
-    if (amount == null || amount < 1) {
-      _amountController.errorText = InvalidTransactionAmount().message;
-      return;
-    }
-    if (_counterpartyController.text.isEmpty) {
-      _counterpartyController.errorText = EmptyTransactionCounterparty().message;
-      return;
-    }
-    if (_selectedFund == null && _type != TransactionType.income && _destributionFunds.isEmpty) return;
+    final type = _type;
+    final amount = _amountController.text.toScaledInt() ?? 0;
+    final counterparty = _counterpartyController.text;
+    final divisionByFunds = _selectedFund != null
+        ? {_selectedFund!.uuid: FundConstants.totalPercent}
+        : _destributionFunds;
+    final category = _categoryController.text;
+    final txDateTime = _date;
 
-    final Map<String, int> divisionByFunds = {};
-    if (_selectedFund != null) {
-      divisionByFunds.addAll({_selectedFund!.uuid: 10000});
-    } else if (_destributionFunds.isEmpty) {
-      if (_funds == null) return;
-      for (final fund in _funds!) {
-        if (fund.distributionPercent > 0) {
-          divisionByFunds.addAll({fund.uuid: fund.distributionPercent});
-        }
-      }
-    } else {
-      for (final fund in _destributionFunds) {
-        if (fund.distributionPercent > 0) {
-          divisionByFunds.addAll({fund.uuid: fund.distributionPercent});
-        }
-      }
-    }
-
-    final error = await ref
-        .read(transactionRepositoryProvider)
-        .create(
-          transactionType: _type,
-          amount: amount,
-          divisionByFunds: divisionByFunds,
-          date: _dateTimeTransaction ?? DateTime.now(),
-          counterparty: _counterpartyController.text,
-          category: _categoriesInputController.text.isEmpty ? null : _categoriesInputController.text,
-        );
+    final repo = ref.read(transactionRepositoryProvider);
+    final result = await repo.create(
+      transactionType: type,
+      amount: amount,
+      divisionByFunds: divisionByFunds,
+      counterparty: counterparty.isNotEmpty ? counterparty : 'Неизвестно',
+      category: category.isNotEmpty ? category : 'Неизвестно',
+      date: txDateTime,
+    );
+    if (result.isFailure) return debugPrint(result.errorOrNull.toString());
 
     if (!mounted) return;
-
-    if (error.errorOrNull is InvalidTransactionAmount) {
-      _amountController.errorText = error.errorOrNull!.message;
-      return;
-    }
-    if (error.errorOrNull is TransactionAmountTooLarge) {
-      _amountController.errorText = error.errorOrNull!.message;
-      return;
-    }
-    if (error.isFailure) return;
-
-    ref.invalidate(totalBalanceProvider);
-    ref.invalidate(transactionsListProvider);
     Navigator.of(context).pop();
   }
 
   Future<void> _onSave() async {
     _destributionFunds.clear();
-    for (final fund in _funds!) {
-      final input = _existingFundInputs[fund.uuid]!;
-      final parsed = _parsePercent(input.controller.text);
-      if (parsed == null) return;
-      _destributionFunds.add(EnrichedFund(fund.copyWith(distributionPercent: parsed)));
+    _selectedFund = null;
+    for (final fund in _existingFunds) {
+      final parsed = _percentControllers[fund.uuid]?.text.toScaledInt() ?? 0;
+      if (parsed == 0) continue;
+      _destributionFunds[fund.uuid] = parsed;
     }
+    setState(() => _step = _Step.main);
+  }
 
-    setState(() => _currentView = CreateTransactionViews.incomeAndExpenses);
+  bool get _canCreate {
+    final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
+    final hasDestination = _selectedFund != null || _destributionFunds.isNotEmpty;
+    return hasAmount && hasDestination;
   }
 
   @override
   Widget build(BuildContext context) {
     return ModalFormSheet(
-      child: _currentView == CreateTransactionViews.incomeAndExpenses
+      child: _step == _Step.main
           ? KeyedSubtree(
             key: const ValueKey('view-income-expenses'),
             child: _buildIncomeAndExpenses(),
@@ -243,13 +148,13 @@ class _CreateTransactionSheetState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Создание операции', style: AppTypography.textH1),
+        AppText('Создание операции', style: AppTypography.textH1),
         const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s4,
+              spacing: AppSpacing.s16,
               children: [
                 AppSegmentedControl(
                   segments: const {
@@ -264,124 +169,100 @@ class _CreateTransactionSheetState
                   controller: _amountController,
                   hintText: 'Введите число',
                   suffixText: '₽',
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [AmountInputFormatter()],
+                  lostFocusFormatter: (s) => IntFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
                 ),
                 AppFormField(
                   label: 'Контрагент',
                   description: 'В чью пользу был совершён расход. Это может быть организация или человек',
                   controller: _counterpartyController,
                   hintText: 'Введите текст',
+                  maxLength: TransactionConstants.maxCounterpartyLength,
                 ),
-                FundChoice(
-                  onChoice: (fund) => setState(() => _selectedFund = fund),
-                  transactionType: _type,
-                  amount: _parseAmount(_amountController.text) ?? 0,
-                  onTapDistributeFunds: () => setState(() => _currentView = CreateTransactionViews.distributeFunds),
-                  funds: _funds ?? [],
-                  selectedFund: _selectedFund,
-                  distributionFunds: _destributionFunds,
+                ListenableBuilder(
+                  listenable: Listenable.merge([_amountController]),
+                  builder: (_, _) {
+                    return FundChoice(
+                      transactionType: _type,
+                      amount: _amountController.text.toScaledInt() ?? 0,
+                      onChoice: (fund) => setState(() => _selectedFund = fund),
+                      onTapDistributeFunds: () => setState(() => _step = _Step.distribution),
+                      funds: _existingFunds,
+                      selectedFund: _selectedFund,
+                      distributionFunds: _destributionFunds,
+                    );
+                  }
                 ),
                 AppFormField(
                   label: 'Категория',
                   hintText: 'Введите текст',
-                  maxLines: 1,
-                  maxLength: 50,
-                  controller: _categoriesInputController,
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-                  fastInputChips: (_categories ?? []).map((c) => c.name).toList(),
+                  maxLength: TransactionConstants.maxCategoryLength,
+                  controller: _categoryController,
+                  fastInputChips: _existingCategories.map((c) => c.name).toList(),
                 ),
-                AppDateTimeField(onDateChanged: (dateTime) => _dateTimeTransaction = dateTime),
+                AppDateTimeField(onDateChanged: (dateTime) => _date = dateTime),
               ],
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.s4),
-        ElevatedButton(onPressed: _onCreate, child: const Text('Создать')),
+        const SizedBox(height: AppSpacing.s32),
+        ListenableBuilder(
+          listenable: _amountController,
+          builder: (_, _) => AppButton(
+            'Создать',
+            _canCreate ? _onCreate : null,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildDistributeFunds() {
-    int sum = _parsePercent(_percentController.text) ?? 0;
-    for (final fund in _funds!) {
-      final input = _existingFundInputs[fund.uuid]!;
-      final parsed = _parsePercent(input.controller.text);
-      if (parsed != null) sum += parsed;
-    }
-    final sumValid = sum == _maxPercent;
+    final buttonListenables = <Listenable>[..._percentControllers.values];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Деление по фондам', style: AppTypography.textH1),
-        Text(
-          'Здесь ты можешь поделить операцию по фондам на своё усмотрение. Не забывай, что сумма процентов всегда должна равняться 100,00%!',
-          style: AppTypography.textBody,
+        AppText('Деление по фондам', style: AppTypography.textH1),
+        AppText(
+          'Здесь ты можешь поделить операцию по фондам на своё усмотрение. '
+          'Не забывай, что сумма процентов всегда должна равняться 100,00%!',
+          overflow: TextOverflow.clip,
         ),
         const SizedBox(height: AppSpacing.s12),
         Flexible(
           child: SingleChildScrollView(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s4,
-              children: [
-                ..._funds!.map((fund) {
-                  final input = _existingFundInputs[fund.uuid]!;
-                  return FundShareRow(
-                    fundName: fund.name,
-                    controller: input.controller,
-                  );
-                }),
-              ],
+              spacing: AppSpacing.s16,
+              children: _existingFunds.map((fund) =>
+                FundShareRow(
+                  fundName: fund.name,
+                  controller: _percentControllers[fund.uuid]!,
+                ),
+              ).toList(),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.s4),
-        ElevatedButton(
-          onPressed: sumValid ? _onSave : null,
-          child: const Text('Сохранить'),
+        const SizedBox(height: AppSpacing.s32),
+        ListenableBuilder(
+          listenable: Listenable.merge(buttonListenables),
+          builder: (_, _) {
+            final sum = buttonListenables.fold<int>(
+              0,
+              (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
+            );
+
+            return AppButton(
+              'Сохранить',
+              sum == FundConstants.maxPercent ? _onSave : null,
+            );
+          },
         ),
       ],
     );
-  }
-}
-
-class _ExistingFundPercentInput {
-  _ExistingFundPercentInput({
-    required this.onChanged,
-  }) : controller = AppFormFieldController(),
-       focusNode = FocusNode() {
-         controller.addListener(onChanged);
-         focusNode.addListener(_formatOnFocusLoss);
-       }
-
-  final VoidCallback onChanged;
-  final AppFormFieldController controller;
-  final FocusNode focusNode;
-
-  void _formatOnFocusLoss() {
-    if (focusNode.hasFocus) return;
-
-    final value = controller.text.toScaledInt(emptyValue: 0);
-    if (value == null || value < 0 || value > 10000) return;
-
-    final formatted = IntFormatting.format(value, useGrouping: false);
-    controller.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
-  void dispose() {
-    controller.removeListener(onChanged);
-    controller.dispose();
-    focusNode.removeListener(_formatOnFocusLoss);
-    focusNode.dispose();
   }
 }

@@ -31,11 +31,11 @@ class CreateFundSheet extends ConsumerStatefulWidget {
 class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   final _nameController = AppFormFieldController();
   final _percentController = AppFormFieldController();
+  final Map<String, AppFormFieldController> _fundInputs = {};
 
   _CreateFundSheetStep _step = _CreateFundSheetStep.form;
   int? _originalPercent;
   List<Fund> _existingFunds = [];
-  final Map<String, AppFormFieldController> _fundInputs = {};
 
   bool get _isEditing => widget.editingFund != null;
   String get _name => _nameController.text.trim();
@@ -260,10 +260,10 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
         const SizedBox(height: AppSpacing.s32),
         ListenableBuilder(
           listenable: Listenable.merge(buttonListenables),
-          builder: (context, _) {
+          builder: (_, _) {
             final sum = buttonListenables.fold<int>(
               0,
-              (acc, c) => acc + ((c as TextEditingController).text.toScaledInt() ?? 0),
+              (acc, c) => acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
             );
 
             return AppButton(

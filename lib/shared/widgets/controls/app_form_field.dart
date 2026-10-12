@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:efin/core/theme/app_spacing.dart';
 import 'package:efin/core/theme/app_typography.dart';
 import 'package:efin/core/theme/theme_extensions.dart';
@@ -87,7 +89,7 @@ class AppFormField extends StatelessWidget {
             if (fastInputChips.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.s12),
               AppChipWrap(
-                chipNames: fastInputChips,
+                chipNames: _sortChipsByLevenshtein(controller.text, fastInputChips).take(5).toList(),
                 onSelected: (name) {
                   final value = name ?? '';
                   controller.text = value;
@@ -100,5 +102,41 @@ class AppFormField extends StatelessWidget {
         );
       },
     );
+  }
+
+  int _levenshteinDistance(String s1, String s2) {
+    final m = s1.length;
+    final n = s2.length;
+    final d = List.generate(m + 1, (i) => List.filled(n + 1, 0));
+
+    for (var i = 0; i <= m; i++) {
+      d[i][0] = i;
+    }
+    for (var j = 0; j <= n; j++) {
+      d[0][j] = j;
+    }
+
+    for (var i = 1; i <= m; i++) {
+      for (var j = 1; j <= n; j++) {
+        final cost = s1[i - 1] == s2[j - 1] ? 0 : 1;
+        d[i][j] = [
+          d[i - 1][j] + 1,      // удаление
+          d[i][j - 1] + 1,      // вставка
+          d[i - 1][j - 1] + cost // замена
+        ].reduce(min);
+      }
+    }
+    return d[m][n];
+  }
+
+  List<String> _sortChipsByLevenshtein(String query, List<String> chips) {
+    if (query.isEmpty) return chips;
+    final lowerQuery = query.toLowerCase();
+
+    return chips.toList()..sort((a, b) {
+      final scoreA = _levenshteinDistance(lowerQuery, a.toLowerCase());
+      final scoreB = _levenshteinDistance(lowerQuery, b.toLowerCase());
+      return scoreA.compareTo(scoreB);
+    });
   }
 }
