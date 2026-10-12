@@ -13,11 +13,13 @@ class TransactionListView extends StatelessWidget {
     required this.transactions,
     this.showDateDividers = false,
     this.onDelete,
+    this.padding,
   });
 
   final List<EnrichedTransaction> transactions;
   final bool showDateDividers;
   final void Function(EnrichedTransaction)? onDelete;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class TransactionListView extends StatelessWidget {
           ? null
           : const NeverScrollableScrollPhysics(),
       itemCount: transactions.length,
+      padding: padding,
       itemBuilder: (context, index) {
         final current = transactions[index];
         final isLast = index == transactions.length - 1;
