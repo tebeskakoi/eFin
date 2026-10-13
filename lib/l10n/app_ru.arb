@@ -300,5 +300,10 @@
   "dateTimeFieldMinuteHint": "Минуты",
   "@dateTimeFieldMinuteHint": {
     "description": "Подсказка в поле ввода минут в виджете выбора даты и времени"
+  },
+
+  "userNameDefault": "Пользователь",
+  "@userNameDefault": {
+    "description": "Имя пользователя по умолчанию"
   }
 }

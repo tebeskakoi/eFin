@@ -15,6 +15,7 @@ class AppSizes {
   static const double sheetDragHandleHeight = 4;
   static const double sheetDragHandleWidth = 160;
 
+  static const double smallIconSize = 16;
   static const double mediumIconSize = 24;
   static const double largeIconSize = 32;
 
