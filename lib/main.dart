@@ -3,7 +3,9 @@ import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
 import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
 import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
+import 'package:fintuck/firebase_options.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,7 @@ import 'core/theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ru_RU', null);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final container = ProviderContainer();
   final l10n = lookupAppLocalizations(const Locale('ru'));
