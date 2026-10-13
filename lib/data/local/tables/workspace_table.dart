@@ -10,6 +10,7 @@ class Workspaces extends Table {
   TextColumn get iconCode => text().nullable()();
   TextColumn get currencyCode => text().withDefault(const Constant('RUB'))();
   BoolColumn get allowMembers => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get archivedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();

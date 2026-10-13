@@ -12,9 +12,9 @@ class Users extends Table {
       text().withDefault(const Constant('D MMMM YYYY'))();
   TextColumn get timeFormat => textEnum<UserTimeFormat>()();
   TextColumn get firstDayOfWeek => textEnum<UserFirstDayOfWeek>()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {uuid};

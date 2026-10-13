@@ -87,6 +87,21 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
         .isNotEmpty;
   }
 
-  Future<void> deleteByUuid(String uuid) =>
-      (delete(transactions)..where((t) => t.uuid.equals(uuid))).go();
+  Future<void> softDeleteByUuid(String uuid) async {
+    final now = DateTime.now();
+
+    await batch((b) {
+      b.update(
+        transactions,
+        TransactionsCompanion(deletedAt: Value(now)),
+        where: (t) => t.uuid.equals(uuid),
+      );
+
+      b.update(
+        transactionFunds,
+        TransactionFundsCompanion(deletedAt: Value(now)),
+        where: (t) => t.transactionUuid.equals(uuid),
+      );
+    });
+  }
 }

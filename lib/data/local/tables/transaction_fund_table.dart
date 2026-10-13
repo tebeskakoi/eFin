@@ -14,6 +14,7 @@ class TransactionFunds extends Table {
   TextColumn get fundUuid =>
       text().references(Funds, #uuid, onDelete: KeyAction.restrict)();
   IntColumn get amount => integer()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

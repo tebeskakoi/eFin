@@ -315,7 +315,7 @@ class TransactionRepository extends BaseRepository {
     }
 
     return await safeWrite(
-      () async => Success(await _transactionDao.deleteByUuid(uuid)),
+      () async => Success(await _transactionDao.softDeleteByUuid(uuid)),
     );
   }
 }

@@ -52,6 +52,7 @@ class Transactions extends Table {
   )();
   BoolColumn get isExcludedFromStats =>
       boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
