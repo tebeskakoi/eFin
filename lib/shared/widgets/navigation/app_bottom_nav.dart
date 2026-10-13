@@ -27,7 +27,7 @@ class AppBottomNav extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return GlassContainer(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
       child: SizedBox(
         height: AppSizes.appBottomNavHeight,
         child: LayoutBuilder(

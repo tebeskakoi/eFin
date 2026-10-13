@@ -2,6 +2,7 @@ import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:fintuck/features/funds/presentation/funds_screen.dart';
 import 'package:fintuck/features/home/presentation/home_screen.dart';
+import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +38,14 @@ final appRouter = GoRouter(
             GoRoute(
               path: AppRoute.funds.path,
               builder: (_, _) => const FundsScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoute.profile.path,
+              builder: (_, _) => const ProfileScreen(),
             ),
           ],
         ),

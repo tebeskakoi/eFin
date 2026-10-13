@@ -7,6 +7,7 @@ extension NavTabX on NavTab {
       NavTab.home => l10n.navHome,
       NavTab.transactions => l10n.navTransactions,
       NavTab.funds => l10n.navFunds,
+      NavTab.profile => l10n.navProfile,
     };
   }
 }

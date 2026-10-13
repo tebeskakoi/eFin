@@ -23,6 +23,10 @@
   "@navFunds": {
     "description": "Заголовок вкладки нижней навигации — список фондов"
   },
+  "navProfile": "Профиль",
+  "@navProfile": {
+    "description": "Заголовок вкладки нижней навигации — профиль"
+  },
 
   "homeTotalBalanceLabel": "Общий баланс",
   "@homeTotalBalanceLabel": {
