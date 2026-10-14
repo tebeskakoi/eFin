@@ -19,6 +19,8 @@ final class UserAlreadyExists extends DomainError {}
 
 final class InvalidTotalPercentage extends DomainError {}
 
+final class OfflineUserNotSynced extends DomainError {}
+
 final class RebalanceRequired extends DomainError {}
 
 sealed class InfrastructureError extends AppError {}
