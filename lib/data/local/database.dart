@@ -16,6 +16,7 @@ import 'package:fintuck/data/local/tables/account_table.dart';
 import 'package:fintuck/data/local/tables/app_state_table.dart';
 import 'package:fintuck/data/local/tables/category_table.dart';
 import 'package:fintuck/data/local/tables/fund_table.dart';
+import 'package:fintuck/data/local/tables/pending_operation_table.dart';
 import 'package:fintuck/data/local/tables/transaction_fund_table.dart';
 import 'package:fintuck/data/local/tables/transaction_table.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
@@ -33,6 +34,7 @@ part 'database.g.dart';
     Transactions,
     TransactionFunds,
     AppState,
+    PendingOperations,
   ],
   daos: [
     UserDao,
