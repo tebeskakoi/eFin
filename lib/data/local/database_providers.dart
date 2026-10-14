@@ -29,3 +29,7 @@ final transactionFundDaoProvider = Provider(
 final appStateDaoProvider = Provider(
   (ref) => ref.read(databaseProvider).appStateDao,
 );
+
+final pendingOperationDaoProvider = Provider(
+  (ref) => ref.read(databaseProvider).pendingOperationDao,
+);

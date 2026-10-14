@@ -8,6 +8,7 @@ import 'package:fintuck/data/local/daos/account_dao.dart';
 import 'package:fintuck/data/local/daos/app_state_dao.dart';
 import 'package:fintuck/data/local/daos/category_dao.dart';
 import 'package:fintuck/data/local/daos/fund_dao.dart';
+import 'package:fintuck/data/local/daos/pending_operation_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
 import 'package:fintuck/data/local/daos/user_dao.dart';
@@ -45,6 +46,7 @@ part 'database.g.dart';
     TransactionDao,
     TransactionFundDao,
     AppStateDao,
+    PendingOperationDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
