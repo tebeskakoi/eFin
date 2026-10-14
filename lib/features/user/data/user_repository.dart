@@ -5,6 +5,7 @@ import 'package:fintuck/core/enums/user_time_format.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/daos/app_state_dao.dart';
 import 'package:fintuck/data/local/daos/user_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
@@ -17,29 +18,33 @@ class UserRepository extends BaseRepository {
   static const _lettersAndDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
   static const _tagLength = 12;
 
-  UserRepository(this._userDao);
+  UserRepository(this._userDao, this._appStateDao);
 
   final UserDao _userDao;
+  final AppStateDao _appStateDao;
 
   Future<Result<AppError?>> create() async {
     final hasUserResult = await hasCurrentUser();
     if (hasUserResult.isFailure) return Failure(hasUserResult.errorOrNull!);
     if (hasUserResult.valueOrNull!) return Failure(UserAlreadyExists());
 
-    return safeWrite(
-      () => _userDao.create(
+    final uuid = const Uuid().v4();
+    return safeWrite(() async {
+      await _userDao.create(
         UsersCompanion.insert(
-          uuid: const Uuid().v4(),
+          uuid: uuid,
           tag: _randomTag(),
           timeFormat: UserTimeFormat.h24,
           firstDayOfWeek: UserFirstDayOfWeek.monday,
         ),
-      ),
-    );
+      );
+
+      await _appStateDao.setActiveUserUuid(uuid);
+    });
   }
 
   Future<Result<bool>> hasCurrentUser() =>
-      safeRead(() async => Success(await _userDao.getCurrent() != null));
+      safeRead(() async => Success(await _appStateDao.getActiveUser() != null));
 
   String _randomTag() {
     final first = _letters[_random.nextInt(_letters.length)];
@@ -53,5 +58,8 @@ class UserRepository extends BaseRepository {
 }
 
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return UserRepository(ref.read(userDaoProvider));
+  return UserRepository(
+    ref.read(userDaoProvider),
+    ref.read(appStateDaoProvider),
+  );
 });

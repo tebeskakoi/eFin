@@ -14,14 +14,16 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
 
     return await (select(
       transactionFunds,
-    )..where((t) => t.fundUuid.isIn(fundUuids))).get();
+    )..where((t) => t.fundUuid.isIn(fundUuids) & t.deletedAt.isNull())).get();
   }
 
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
-            (t) => fundUuids.isEmpty
-                ? const Constant(false)
-                : t.fundUuid.isIn(fundUuids),
+            (t) =>
+                (fundUuids.isEmpty
+                    ? const Constant(false)
+                    : t.fundUuid.isIn(fundUuids)) &
+                t.deletedAt.isNull(),
           ))
           .watch();
 
@@ -30,8 +32,10 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
   ) async {
     if (transactionUuids.isEmpty) return [];
 
-    return await (select(
-      transactionFunds,
-    )..where((t) => t.transactionUuid.isIn(transactionUuids))).get();
+    return await (select(transactionFunds)..where(
+          (t) =>
+              t.transactionUuid.isIn(transactionUuids) & t.deletedAt.isNull(),
+        ))
+        .get();
   }
 }

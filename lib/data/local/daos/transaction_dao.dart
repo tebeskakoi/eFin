@@ -33,30 +33,15 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<List<Transaction>> getRecentByWorkspaceUuid(
-    String workspaceUuid, {
-    int limit = 100,
-    int? offset,
-  }) {
-    return (select(transactions)
-          ..where((t) => t.workspaceUuid.equals(workspaceUuid))
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
-            (t) =>
-                OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
-            (t) => OrderingTerm(expression: t.uuid, mode: OrderingMode.desc),
-          ])
-          ..limit(limit, offset: offset))
-        .get();
-  }
-
   Stream<List<Transaction>> watchRecentByWorkspaceUuid(
     String workspaceUuid, {
     int limit = 100,
     int? offset,
   }) {
     return (select(transactions)
-          ..where((t) => t.workspaceUuid.equals(workspaceUuid))
+          ..where(
+            (t) => t.workspaceUuid.equals(workspaceUuid) & t.deletedAt.isNull(),
+          )
           ..orderBy([
             (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
             (t) =>
@@ -68,9 +53,10 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
   }
 
   Stream<List<Transaction>> watchAllByWorkspaceUuid(String workspaceUuid) {
-    return (select(
-      transactions,
-    )..where((t) => t.workspaceUuid.equals(workspaceUuid))).watch();
+    return (select(transactions)..where(
+          (t) => t.workspaceUuid.equals(workspaceUuid) & t.deletedAt.isNull(),
+        ))
+        .watch();
   }
 
   Future<bool> existsByWorkspaceAndUuid(
@@ -80,7 +66,9 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     return (await (select(transactions)
               ..where(
                 (t) =>
-                    t.uuid.equals(uuid) & t.workspaceUuid.equals(workspaceUuid),
+                    t.uuid.equals(uuid) &
+                    t.workspaceUuid.equals(workspaceUuid) &
+                    t.deletedAt.isNull(),
               )
               ..limit(1))
             .get())
@@ -93,13 +81,13 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     await batch((b) {
       b.update(
         transactions,
-        TransactionsCompanion(deletedAt: Value(now)),
+        TransactionsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
         where: (t) => t.uuid.equals(uuid),
       );
 
       b.update(
         transactionFunds,
-        TransactionFundsCompanion(deletedAt: Value(now)),
+        TransactionFundsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
         where: (t) => t.transactionUuid.equals(uuid),
       );
     });

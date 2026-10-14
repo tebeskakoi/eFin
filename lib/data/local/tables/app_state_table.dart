@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:fintuck/data/local/tables/user_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
 
 class AppState extends Table {
@@ -8,6 +9,8 @@ class AppState extends Table {
     #uuid,
     onDelete: KeyAction.setNull,
   )();
+  TextColumn get activeUserUuid =>
+      text().nullable().references(Users, #uuid, onDelete: KeyAction.setNull)();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -5,7 +5,7 @@ import 'package:fintuck/core/enums/user_time_format.dart';
 @TableIndex(name: 'idx_user_tag', columns: {#tag}, unique: true)
 class Users extends Table {
   TextColumn get uuid => text()();
-  TextColumn get firebaseUid => text().nullable()();
+  TextColumn get firebaseUid => text().nullable().unique()();
   TextColumn get tag => text()();
   TextColumn get name => text().nullable()();
   TextColumn get avatarUuid => text().nullable()();

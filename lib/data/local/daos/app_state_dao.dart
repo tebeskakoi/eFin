@@ -16,8 +16,26 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
     return result?.$2.activeWorkspaceUuid?.prefetchedData?.firstOrNull;
   }
 
-  Future<void> setActiveWorkspaceUuid(String workspaceUuid) => into(appState)
+  Future<void> setActiveWorkspaceUuid(String workspaceUuid) =>
+      into(appState).insertOnConflictUpdate(
+        AppStateCompanion.insert(
+          id: const Value(1),
+          activeWorkspaceUuid: Value(workspaceUuid),
+        ),
+      );
+
+  Future<User?> getActiveUser() async {
+    final result = await managers.appState
+        .withReferences((p) => p(activeUserUuid: true))
+        .getSingleOrNull();
+    return result?.$2.activeUserUuid?.prefetchedData?.firstOrNull;
+  }
+
+  Future<void> setActiveUserUuid(String userUuid) => into(appState)
       .insertOnConflictUpdate(
-        AppStateCompanion.insert(activeWorkspaceUuid: Value(workspaceUuid)),
+        AppStateCompanion.insert(
+          id: const Value(1),
+          activeUserUuid: Value(userUuid),
+        ),
       );
 }

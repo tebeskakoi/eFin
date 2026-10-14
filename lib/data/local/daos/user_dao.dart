@@ -9,5 +9,4 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
   UserDao(super.db);
 
   Future<void> create(UsersCompanion user) => into(users).insert(user);
-  Future<User?> getCurrent() => managers.users.getSingleOrNull();
 }

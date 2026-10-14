@@ -11,5 +11,8 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> create(WorkspacesCompanion workspace) =>
       into(workspaces).insert(workspace);
-  Future<List<Workspace>> getAll() => select(workspaces).get();
+
+  Future<List<Workspace>> getAll(String userUuid) => (select(
+    workspaces,
+  )..where((w) => w.userUuid.equals(userUuid) & w.deletedAt.isNull())).get();
 }

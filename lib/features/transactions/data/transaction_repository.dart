@@ -128,6 +128,7 @@ class TransactionRepository extends BaseRepository {
       transactionFunds.add(
         TransactionFundsCompanion.insert(
           uuid: const Uuid().v4(),
+          workspaceUuid: workspaceUuid,
           transactionUuid: newTransaction.uuid.value,
           fundUuid: fundUuid,
           amount: transactionType.sign * fundAmount,

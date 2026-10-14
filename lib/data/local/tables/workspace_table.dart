@@ -1,10 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
 
-@TableIndex(name: 'idx_workspaces_owber_uuid', columns: {#ownerUuid})
+@TableIndex(name: 'idx_workspaces_user_uuid', columns: {#userUuid})
 class Workspaces extends Table {
   TextColumn get uuid => text()();
-  TextColumn get ownerUuid =>
+  TextColumn get ownerUuid => text()();
+  TextColumn get userUuid =>
       text().references(Users, #uuid, onDelete: KeyAction.cascade)();
   TextColumn get name => text().nullable()();
   TextColumn get iconCode => text().nullable()();
