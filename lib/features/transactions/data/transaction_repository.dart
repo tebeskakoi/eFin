@@ -336,6 +336,7 @@ class TransactionRepository extends BaseRepository {
 
   Future<Result<AppError?>> delete(String uuid) async {
     final workspaceUuid = await _getWorkspaceUuid();
+    final now = DateTime.now();
 
     final existsTransactionResult = await safeRead(
       () async => Success(
@@ -349,9 +350,34 @@ class TransactionRepository extends BaseRepository {
       return Failure(TransactionNotFound());
     }
 
-    return await safeWrite(
+    final result = await safeWrite(
       () async => Success(await _transactionDao.softDeleteByUuid(uuid)),
     );
+    if (result.isFailure) return result;
+
+    final tfs = await _transactionFundDao.getByTransactionUuids([uuid]);
+    final payload = jsonEncode({
+      'deletedAt': now.toIso8601String(),
+      'updatedAt': now.toIso8601String(),
+    });
+
+    await _syncService.enqueue(
+      entityType: 'transactions',
+      entityUuid: uuid,
+      action: 'delete',
+      payload: payload,
+    );
+
+    for (final tf in tfs) {
+      await _syncService.enqueue(
+        entityType: 'transactionFunds',
+        entityUuid: tf.uuid,
+        action: 'delete',
+        payload: payload,
+      );
+    }
+
+    return result;
   }
 
   Future<void> _enqueue(
