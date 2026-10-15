@@ -23,9 +23,11 @@ class SyncService extends BaseRepository {
 
   Timer? _debounce;
 
-  void scheduleSyncNow() {
+  void _scheduleSyncNow() {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(seconds: 2), syncNow);
+    _debounce = Timer(const Duration(seconds: 2), () {
+      syncNow();
+    });
   }
 
   Future<String> _getWorkspaceUuid() async =>
@@ -49,7 +51,7 @@ class SyncService extends BaseRepository {
 
     if (currentUser.firebaseUid == null) return Failure(OfflineUserNotSynced());
 
-    return await safeWrite(
+    final result = await safeWrite(
       () => _pendingOperationDao.enqueue(
         PendingOperationsCompanion.insert(
           uuid: const Uuid().v4(),
@@ -62,6 +64,9 @@ class SyncService extends BaseRepository {
         ),
       ),
     );
+
+    if (result.isSuccess) _scheduleSyncNow();
+    return result;
   }
 
   Future<Result<AppError?>> syncNow() async {
@@ -76,16 +81,24 @@ class SyncService extends BaseRepository {
     final writeResult = await safeWrite(() => _cloudDao.writeBatch(pending));
     if (writeResult.isFailure) return writeResult;
 
-    _pendingOperationDao.deleteByUuids(pending.map((op) => op.uuid).toList());
+    await _pendingOperationDao.deleteByUuids(
+      pending.map((op) => op.uuid).toList(),
+    );
 
     return const Success(null);
+  }
+
+  void dispose() {
+    _debounce?.cancel();
   }
 }
 
 final syncServiceProvider = Provider<SyncService>((ref) {
-  return SyncService(
+  final service = SyncService(
     ref.read(pendingOperationDaoProvider),
     ref.read(appStateDaoProvider),
     ref.read(cloudDaoProvider),
   );
+  ref.onDispose(service.dispose);
+  return service;
 });
