@@ -18,7 +18,7 @@ class PendingOperationDao extends DatabaseAccessor<AppDatabase>
             ..limit(limit))
           .get();
 
-  Future<void> deleteByOperationUuids(List<String> uuids) =>
+  Future<void> deleteByUuids(List<String> uuids) =>
       (delete(pendingOperations)..where((f) => f.uuid.isIn(uuids))).go();
 
   Future<int> getLength() => managers.pendingOperations.count();
