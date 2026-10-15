@@ -53,11 +53,35 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'fintuck_db'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(pendingOperations);
+        await m.addColumn(transactions, transactions.deletedAt);
+        await m.addColumn(transactionFunds, transactionFunds.deletedAt);
+        await m.addColumn(appState, appState.activeUserUuid);
+        await m.addColumn(appState, appState.lastSyncAt);
+        await m.alterTable(
+          TableMigration(
+            users,
+            newColumns: [users.firebaseUid, users.deletedAt],
+          ),
+        );
+        await m.alterTable(
+          TableMigration(
+            workspaces,
+            newColumns: [workspaces.userUuid, workspaces.deletedAt],
+            columnTransformer: {workspaces.userUuid: workspaces.ownerUuid},
+          ),
+        );
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

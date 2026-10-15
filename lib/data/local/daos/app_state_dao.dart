@@ -38,4 +38,15 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
           activeUserUuid: Value(userUuid),
         ),
       );
+
+  Future<DateTime?> getLastSyncAt() async =>
+      (await select(appState).getSingleOrNull())?.lastSyncAt;
+
+  Future<void> setLastSyncAt(DateTime lastSyncAt) => into(appState)
+      .insertOnConflictUpdate(
+        AppStateCompanion.insert(
+          id: const Value(1),
+          lastSyncAt: Value(lastSyncAt),
+        ),
+      );
 }
