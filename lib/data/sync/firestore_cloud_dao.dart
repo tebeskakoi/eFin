@@ -34,7 +34,8 @@ class FirestoreCloudDao implements CloudDao {
   String _buildPath(PendingOperation op) {
     final base = 'users/${op.userFirebaseUid}/workspaces/${op.workspaceUuid}';
 
-    if (op.entityType == 'workspace') return base;
+    if (op.entityType == 'workspaces') return base;
+    if (op.entityUuid.isEmpty) return '$base/${op.entityType}';
 
     return '$base/${op.entityType}/${op.entityUuid}';
   }

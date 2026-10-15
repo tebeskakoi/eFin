@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
@@ -6,7 +8,9 @@ import 'package:fintuck/data/local/daos/fund_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/local/firestore/fund_firestore.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,10 +18,11 @@ import 'package:stream_transform/stream_transform.dart';
 import 'package:uuid/uuid.dart';
 
 class FundRepository extends BaseRepository {
-  FundRepository(this._fundDao, this._transactionFundDao);
+  FundRepository(this._fundDao, this._transactionFundDao, this._syncService);
 
   final FundDao _fundDao;
   final TransactionFundDao _transactionFundDao;
+  final SyncService _syncService;
 
   Future<String> _getWorkspaceUuid() async =>
       (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
@@ -52,10 +57,11 @@ class FundRepository extends BaseRepository {
       distributionPercent: Value(percent),
     );
 
-    return await safeWrite(() {
-      _fundDao.create(newFund);
-      return _fundDao.bulkUpdate(fundUpdates);
+    final result = await safeWrite(() async {
+      await _fundDao.create(newFund);
+      await _fundDao.bulkUpdate(fundUpdates);
     });
+    return _enqueueAllFunds(result, workspaceUuid, 'create');
   }
 
   Future<Result<AppError?>> edit(
@@ -96,9 +102,10 @@ class FundRepository extends BaseRepository {
     }
     final fundUpdates = percentUpdates?.valueOrNull ?? [];
 
-    return await safeWrite(
+    final result = await safeWrite(
       () => _fundDao.bulkUpdate([...fundUpdates, updatedFund]),
     );
+    return _enqueueAllFunds(result, workspaceUuid, 'edit');
   }
 
   Future<Result<List<EnrichedFund>>> getAll({
@@ -191,7 +198,8 @@ class FundRepository extends BaseRepository {
         ),
     ];
 
-    return await safeWrite(() => _fundDao.bulkCreate(fundsCompanions));
+    final result = await safeWrite(() => _fundDao.bulkCreate(fundsCompanions));
+    return _enqueueAllFunds(result, workspaceUuid, 'create');
   }
 
   AppError? _validateInput({
@@ -254,11 +262,36 @@ class FundRepository extends BaseRepository {
         ),
     ]);
   }
+
+  Future<Result<AppError?>> _enqueueAllFunds(
+    Result<AppError?> result,
+    String workspaceUuid,
+    String action,
+  ) async {
+    if (result.isFailure) return result;
+
+    final funds = await safeRead(
+      () async => Success(await _fundDao.getByWorkspaceUuid(workspaceUuid)),
+    );
+    if (funds.isFailure) return Failure(funds.errorOrNull!);
+
+    await _syncService.enqueue(
+      entityType: 'funds',
+      entityUuid: '',
+      action: action,
+      payload: jsonEncode(
+        funds.valueOrNull!.map((f) => FundFirestore.toFirestore(f)).toList(),
+      ),
+    );
+
+    return result;
+  }
 }
 
 final fundRepositoryProvider = Provider<FundRepository>((ref) {
   return FundRepository(
     ref.read(fundDaoProvider),
     ref.read(transactionFundDaoProvider),
+    ref.read(syncServiceProvider),
   );
 });
