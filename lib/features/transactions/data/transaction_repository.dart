@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/core/error/app_error.dart';
@@ -10,7 +12,11 @@ import 'package:fintuck/data/local/daos/transaction_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/local/firestore/category_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_fund_firestore.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
+import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
@@ -26,6 +32,7 @@ class TransactionRepository extends BaseRepository {
     this._accountDao,
     this._categoryDao,
     this._transactionFundDao,
+    this._syncService,
   );
 
   final TransactionDao _transactionDao;
@@ -33,6 +40,7 @@ class TransactionRepository extends BaseRepository {
   final AccountDao _accountDao;
   final CategoryDao _categoryDao;
   final TransactionFundDao _transactionFundDao;
+  final SyncService _syncService;
 
   Future<String> _getWorkspaceUuid() async =>
       (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
@@ -48,6 +56,7 @@ class TransactionRepository extends BaseRepository {
     final workspaceUuid = await _getWorkspaceUuid();
     final trimmedCounterparty = counterparty?.trim();
     final trimmedCategory = category?.trim();
+    final now = DateTime.now();
 
     if (amount <= TransactionConstants.minAmount) {
       return Failure(InvalidTransactionAmount());
@@ -100,19 +109,23 @@ class TransactionRepository extends BaseRepository {
     if (accountsFetch.valueOrNull!.isEmpty) return Failure(AccountNotFound());
     final account = accountsFetch.valueOrNull!.first;
 
-    final newTransaction = TransactionsCompanion.insert(
+    final newTransaction = Transaction(
       uuid: const Uuid().v4(),
       workspaceUuid: workspaceUuid,
       type: transactionType,
       amount: amount,
       currencyCode: account.currencyCode,
-      date: date ?? DateTime.now(),
-      accountUuid: Value(account.uuid),
-      counterparty: Value(trimmedCounterparty),
+      date: date ?? now,
+      accountUuid: account.uuid,
+      counterparty: trimmedCounterparty,
+      isExcludedFromStats: false,
+      createdAt: now,
+      updatedAt: now,
     );
 
     final entries = divisionByFunds.entries.toList();
-    final transactionFunds = <TransactionFundsCompanion>[];
+    final transactionFundsCompanions = <TransactionFundsCompanion>[];
+    final transactionFunds = <TransactionFund>[];
     var distributed = 0;
 
     for (var i = 0; i < entries.length; i++) {
@@ -125,22 +138,30 @@ class TransactionRepository extends BaseRepository {
 
       if (fundAmount == 0) continue;
 
-      transactionFunds.add(
-        TransactionFundsCompanion.insert(
-          uuid: const Uuid().v4(),
-          workspaceUuid: workspaceUuid,
-          transactionUuid: newTransaction.uuid.value,
-          fundUuid: fundUuid,
-          amount: transactionType.sign * fundAmount,
-        ),
+      final transactionFund = TransactionFund(
+        uuid: const Uuid().v4(),
+        workspaceUuid: workspaceUuid,
+        transactionUuid: newTransaction.uuid,
+        fundUuid: fundUuid,
+        amount: transactionType.sign * fundAmount,
+        createdAt: now,
+        updatedAt: now,
       );
+
+      transactionFunds.add(transactionFund);
+      transactionFundsCompanions.add(transactionFund.toCompanion(true));
       distributed += fundAmount;
     }
 
     if (trimmedCategory == null) {
-      return safeWrite(
-        () => _transactionDao.createWithFunds(newTransaction, transactionFunds),
+      final result = await safeWrite(
+        () => _transactionDao.createWithFunds(
+          newTransaction.toCompanion(true),
+          transactionFundsCompanions,
+        ),
       );
+      if (result.isSuccess) await _enqueue(newTransaction, transactionFunds);
+      return result;
     }
 
     final categoryResult = await safeRead(
@@ -154,26 +175,39 @@ class TransactionRepository extends BaseRepository {
     if (categoryResult.isFailure) return Failure(categoryResult.errorOrNull!);
     final categoryData = categoryResult.valueOrNull;
     if (categoryData != null) {
-      return safeWrite(
+      final result = await safeWrite(
         () => _transactionDao.createWithFunds(
-          newTransaction.copyWith(categoryUuid: Value(categoryData.uuid)),
-          transactionFunds,
+          newTransaction
+              .toCompanion(true)
+              .copyWith(categoryUuid: Value(categoryData.uuid)),
+          transactionFundsCompanions,
         ),
       );
+      if (result.isSuccess) await _enqueue(newTransaction, transactionFunds);
+      return result;
     }
-    final newCategory = CategoriesCompanion.insert(
+
+    final newCategory = Category(
       uuid: const Uuid().v4(),
       workspaceUuid: workspaceUuid,
       name: trimmedCategory,
+      createdAt: now,
+      updatedAt: now,
     );
 
-    return await safeWrite(() {
+    final result = await safeWrite(() {
       return _transactionDao.createWithFundsAndCategory(
-        newTransaction.copyWith(categoryUuid: Value(newCategory.uuid.value)),
-        transactionFunds,
-        newCategory,
+        newTransaction
+            .toCompanion(true)
+            .copyWith(categoryUuid: Value(newCategory.uuid)),
+        transactionFundsCompanions,
+        newCategory.toCompanion(true),
       );
     });
+    if (result.isSuccess) {
+      await _enqueue(newTransaction, transactionFunds, newCategory);
+    }
+    return result;
   }
 
   Stream<Result<List<EnrichedTransaction>>> watchAll({
@@ -319,6 +353,37 @@ class TransactionRepository extends BaseRepository {
       () async => Success(await _transactionDao.softDeleteByUuid(uuid)),
     );
   }
+
+  Future<void> _enqueue(
+    Transaction tx,
+    List<TransactionFund> tfs, [
+    Category? c,
+  ]) async {
+    if (c != null) {
+      await _syncService.enqueue(
+        entityType: 'categories',
+        entityUuid: c.uuid,
+        action: 'create',
+        payload: jsonEncode(CategoryFirestore.toFirestore(c)),
+      );
+    }
+
+    await _syncService.enqueue(
+      entityType: 'transactions',
+      entityUuid: tx.uuid,
+      action: 'create',
+      payload: jsonEncode(TransactionFirestore.toFirestore(tx)),
+    );
+
+    for (final tf in tfs) {
+      await _syncService.enqueue(
+        entityType: 'transactionFunds',
+        entityUuid: tf.uuid,
+        action: 'create',
+        payload: jsonEncode(TransactionFundFirestore.toFirestore(tf)),
+      );
+    }
+  }
 }
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
@@ -328,5 +393,6 @@ final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
     ref.read(accountDaoProvider),
     ref.read(categoryDaoProvider),
     ref.read(transactionFundDaoProvider),
+    ref.read(syncServiceProvider),
   );
 });
