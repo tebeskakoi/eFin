@@ -51,6 +51,21 @@ class UserRepository extends BaseRepository {
     return Success(user);
   }
 
+  Stream<Result<User>> watchActive() async* {
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) {
+      yield Failure(userResult.errorOrNull!);
+      return;
+    }
+    final user = userResult.valueOrNull;
+    if (user == null) {
+      yield Failure(ActiveUserNotFound());
+      return;
+    }
+
+    yield* _userDao.watch(user.uuid).asyncMap((u) => Success(u!));
+  }
+
   Future<Result<bool>> hasActiveUser() =>
       safeRead(() async => await appStateDao.getActiveUser() != null);
 
