@@ -65,7 +65,7 @@ class SyncService extends BaseRepository {
 
   Future<Result<AppError?>> syncNow() async {
     final pendingResult = await safeRead(
-      () => _pendingOperationDao.getPending(limit: 150),
+      () => _pendingOperationDao.getPending(limit: 300),
     );
     if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
     final pending = pendingResult.valueOrNull!;

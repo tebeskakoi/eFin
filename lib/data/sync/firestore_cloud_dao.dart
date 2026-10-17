@@ -18,16 +18,10 @@ class FirestoreCloudDao implements CloudDao {
 
     for (final op in operations) {
       final raw = _prepareData(op);
-
       for (final r in raw) {
         final docRef = _firestore.doc(_buildPath(op, r));
         batch.set(docRef, r, SetOptions(merge: true));
       }
-
-      final opRef = _firestore.doc(
-        'users/${op.userFirebaseUid}/_operations/${op.uuid}',
-      );
-      batch.set(opRef, {'processedAt': Timestamp.now()});
     }
 
     await batch.commit();
