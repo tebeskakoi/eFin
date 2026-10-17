@@ -63,6 +63,9 @@ class SyncService extends BaseRepository {
     return result;
   }
 
+  Stream<Result<int>> watchCount() =>
+      _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
+
   Future<Result<AppError?>> syncNow() async {
     final pendingResult = await safeRead(
       () => _pendingOperationDao.getPending(limit: 300),
