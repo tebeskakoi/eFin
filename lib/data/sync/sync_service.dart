@@ -1,24 +1,22 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
-import 'package:fintuck/data/local/daos/app_state_dao.dart';
 import 'package:fintuck/data/local/daos/pending_operation_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
-import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class SyncService extends BaseRepository {
-  SyncService(this._pendingOperationDao, this._appStateDao, this._cloudDao);
+  SyncService(super._appStateDao, this._pendingOperationDao, this._cloudDao);
 
   final PendingOperationDao _pendingOperationDao;
-  final AppStateDao _appStateDao;
   final CloudDao _cloudDao;
 
   Timer? _debounce;
@@ -30,48 +28,44 @@ class SyncService extends BaseRepository {
     });
   }
 
-  Future<String> _getWorkspaceUuid() async =>
-      (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
-
   Future<Result<AppError?>> enqueue({
     required String entityType,
-    required String entityUuid,
+    String? entityUuid,
     required String action,
-    String? payload,
+    dynamic payload = const {},
   }) async {
-    final workspaceUuid = await _getWorkspaceUuid();
-    final currentUserResult = await safeRead(
-      () async => Success(await _appStateDao.getActiveUser()),
-    );
-    if (currentUserResult.isFailure) {
-      return Failure(currentUserResult.errorOrNull!);
-    }
-    final currentUser = currentUserResult.valueOrNull;
-    if (currentUser == null) return Failure(CurrentUserNotFound());
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
 
-    if (currentUser.firebaseUid == null) return Failure(OfflineUserNotSynced());
+    final activeUserResult = await safeRead(() => appStateDao.getActiveUser());
+    if (activeUserResult.isFailure) {
+      return Failure(activeUserResult.errorOrNull!);
+    }
+    final user = activeUserResult.valueOrNull;
+    if (user == null) return Failure(ActiveUserNotFound());
+    if (user.firebaseUid == null) return const Success(null);
+
+    final pendingOperation = PendingOperationsCompanion.insert(
+      uuid: const Uuid().v4(),
+      userFirebaseUid: user.firebaseUid!,
+      workspaceUuid: ws.uuid,
+      entityType: entityType,
+      entityUuid: Value(entityUuid),
+      action: action,
+      payload: Value(jsonEncode(payload)),
+    );
 
     final result = await safeWrite(
-      () => _pendingOperationDao.enqueue(
-        PendingOperationsCompanion.insert(
-          uuid: const Uuid().v4(),
-          userFirebaseUid: currentUser.firebaseUid!,
-          workspaceUuid: workspaceUuid,
-          entityType: entityType,
-          entityUuid: entityUuid,
-          action: action,
-          payload: Value(payload),
-        ),
-      ),
+      () => _pendingOperationDao.enqueue(pendingOperation),
     );
-
     if (result.isSuccess) _scheduleSyncNow();
     return result;
   }
 
   Future<Result<AppError?>> syncNow() async {
     final pendingResult = await safeRead(
-      () async => Success(await _pendingOperationDao.getPending(limit: 400)),
+      () => _pendingOperationDao.getPending(limit: 150),
     );
     if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
     final pending = pendingResult.valueOrNull!;
@@ -95,8 +89,8 @@ class SyncService extends BaseRepository {
 
 final syncServiceProvider = Provider<SyncService>((ref) {
   final service = SyncService(
-    ref.read(pendingOperationDaoProvider),
     ref.read(appStateDaoProvider),
+    ref.read(pendingOperationDaoProvider),
     ref.read(cloudDaoProvider),
   );
   ref.onDispose(service.dispose);

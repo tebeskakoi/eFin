@@ -1,8 +1,4 @@
-import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
-import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
-import 'package:fintuck/features/user/data/user_repository.dart';
-import 'package:fintuck/features/workspaces/data/workspace_repository.dart';
 import 'package:fintuck/firebase_options.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -21,12 +17,6 @@ Future<void> main() async {
 
   final container = ProviderContainer();
   final l10n = lookupAppLocalizations(const Locale('ru'));
-
-  WorkspaceInitializer.init(
-    container.read(appStateDaoProvider),
-    container.read(userRepositoryProvider),
-    container.read(workspaceRepositoryProvider),
-  );
 
   final onboardingError = await container
       .read(initializeAppUseCaseProvider)

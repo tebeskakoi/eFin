@@ -33,11 +33,9 @@ extension UserFirestore on User {
       'dateFormat': u.dateFormat,
       'timeFormat': u.timeFormat.name,
       'firstDayOfWeek': u.firstDayOfWeek.name,
-      'deletedAt': u.deletedAt == null
-          ? null
-          : Timestamp.fromDate(u.deletedAt!),
-      'createdAt': Timestamp.fromDate(u.createdAt),
-      'updatedAt': Timestamp.fromDate(u.updatedAt),
+      'deletedAt': u.deletedAt?.toIso8601String(),
+      'createdAt': u.createdAt.toIso8601String(),
+      'updatedAt': u.updatedAt.toIso8601String(),
     };
   }
 }

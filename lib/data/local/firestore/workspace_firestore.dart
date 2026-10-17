@@ -28,14 +28,10 @@ extension WorkspaceFirestore on Workspace {
       'iconCode': w.iconCode,
       'currencyCode': w.currencyCode,
       'allowMembers': w.allowMembers,
-      'deletedAt': w.deletedAt == null
-          ? null
-          : Timestamp.fromDate(w.deletedAt!),
-      'archivedAt': w.archivedAt == null
-          ? null
-          : Timestamp.fromDate(w.archivedAt!),
-      'createdAt': Timestamp.fromDate(w.createdAt),
-      'updatedAt': Timestamp.fromDate(w.updatedAt),
+      'deletedAt': w.deletedAt?.toIso8601String(),
+      'archivedAt': w.archivedAt?.toIso8601String(),
+      'createdAt': w.createdAt.toIso8601String(),
+      'updatedAt': w.updatedAt.toIso8601String(),
     };
   }
 }

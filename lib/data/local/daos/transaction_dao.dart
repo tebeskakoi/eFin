@@ -1,12 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:fintuck/data/local/database.dart';
-import 'package:fintuck/data/local/tables/category_table.dart';
 import 'package:fintuck/data/local/tables/transaction_fund_table.dart';
 import 'package:fintuck/data/local/tables/transaction_table.dart';
 
 part 'transaction_dao.g.dart';
 
-@DriftAccessor(tables: [Transactions, TransactionFunds, Categories])
+@DriftAccessor(tables: [Transactions, TransactionFunds])
 class TransactionDao extends DatabaseAccessor<AppDatabase>
     with _$TransactionDaoMixin {
   TransactionDao(super.db);
@@ -16,18 +15,6 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     List<TransactionFundsCompanion> transactionFundsList,
   ) async {
     await batch((b) {
-      b.insert(transactions, transaction);
-      b.insertAll(transactionFunds, transactionFundsList);
-    });
-  }
-
-  Future<void> createWithFundsAndCategory(
-    TransactionsCompanion transaction,
-    List<TransactionFundsCompanion> transactionFundsList,
-    CategoriesCompanion category,
-  ) async {
-    await batch((b) {
-      b.insert(categories, category);
       b.insert(transactions, transaction);
       b.insertAll(transactionFunds, transactionFundsList);
     });

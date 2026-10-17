@@ -25,11 +25,9 @@ extension FundFirestore on Fund {
       'description': f.description,
       'iconCode': f.iconCode,
       'distributionPercent': f.distributionPercent,
-      'archivedAt': f.archivedAt == null
-          ? null
-          : Timestamp.fromDate(f.archivedAt!),
-      'createdAt': Timestamp.fromDate(f.createdAt),
-      'updatedAt': Timestamp.fromDate(f.updatedAt),
+      'archivedAt': f.archivedAt?.toIso8601String(),
+      'createdAt': f.createdAt.toIso8601String(),
+      'updatedAt': f.updatedAt.toIso8601String(),
     };
   }
 }

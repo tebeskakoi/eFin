@@ -27,6 +27,7 @@ class EnrichedTransaction extends Transaction {
          mediaUuid: transaction.mediaUuid,
          refundOfUuid: transaction.refundOfUuid,
          isExcludedFromStats: transaction.isExcludedFromStats,
+         deletedAt: transaction.deletedAt,
          createdAt: transaction.createdAt,
          updatedAt: transaction.updatedAt,
        );

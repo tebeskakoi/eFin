@@ -13,9 +13,11 @@ final class AccountNotFound extends DomainError {}
 
 final class TransactionNotFound extends DomainError {}
 
-final class CurrentUserNotFound extends DomainError {}
+final class ActiveUserNotFound extends DomainError {}
 
-final class UserAlreadyExists extends DomainError {}
+final class OfflineUserAlreadyExists extends DomainError {}
+
+final class OnlineUserAlreadyExists extends DomainError {}
 
 final class InvalidTotalPercentage extends DomainError {}
 

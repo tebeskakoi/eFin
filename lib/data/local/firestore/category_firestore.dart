@@ -20,8 +20,8 @@ extension CategoryFirestore on Category {
       'workspaceUuid': c.workspaceUuid,
       'name': c.name,
       'iconCode': c.iconCode,
-      'createdAt': Timestamp.fromDate(c.createdAt),
-      'updatedAt': Timestamp.fromDate(c.updatedAt),
+      'createdAt': c.createdAt.toIso8601String(),
+      'updatedAt': c.updatedAt.toIso8601String(),
     };
   }
 }

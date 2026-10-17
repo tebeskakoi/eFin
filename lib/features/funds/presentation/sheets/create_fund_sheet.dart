@@ -6,6 +6,7 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
+import 'package:fintuck/features/funds/data/funds_list_provider.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
@@ -96,8 +97,8 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
   }
 
   Future<void> _goToRedistributionStep(FundRepository repo) async {
-    final result = await repo.getAll();
-    if (!mounted) return;
+    final result = ref.read(fundsListProvider).value;
+    if (!mounted || result == null) return;
     if (result.isFailure) return debugPrint(result.errorOrNull.toString());
 
     final editingUuid = widget.editingFund?.uuid;

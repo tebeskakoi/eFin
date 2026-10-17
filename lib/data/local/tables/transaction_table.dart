@@ -3,6 +3,7 @@ import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/data/local/tables/account_table.dart';
 import 'package:fintuck/data/local/tables/category_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
+import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
 
 @TableIndex(name: 'idx_transactions_workspace_uuid', columns: {#workspaceUuid})
 @TableIndex(name: 'idx_transaction_type', columns: {#type})
@@ -50,8 +51,9 @@ class Transactions extends Table {
     #uuid,
     onDelete: KeyAction.cascade,
   )();
-  BoolColumn get isExcludedFromStats =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get isExcludedFromStats => boolean().withDefault(
+    const Constant(TransactionConstants.defaultIsExcludedFromStats),
+  )();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();

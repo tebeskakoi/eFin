@@ -20,7 +20,7 @@ class InitializeAppUseCase {
   Future<AppError?> call({
     required List<({String name, int percent})> initialFunds,
   }) async {
-    final hasUser = await userRepo.hasCurrentUser();
+    final hasUser = await userRepo.hasActiveUser();
     if (hasUser.isFailure) return hasUser.errorOrNull;
     if (hasUser.valueOrNull == true) return null;
 

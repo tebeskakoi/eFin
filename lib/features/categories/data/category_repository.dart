@@ -4,40 +4,93 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/category_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
+import 'package:fintuck/data/local/firestore/category_firestore.dart';
+import 'package:fintuck/data/sync/sync_service.dart';
+import 'package:fintuck/features/categories/domain/category_constants.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 class CategoryRepository extends BaseRepository {
-  static const _defaultLimit = 100;
+  CategoryRepository(super._appStateDao, this._syncService, this._categoryDao);
 
-  CategoryRepository(this._categoryDao);
-
+  final SyncService _syncService;
   final CategoryDao _categoryDao;
 
-  Future<String> _getWorkspaceUuid() async =>
-      (await WorkspaceInitializer.I.ensureWorkspace()).uuid;
+  Future<Result<Category>> create(String name) async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
 
-  Future<Result<List<Category>>> getAll({
-    int limit = _defaultLimit,
-    int? offset,
-  }) async {
-    final workspaceUuid = await _getWorkspaceUuid();
+    final now = DateTime.now();
+    final trimmedName = name.trim();
+
+    if (trimmedName.isEmpty) return Failure(EmptyTransactionCategory());
+    if (trimmedName.length > CategoryConstants.maxNameLength) {
+      return Failure(CategoryNameTooLong());
+    }
+
+    final existingResult = await safeRead(
+      () => _categoryDao.getByWorkspaceUuidAndName(ws.uuid, trimmedName),
+    );
+    if (existingResult.isFailure) return Failure(existingResult.errorOrNull!);
+    final existing = existingResult.valueOrNull;
+    if (existing != null) return Success(existing);
+
+    final cat = Category(
+      uuid: const Uuid().v4(),
+      workspaceUuid: ws.uuid,
+      name: trimmedName,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    final result = await safeWrite(
+      () => _categoryDao.create(cat.toCompanion(true)),
+    );
+    if (result.isFailure) return Failure(result.errorOrNull!);
+
+    await _enqueue('create', cat);
+
+    return Success(cat);
+  }
+
+  Future<Result<List<Category>>> getAll({int limit = 100, int? offset}) async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
 
     if (limit < 1) return Failure(InvalidLimit());
     if (offset != null && offset < 0) return Failure(InvalidOffset());
 
     return safeRead(
-      () async => Success(
-        await _categoryDao.getByWorkspaceUuid(
-          workspaceUuid,
-          limit: limit,
-          offset: offset,
-        ),
+      () => _categoryDao.getByWorkspaceUuid(
+        ws.uuid,
+        limit: limit,
+        offset: offset,
       ),
     );
+  }
+
+  Future<void> _enqueue(String action, Category cat) async {
+    final result = await _syncService.enqueue(
+      entityType: 'categories',
+      entityUuid: cat.uuid,
+      action: action,
+      payload: CategoryFirestore.toFirestore(cat),
+    );
+    if (result.isFailure) {
+      debugPrint(
+        'enqueue failed for categories/$action: ${result.errorOrNull}',
+      );
+    }
   }
 }
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  return CategoryRepository(ref.read(categoryDaoProvider));
+  return CategoryRepository(
+    ref.read(appStateDaoProvider),
+    ref.read(syncServiceProvider),
+    ref.read(categoryDaoProvider),
+  );
 });

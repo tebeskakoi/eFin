@@ -17,10 +17,12 @@ class FirestoreCloudDao implements CloudDao {
     final batch = _firestore.batch();
 
     for (final op in operations) {
-      final docRef = _firestore.doc(_buildPath(op));
-      final data = _prepareData(op);
+      final raw = _prepareData(op);
 
-      batch.set(docRef, data, SetOptions(merge: true));
+      for (final r in raw) {
+        final docRef = _firestore.doc(_buildPath(op, r));
+        batch.set(docRef, r, SetOptions(merge: true));
+      }
 
       final opRef = _firestore.doc(
         'users/${op.userFirebaseUid}/_operations/${op.uuid}',
@@ -31,22 +33,42 @@ class FirestoreCloudDao implements CloudDao {
     await batch.commit();
   }
 
-  String _buildPath(PendingOperation op) {
-    final base = 'users/${op.userFirebaseUid}/workspaces/${op.workspaceUuid}';
+  String _buildPath(PendingOperation op, Map<String, dynamic> row) {
+    final userUid = op.userFirebaseUid;
+    final wsUuid = op.workspaceUuid;
+    final entityType = op.entityType;
+    final entityUuid = op.entityUuid ?? row['uuid'];
 
-    if (op.entityType == 'workspaces') return base;
-    if (op.entityUuid.isEmpty) return '$base/${op.entityType}';
-
-    return '$base/${op.entityType}/${op.entityUuid}';
+    if (op.entityType == 'users') return _createPath(userUid);
+    if (op.entityType == 'workspaces') return _createPath(userUid, wsUuid);
+    return _createPath(userUid, wsUuid, entityType, entityUuid);
   }
 
-  Map<String, dynamic> _prepareData(PendingOperation op) {
-    final payload = op.payload;
-    if (payload == null) {
-      throw ArgumentError('Payload required for ${op.uuid}');
+  String _createPath(
+    String userUid, [
+    String? wsUuid,
+    String? entityType,
+    String? entityUuid,
+  ]) {
+    String path = 'users/$userUid';
+    if (wsUuid != null) path += '/workspaces/$wsUuid';
+    if (entityType != null && entityUuid != null) {
+      path += '/$entityType/$entityUuid';
     }
-    final raw = jsonDecode(payload) as Map<String, dynamic>;
-    return _convertDates(raw);
+    return path;
+  }
+
+  List<Map<String, dynamic>> _prepareData(PendingOperation op) {
+    final payload = op.payload;
+    if (payload == null) return const [];
+
+    final decoded = jsonDecode(payload);
+
+    if (decoded is List) {
+      return decoded.cast<Map<String, dynamic>>().map(_convertDates).toList();
+    }
+
+    return [_convertDates(decoded as Map<String, dynamic>)];
   }
 
   Map<String, dynamic> _convertDates(Map<String, dynamic> data) {

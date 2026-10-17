@@ -9,14 +9,6 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
     with _$TransactionFundDaoMixin {
   TransactionFundDao(super.db);
 
-  Future<List<TransactionFund>> getByFundUuids(List<String> fundUuids) async {
-    if (fundUuids.isEmpty) return [];
-
-    return await (select(
-      transactionFunds,
-    )..where((t) => t.fundUuid.isIn(fundUuids) & t.deletedAt.isNull())).get();
-  }
-
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
             (t) =>

@@ -41,7 +41,7 @@ extension TransactionFirestore on Transaction {
       'accountUuid': tx.accountUuid,
       'transferAccountUuid': tx.transferAccountUuid,
       'categoryUuid': tx.categoryUuid,
-      'date': Timestamp.fromDate(tx.date),
+      'date': tx.date.toIso8601String(),
       'counterparty': tx.counterparty,
       'comment': tx.comment,
       'cashbackRuleUuid': tx.cashbackRuleUuid,
@@ -51,11 +51,9 @@ extension TransactionFirestore on Transaction {
       'mediaUuid': tx.mediaUuid,
       'refundOfUuid': tx.refundOfUuid,
       'isExcludedFromStats': tx.isExcludedFromStats,
-      'deletedAt': tx.deletedAt == null
-          ? null
-          : Timestamp.fromDate(tx.deletedAt!),
-      'createdAt': Timestamp.fromDate(tx.createdAt),
-      'updatedAt': Timestamp.fromDate(tx.updatedAt),
+      'deletedAt': tx.deletedAt?.toIso8601String(),
+      'createdAt': tx.createdAt.toIso8601String(),
+      'updatedAt': tx.updatedAt.toIso8601String(),
     };
   }
 }

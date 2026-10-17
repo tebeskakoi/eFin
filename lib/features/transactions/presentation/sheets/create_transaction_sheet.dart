@@ -8,7 +8,8 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/features/categories/data/category_repository.dart';
-import 'package:fintuck/features/funds/data/fund_repository.dart';
+import 'package:fintuck/features/categories/domain/category_constants.dart';
+import 'package:fintuck/features/funds/data/funds_list_provider.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_choice.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
@@ -67,12 +68,12 @@ class _CreateTransactionSheetState
   }
 
   Future<void> _getFundsAndCategories() async {
-    final fundRepo = ref.read(fundRepositoryProvider);
     final categoryRepo = ref.read(categoryRepositoryProvider);
 
-    final fundsResult = await fundRepo.getAll(includeBalance: true);
+    final fundsResult = ref.read(fundsListProvider).value;
     final categoriesResult = await categoryRepo.getAll(limit: 500);
 
+    if (fundsResult == null) return;
     if (fundsResult.isFailure) debugPrint(fundsResult.errorOrNull.toString());
     if (categoriesResult.isFailure) {
       debugPrint(categoriesResult.errorOrNull.toString());
@@ -203,7 +204,7 @@ class _CreateTransactionSheetState
         AppFormField(
           label: l10n.transactionFormCategoryLabel,
           hintText: l10n.transactionFormCategoryHint,
-          maxLength: TransactionConstants.maxCategoryLength,
+          maxLength: CategoryConstants.maxNameLength,
           controller: _categoryController,
           fastInputChips: _existingCategories.map((c) => c.name).toList(),
         ),

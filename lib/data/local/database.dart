@@ -22,6 +22,11 @@ import 'package:fintuck/data/local/tables/transaction_fund_table.dart';
 import 'package:fintuck/data/local/tables/transaction_table.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
+import 'package:fintuck/features/accounts/domain/account_constants.dart';
+import 'package:fintuck/features/funds/domain/fund_constants.dart';
+import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
+import 'package:fintuck/features/user/domain/user_constants.dart';
+import 'package:fintuck/features/workspaces/domain/workspace_constants.dart';
 
 part 'database.g.dart';
 

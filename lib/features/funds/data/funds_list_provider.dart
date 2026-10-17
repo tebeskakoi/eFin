@@ -7,5 +7,5 @@ final fundsListProvider = StreamProvider<Result<List<EnrichedFund>>>((
   ref,
 ) async* {
   final repo = ref.watch(fundRepositoryProvider);
-  yield* repo.watchAll(includeBalance: true);
+  yield* repo.watchAll(fields: [FundField.balance]);
 });

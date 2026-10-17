@@ -1,7 +1,3 @@
-import 'dart:convert';
-
-import 'package:fintuck/core/enums/account_type.dart';
-import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/account_dao.dart';
@@ -9,57 +5,60 @@ import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/data/local/firestore/account_firestore.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
-import 'package:fintuck/features/onboarding/data/workspace_initializer.dart';
+import 'package:fintuck/features/accounts/domain/account_constants.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class AccountRepository extends BaseRepository {
-  AccountRepository(this._accountDao, this._syncService);
+  AccountRepository(super._appStateDao, this._syncService, this._accountDao);
 
-  final AccountDao _accountDao;
   final SyncService _syncService;
+  final AccountDao _accountDao;
 
-  Future<Result<AppError?>> create() async {
-    final workspace = await WorkspaceInitializer.I.ensureWorkspace();
-    final uuid = const Uuid().v4();
+  Future<Result<Account>> create() async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
+
     final now = DateTime.now();
-
-    final account = Account(
-      uuid: uuid,
-      workspaceUuid: workspace.uuid,
-      type: AccountType.debit,
-      currencyCode: workspace.currencyCode,
+    final acc = Account(
+      uuid: const Uuid().v4(),
+      workspaceUuid: ws.uuid,
+      type: AccountConstants.defaultType,
+      currencyCode: ws.currencyCode,
       initialBalance: 0,
       createdAt: now,
       updatedAt: now,
     );
 
     final result = await safeWrite(
-      () => _accountDao.create(account.toCompanion(true)),
+      () => _accountDao.create(acc.toCompanion(true)),
     );
-    if (result.isFailure) return result;
+    if (result.isFailure) return Failure(result.errorOrNull!);
 
-    await _syncService.enqueue(
-      entityType: 'accounts',
-      entityUuid: uuid,
-      action: 'create',
-      payload: jsonEncode(AccountFirestore.toFirestore(account)),
-    );
+    await _enqueue('create', acc);
 
-    return const Success(null);
+    return Success(acc);
   }
 
-  Future<Result<List<Account>>> getAll() async {
-    final workspace = await WorkspaceInitializer.I.ensureWorkspace();
-    return safeRead(
-      () async => Success(await _accountDao.getByWorkspaceUuid(workspace.uuid)),
+  Future<void> _enqueue(String action, Account acc) async {
+    final result = await _syncService.enqueue(
+      entityType: 'accounts',
+      entityUuid: acc.uuid,
+      action: action,
+      payload: AccountFirestore.toFirestore(acc),
     );
+    if (result.isFailure) {
+      debugPrint('enqueue failed for accounts/$action: ${result.errorOrNull}');
+    }
   }
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   return AccountRepository(
-    ref.read(accountDaoProvider),
+    ref.read(appStateDaoProvider),
     ref.read(syncServiceProvider),
+    ref.read(accountDaoProvider),
   );
 });
