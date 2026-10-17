@@ -10,4 +10,10 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
 
   Future<void> create(UsersCompanion user) => into(users).insert(user);
   Future<List<User>> getAll() => select(users).get();
+
+  Stream<User?> watch(String uuid) {
+    return (select(
+      users,
+    )..where((w) => w.uuid.equals(uuid))).watchSingleOrNull();
+  }
 }
