@@ -21,5 +21,9 @@ class PendingOperationDao extends DatabaseAccessor<AppDatabase>
   Future<void> deleteByUuids(List<String> uuids) =>
       (delete(pendingOperations)..where((f) => f.uuid.isIn(uuids))).go();
 
-  Future<int> getLength() => managers.pendingOperations.count();
+  Stream<int> watchCount() =>
+      (selectOnly(pendingOperations)
+            ..addColumns([pendingOperations.uuid.count()]))
+          .map((row) => row.read(pendingOperations.uuid.count())!)
+          .watchSingle();
 }
