@@ -1,3 +1,4 @@
+import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
 import 'package:fintuck/firebase_options.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
@@ -17,6 +18,8 @@ Future<void> main() async {
 
   final container = ProviderContainer();
   final l10n = lookupAppLocalizations(const Locale('ru'));
+
+  await container.read(syncServiceProvider).syncNow();
 
   final onboardingError = await container
       .read(initializeAppUseCaseProvider)
