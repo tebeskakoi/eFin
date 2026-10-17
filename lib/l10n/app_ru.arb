@@ -305,5 +305,14 @@
   "userNameDefault": "Пользователь",
   "@userNameDefault": {
     "description": "Имя пользователя по умолчанию"
+  },
+
+  "userStatusOffline": "Данные только на устройстве",
+  "@userStatusOffline": {
+    "description": "Статус в карточке пользователя для офлайн пользователя"
+  },
+  "userStatusSynced": "Данные в облаке",
+  "@userStatusSynced": {
+    "description": "Статус в карточке пользователя для синхронизированных данных"
   }
 }
