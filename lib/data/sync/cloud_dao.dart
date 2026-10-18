@@ -9,4 +9,11 @@ abstract interface class CloudDao {
     required String collection,
     DateTime? whereUpdatedAtAfter,
   });
+
+  Future<Map<String, dynamic>?> getUser(String userFirebaseUid);
+
+  Future<Map<String, dynamic>?> getWorkspace(
+    String userFirebaseUid,
+    String workspaceUuid,
+  );
 }
