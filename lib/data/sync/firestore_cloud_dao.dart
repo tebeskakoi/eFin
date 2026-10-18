@@ -72,6 +72,45 @@ class FirestoreCloudDao implements CloudDao {
     return doc.exists ? doc.data() : null;
   }
 
+  @override
+  Stream<List<Map<String, dynamic>>> watch({
+    required String userFirebaseUid,
+    required String workspaceUuid,
+    required String collection,
+  }) {
+    return _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('workspaces')
+        .doc(workspaceUuid)
+        .collection(collection)
+        .snapshots()
+        .map((snap) => snap.docs.map((d) => d.data()).toList());
+  }
+
+  @override
+  Stream<Map<String, dynamic>?> watchUser(String userFirebaseUid) {
+    return _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .snapshots()
+        .map((doc) => doc.exists ? doc.data() : null);
+  }
+
+  @override
+  Stream<Map<String, dynamic>?> watchWorkspace(
+    String userFirebaseUid,
+    String workspaceUuid,
+  ) {
+    return _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('workspaces')
+        .doc(workspaceUuid)
+        .snapshots()
+        .map((doc) => doc.exists ? doc.data() : null);
+  }
+
   String _buildPath(PendingOperation op, Map<String, dynamic> row) {
     final userUid = op.userFirebaseUid;
     final wsUuid = op.workspaceUuid;
