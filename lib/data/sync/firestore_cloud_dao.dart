@@ -27,6 +27,31 @@ class FirestoreCloudDao implements CloudDao {
     await batch.commit();
   }
 
+  @override
+  Future<List<Map<String, dynamic>>> query({
+    required String userFirebaseUid,
+    required String workspaceUuid,
+    required String collection,
+    DateTime? whereUpdatedAtAfter,
+  }) async {
+    Query<Map<String, dynamic>> ref = _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('workspaces')
+        .doc(workspaceUuid)
+        .collection(collection);
+
+    if (whereUpdatedAtAfter != null) {
+      ref = ref.where(
+        'updatedAt',
+        isGreaterThan: Timestamp.fromDate(whereUpdatedAtAfter),
+      );
+    }
+
+    final snapshot = await ref.get();
+    return snapshot.docs.map((doc) => doc.data()).toList();
+  }
+
   String _buildPath(PendingOperation op, Map<String, dynamic> row) {
     final userUid = op.userFirebaseUid;
     final wsUuid = op.workspaceUuid;
