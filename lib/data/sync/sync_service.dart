@@ -5,19 +5,51 @@ import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/daos/account_dao.dart';
+import 'package:fintuck/data/local/daos/category_dao.dart';
+import 'package:fintuck/data/local/daos/fund_dao.dart';
 import 'package:fintuck/data/local/daos/pending_operation_dao.dart';
+import 'package:fintuck/data/local/daos/transaction_dao.dart';
+import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
+import 'package:fintuck/data/local/daos/user_dao.dart';
+import 'package:fintuck/data/local/daos/workspace_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/local/firestore/account_firestore.dart';
+import 'package:fintuck/data/local/firestore/category_firestore.dart';
+import 'package:fintuck/data/local/firestore/fund_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_fund_firestore.dart';
+import 'package:fintuck/data/local/firestore/user_firestore.dart';
+import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class SyncService extends BaseRepository {
-  SyncService(super._appStateDao, this._pendingOperationDao, this._cloudDao);
+  SyncService(
+    super._appStateDao,
+    this._pendingOperationDao,
+    this._cloudDao,
+    this._fundDao,
+    this._userDao,
+    this._workspaceDao,
+    this._categoryDao,
+    this._accountDao,
+    this._transactionDao,
+    this._transactionFundDao,
+  );
 
   final PendingOperationDao _pendingOperationDao;
   final CloudDao _cloudDao;
+  final FundDao _fundDao;
+  final UserDao _userDao;
+  final WorkspaceDao _workspaceDao;
+  final CategoryDao _categoryDao;
+  final AccountDao _accountDao;
+  final TransactionDao _transactionDao;
+  final TransactionFundDao _transactionFundDao;
 
   Timer? _debounce;
 
@@ -63,9 +95,6 @@ class SyncService extends BaseRepository {
     return result;
   }
 
-  Stream<Result<int>> watchCount() =>
-      _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
-
   Future<Result<AppError?>> syncNow() async {
     final pendingResult = await safeRead(
       () => _pendingOperationDao.getPending(limit: 300),
@@ -85,6 +114,80 @@ class SyncService extends BaseRepository {
     return const Success(null);
   }
 
+  Future<Result<AppError?>> pullChanges() async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
+
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+    if (user == null) return Failure(ActiveUserNotFound());
+    if (user.firebaseUid == null) return const Success(null);
+
+    final lastSync = await appStateDao.getLastSyncAt();
+    final now = DateTime.now();
+    final uid = user.firebaseUid!;
+
+    return safeRead(() async {
+      final remoteUser = await _cloudDao.getUser(uid);
+      if (remoteUser != null) {
+        await _userDao.upsertWithLww(
+          UserFirestore.fromFirestore(remoteUser).toCompanion(true),
+        );
+      }
+
+      final remoteWs = await _cloudDao.getWorkspace(uid, ws.uuid);
+      if (remoteWs != null) {
+        await _workspaceDao.upsertWithLww(
+          WorkspaceFirestore.fromFirestore(remoteWs).toCompanion(true),
+          user.uuid,
+        );
+      }
+
+      final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
+        'accounts': (d) =>
+            _accountDao.upsertWithLww(
+              AccountFirestore.fromFirestore(d).toCompanion(true),
+            ),
+        'funds': (d) =>
+            _fundDao.upsertWithLww(
+              FundFirestore.fromFirestore(d).toCompanion(true),
+            ),
+        'categories': (d) =>
+            _categoryDao.upsertWithLww(
+              CategoryFirestore.fromFirestore(d).toCompanion(true),
+            ),
+        'transactions': (d) =>
+            _transactionDao.upsertWithLww(
+              TransactionFirestore.fromFirestore(d).toCompanion(true),
+            ),
+        'transactionFunds': (d) =>
+            _transactionFundDao.upsertWithLww(
+              TransactionFundFirestore.fromFirestore(d).toCompanion(false),
+            ),
+      };
+
+      for (final entry in handlers.entries) {
+        final docs = await _cloudDao.query(
+          userFirebaseUid: uid,
+          workspaceUuid: ws.uuid,
+          collection: entry.key,
+          whereUpdatedAtAfter: lastSync,
+        );
+        for (final data in docs) {
+          await entry.value(data);
+        }
+      }
+
+      await appStateDao.setLastSyncAt(now);
+      return null;
+    });
+  }
+
+  Stream<Result<int>> watchCount() =>
+      _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
+
   void dispose() {
     _debounce?.cancel();
   }
@@ -95,6 +198,13 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     ref.read(appStateDaoProvider),
     ref.read(pendingOperationDaoProvider),
     ref.read(cloudDaoProvider),
+    ref.read(fundDaoProvider),
+    ref.read(userDaoProvider),
+    ref.read(workspaceDaoProvider),
+    ref.read(categoryDaoProvider),
+    ref.read(accountDaoProvider),
+    ref.read(transactionDaoProvider),
+    ref.read(transactionFundDaoProvider),
   );
   ref.onDispose(service.dispose);
   return service;
