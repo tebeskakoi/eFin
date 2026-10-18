@@ -52,6 +52,7 @@ class SyncService extends BaseRepository {
   final TransactionFundDao _transactionFundDao;
 
   Timer? _debounce;
+  bool _isSyncing = false;
 
   void _scheduleSyncNow() {
     _debounce?.cancel();
@@ -183,6 +184,18 @@ class SyncService extends BaseRepository {
       await appStateDao.setLastSyncAt(now);
       return null;
     });
+  }
+
+  Future<Result<AppError?>> fullSync() async {
+    if (_isSyncing) return const Success(null);
+    _isSyncing = true;
+    try {
+      final pullResult = await pullChanges();
+      if (pullResult.isFailure) return pullResult;
+      return await syncNow();
+    } finally {
+      _isSyncing = false;
+    }
   }
 
   Stream<Result<int>> watchCount() =>
