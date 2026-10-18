@@ -21,7 +21,7 @@ class AppErrorText extends StatelessWidget {
       children: [
         Icon(
           Icons.error_outline,
-          size: AppSizes.errorIconSize,
+          size: AppSizes.sIconSize,
           color: colors.negative,
         ),
         Expanded(

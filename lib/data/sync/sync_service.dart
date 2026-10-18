@@ -148,26 +148,21 @@ class SyncService extends BaseRepository {
       }
 
       final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-        'accounts': (d) =>
-            _accountDao.upsertWithLww(
-              AccountFirestore.fromFirestore(d).toCompanion(true),
-            ),
-        'funds': (d) =>
-            _fundDao.upsertWithLww(
-              FundFirestore.fromFirestore(d).toCompanion(true),
-            ),
-        'categories': (d) =>
-            _categoryDao.upsertWithLww(
-              CategoryFirestore.fromFirestore(d).toCompanion(true),
-            ),
-        'transactions': (d) =>
-            _transactionDao.upsertWithLww(
-              TransactionFirestore.fromFirestore(d).toCompanion(true),
-            ),
-        'transactionFunds': (d) =>
-            _transactionFundDao.upsertWithLww(
-              TransactionFundFirestore.fromFirestore(d).toCompanion(false),
-            ),
+        'accounts': (d) => _accountDao.upsertWithLww(
+          AccountFirestore.fromFirestore(d).toCompanion(true),
+        ),
+        'funds': (d) => _fundDao.upsertWithLww(
+          FundFirestore.fromFirestore(d).toCompanion(true),
+        ),
+        'categories': (d) => _categoryDao.upsertWithLww(
+          CategoryFirestore.fromFirestore(d).toCompanion(true),
+        ),
+        'transactions': (d) => _transactionDao.upsertWithLww(
+          TransactionFirestore.fromFirestore(d).toCompanion(true),
+        ),
+        'transactionFunds': (d) => _transactionFundDao.upsertWithLww(
+          TransactionFundFirestore.fromFirestore(d).toCompanion(false),
+        ),
       };
 
       for (final entry in handlers.entries) {
@@ -209,39 +204,56 @@ class SyncService extends BaseRepository {
     if (_subs.isNotEmpty) return;
 
     final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-      'accounts': (d) async => _accountDao.upsertWithLww(AccountFirestore.fromFirestore(d).toCompanion(false)),
-      'funds': (d) async => _fundDao.upsertWithLww(FundFirestore.fromFirestore(d).toCompanion(false)),
-      'categories': (d) async => _categoryDao.upsertWithLww(CategoryFirestore.fromFirestore(d).toCompanion(false)),
-      'transactions': (d) async => _transactionDao.upsertWithLww(TransactionFirestore.fromFirestore(d).toCompanion(false)),
-      'transactionFunds': (d) async => _transactionFundDao.upsertWithLww(TransactionFundFirestore.fromFirestore(d).toCompanion(false)),
+      'accounts': (d) async => _accountDao.upsertWithLww(
+        AccountFirestore.fromFirestore(d).toCompanion(false),
+      ),
+      'funds': (d) async => _fundDao.upsertWithLww(
+        FundFirestore.fromFirestore(d).toCompanion(false),
+      ),
+      'categories': (d) async => _categoryDao.upsertWithLww(
+        CategoryFirestore.fromFirestore(d).toCompanion(false),
+      ),
+      'transactions': (d) async => _transactionDao.upsertWithLww(
+        TransactionFirestore.fromFirestore(d).toCompanion(false),
+      ),
+      'transactionFunds': (d) async => _transactionFundDao.upsertWithLww(
+        TransactionFundFirestore.fromFirestore(d).toCompanion(false),
+      ),
     };
 
-    _subs.add(_cloudDao.watchUser(uid).listen((data) async {
-      if (data == null) return;
-      await _userDao.upsertWithLww(UserFirestore.fromFirestore(data).toCompanion(false));
-    }));
+    _subs.add(
+      _cloudDao.watchUser(uid).listen((data) async {
+        if (data == null) return;
+        await _userDao.upsertWithLww(
+          UserFirestore.fromFirestore(data).toCompanion(false),
+        );
+      }),
+    );
 
-    _subs.add(_cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
-      if (data == null) return;
-      await _workspaceDao.upsertWithLww(
-        WorkspaceFirestore.fromFirestore(data).toCompanion(false),
-        user.uuid,
-      );
-    }));
+    _subs.add(
+      _cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
+        if (data == null) return;
+        await _workspaceDao.upsertWithLww(
+          WorkspaceFirestore.fromFirestore(data).toCompanion(false),
+          user.uuid,
+        );
+      }),
+    );
 
     for (final entry in handlers.entries) {
       _subs.add(
-        _cloudDao.watch(
-          userFirebaseUid: uid,
-          workspaceUuid: ws.uuid,
-          collection: entry.key,
-        )
+        _cloudDao
+            .watch(
+              userFirebaseUid: uid,
+              workspaceUuid: ws.uuid,
+              collection: entry.key,
+            )
             .listen((docs) async {
               for (final d in docs) {
                 await entry.value(d);
               }
-            })
-        );
+            }),
+      );
     }
   }
 

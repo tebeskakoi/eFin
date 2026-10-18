@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ConnectivityService {
   ConnectivityService(this._syncService, [Connectivity? connectivity])
-      : _connectivity = connectivity ?? Connectivity();
+    : _connectivity = connectivity ?? Connectivity();
 
   final SyncService _syncService;
   final Connectivity _connectivity;
@@ -15,11 +15,13 @@ class ConnectivityService {
 
   void start() {
     _sub = _connectivity.onConnectivityChanged.listen((results) {
-      final hasConnection = results.any((r) =>
-          r == ConnectivityResult.wifi ||
-          r == ConnectivityResult.mobile ||
-          r == ConnectivityResult.ethernet ||
-          r == ConnectivityResult.vpn);
+      final hasConnection = results.any(
+        (r) =>
+            r == ConnectivityResult.wifi ||
+            r == ConnectivityResult.mobile ||
+            r == ConnectivityResult.ethernet ||
+            r == ConnectivityResult.vpn,
+      );
 
       if (hasConnection) {
         debugPrint('Network available → fullSync');

@@ -89,12 +89,12 @@ class _AppCalendarState extends State<AppCalendar> {
             formatButtonVisible: false,
             leftChevronIcon: Icon(
               Icons.west_rounded,
-              size: AppSizes.mediumIconSize,
+              size: AppSizes.mIconSize,
               color: colors.textPrimary,
             ),
             rightChevronIcon: Icon(
               Icons.east_rounded,
-              size: AppSizes.mediumIconSize,
+              size: AppSizes.mIconSize,
               color: colors.textPrimary,
             ),
             leftChevronPadding: EdgeInsets.zero,

@@ -16,11 +16,14 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
 
     if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
 
-    await (update(users)..where((t) => t.uuid.equals(local.uuid))).write(remote);
+    await (update(
+      users,
+    )..where((t) => t.uuid.equals(local.uuid))).write(remote);
   }
 
-  Future<User?> getByFirebaseUid(String uid) =>
-      (select(users)..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
+  Future<User?> getByFirebaseUid(String uid) => (select(
+    users,
+  )..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
 
   Future<List<User>> getAll() => select(users).get();
 

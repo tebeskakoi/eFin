@@ -321,5 +321,14 @@
     "placeholders": {
       "count": { "type": "int" }
     }
+  },
+
+  "authGoogleSignInButton": "Войти через Google",
+  "@authGoogleSignInButton": {
+    "description": "Кнопка входа через Google"
+  },
+  "authGoogleSignInLoading": "Входим...",
+  "@authGoogleSignInLoading": {
+    "description": "Текст на кнопке во время загрузки"
   }
 }

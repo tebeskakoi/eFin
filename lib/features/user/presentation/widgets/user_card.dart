@@ -44,7 +44,7 @@ class UserCard extends StatelessWidget {
             ),
             child: Icon(
               Icons.person_rounded,
-              size: AppSizes.largeIconSize,
+              size: AppSizes.lIconSize,
               color: colors.textInverse,
             ),
           ),
@@ -62,7 +62,7 @@ class UserCard extends StatelessWidget {
                   children: [
                     Icon(
                       iconStatus,
-                      size: AppSizes.smallIconSize,
+                      size: AppSizes.xsIconSize,
                       color: statusColor ?? colors.textSecondary,
                     ),
                     Expanded(

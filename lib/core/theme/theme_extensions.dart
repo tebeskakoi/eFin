@@ -11,6 +11,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color textInverse;
   final Color surfaceAction;
   final Color surfaceDefault;
+  final Color surfaceAuthButton;
   final Color background;
   final Color tabActive;
   final Color scrim;
@@ -27,6 +28,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     required this.textInverse,
     required this.surfaceAction,
     required this.surfaceDefault,
+    required this.surfaceAuthButton,
     required this.background,
     required this.tabActive,
     required this.scrim,
@@ -44,6 +46,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     textInverse: AppColors.white,
     surfaceAction: AppColors.antiflashWhite,
     surfaceDefault: AppColors.ghostWhite,
+    surfaceAuthButton: AppColors.black,
     background: AppColors.white,
     tabActive: AppColors.white30,
     scrim: AppColors.black50,
@@ -62,6 +65,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? textInverse,
     Color? surfaceAction,
     Color? surfaceDefault,
+    Color? surfaceAuthButton,
     Color? background,
     Color? tabActive,
     Color? scrim,
@@ -78,6 +82,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       textInverse: textInverse ?? this.textInverse,
       surfaceAction: surfaceAction ?? this.surfaceAction,
       surfaceDefault: surfaceDefault ?? this.surfaceDefault,
+      surfaceAuthButton: surfaceAuthButton ?? this.surfaceAuthButton,
       background: background ?? this.background,
       tabActive: tabActive ?? this.tabActive,
       scrim: scrim ?? this.scrim,
@@ -99,6 +104,11 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       textInverse: Color.lerp(textInverse, other.textInverse, t)!,
       surfaceAction: Color.lerp(surfaceAction, other.surfaceAction, t)!,
       surfaceDefault: Color.lerp(surfaceDefault, other.surfaceDefault, t)!,
+      surfaceAuthButton: Color.lerp(
+        surfaceAuthButton,
+        other.surfaceAuthButton,
+        t,
+      )!,
       background: Color.lerp(background, other.background, t)!,
       tabActive: Color.lerp(tabActive, other.tabActive, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,

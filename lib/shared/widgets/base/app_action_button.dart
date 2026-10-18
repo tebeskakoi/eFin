@@ -76,7 +76,7 @@ class AppActionButton extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: AppSizes.largeIconSize, color: s.foreground),
+            Icon(icon, size: AppSizes.lIconSize, color: s.foreground),
             AppText(
               label,
               style: AppTypography.buttonSmall,

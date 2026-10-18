@@ -30,11 +30,14 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     }
     if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
 
-    await (update(transactions)..where((t) => t.uuid.equals(uuid))).write(remote);
+    await (update(
+      transactions,
+    )..where((t) => t.uuid.equals(uuid))).write(remote);
   }
 
-  Future<Transaction?> get(String uuid) =>
-      (select(transactions)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+  Future<Transaction?> get(String uuid) => (select(
+    transactions,
+  )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
   Stream<List<Transaction>> watchRecentByWorkspaceUuid(
     String workspaceUuid, {

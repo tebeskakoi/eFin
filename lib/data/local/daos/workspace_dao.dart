@@ -23,8 +23,9 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase>
 
     if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
 
-    await (update(workspaces)..where((t) => t.uuid.equals(uuid)))
-        .write(remote.copyWith(userUuid: Value(localUserUuid)));
+    await (update(workspaces)..where((t) => t.uuid.equals(uuid))).write(
+      remote.copyWith(userUuid: Value(localUserUuid)),
+    );
   }
 
   Future<Workspace?> get(String uuid) =>

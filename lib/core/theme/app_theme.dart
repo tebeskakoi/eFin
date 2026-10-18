@@ -74,7 +74,7 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.black,
-        iconSize: AppSizes.largeIconSize,
+        iconSize: AppSizes.lIconSize,
         textStyle: AppTypography.buttonSmall,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,

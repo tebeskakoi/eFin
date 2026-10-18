@@ -4,7 +4,6 @@ class AppSizes {
   static const double elevationDefault = 0;
   static const double outlinedBorderWidth = 1;
   static const double dividerHeight = 0.5;
-  static const double errorIconSize = 20;
   static const double calendarCellSize = 30;
   static const double iconButtonTapSize = 48;
   static const double appBarHeight = 56;
@@ -15,9 +14,10 @@ class AppSizes {
   static const double sheetDragHandleHeight = 4;
   static const double sheetDragHandleWidth = 160;
 
-  static const double smallIconSize = 16;
-  static const double mediumIconSize = 24;
-  static const double largeIconSize = 32;
+  static const double xsIconSize = 16;
+  static const double sIconSize = 20;
+  static const double mIconSize = 24;
+  static const double lIconSize = 32;
 
   static const Size minSizeZero = Size(0, 0);
   static const Size iconButtonSize = Size(32, 32);

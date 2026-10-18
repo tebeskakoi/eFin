@@ -19,11 +19,14 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
     }
     if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
 
-    await (update(transactionFunds)..where((t) => t.uuid.equals(uuid))).write(remote);
+    await (update(
+      transactionFunds,
+    )..where((t) => t.uuid.equals(uuid))).write(remote);
   }
 
-  Future<TransactionFund?> get(String uuid) =>
-      (select(transactionFunds)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+  Future<TransactionFund?> get(String uuid) => (select(
+    transactionFunds,
+  )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
