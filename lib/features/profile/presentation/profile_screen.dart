@@ -1,4 +1,6 @@
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/sync/sync_providers.dart';
 import 'package:fintuck/features/user/data/active_user_provider.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_card.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
@@ -12,6 +14,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final activeUserAsync = ref.watch(activeUserProvider);
+    final pendingOperationCountAsync = ref.watch(pendingOperationCountProvider);
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -29,14 +32,17 @@ class ProfileScreen extends ConsumerWidget {
               if (userResult.isFailure) return const SizedBox.shrink();
               final user = userResult.valueOrNull!;
 
+              final countResult = pendingOperationCountAsync.value;
+              if (countResult == null || countResult.isFailure) {
+                return const SizedBox.shrink();
+              }
+              final count = countResult.valueOrNull!;
+
+              final userCardStatus = _getUserCardStatus(l10n, user, count);
               return UserCard(
                 user,
-                iconStatus: user.firebaseUid == null
-                    ? Icons.cloud_off_rounded
-                    : Icons.cloud_queue_rounded,
-                status: user.firebaseUid == null
-                    ? l10n.userStatusOffline
-                    : l10n.userStatusSynced,
+                iconStatus: userCardStatus.$1,
+                status: userCardStatus.$2,
               );
             },
             error: (_, _) => const SizedBox.shrink(),
@@ -44,6 +50,23 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  (IconData, String) _getUserCardStatus(
+    AppLocalizations l10n,
+    User activeUser,
+    int pendingOperationCount,
+  ) {
+    if (activeUser.firebaseUid == null) {
+      return (Icons.cloud_off_rounded, l10n.userStatusOffline);
+    }
+    if (pendingOperationCount == 0) {
+      return (Icons.cloud_queue_rounded, l10n.userStatusSynced);
+    }
+    return (
+      Icons.error_outline_rounded,
+      l10n.userStatusNotSynced(pendingOperationCount),
     );
   }
 }

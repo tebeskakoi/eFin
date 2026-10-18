@@ -314,5 +314,12 @@
   "userStatusSynced": "Данные в облаке",
   "@userStatusSynced": {
     "description": "Статус в карточке пользователя для синхронизированных данных"
+  },
+  "userStatusNotSynced": "{count} операций не синхронизированы",
+  "@userStatusNotSynced": {
+    "description": "Статус в карточке пользователя при не синхронизированных данных",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   }
 }
