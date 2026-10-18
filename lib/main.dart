@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fintuck/core/network/connectivity_service.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/onboarding/data/onboarding_providers.dart';
@@ -19,9 +21,6 @@ Future<void> main() async {
 
   final container = ProviderContainer();
   final l10n = lookupAppLocalizations(const Locale('ru'));
-
-  await container.read(syncServiceProvider).syncNow();
-  ConnectivityService(container.read(syncServiceProvider)).start();
 
   final onboardingError = await container
       .read(initializeAppUseCaseProvider)
@@ -47,6 +46,12 @@ Future<void> main() async {
   }
 
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
+
+  container.read(connectivityServiceProvider);
+
+  final syncService = container.read(syncServiceProvider);
+  unawaited(syncService.fullSync());
+  unawaited(syncService.startRealtimeSync());
 }
 
 class MyApp extends StatelessWidget {
