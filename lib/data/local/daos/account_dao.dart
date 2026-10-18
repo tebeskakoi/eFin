@@ -11,6 +11,22 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Future<void> create(AccountsCompanion account) =>
       into(accounts).insert(account);
 
+  Future<void> upsertWithLww(AccountsCompanion remote) async {
+    final uuid = remote.uuid.value;
+
+    final local = await get(uuid);
+    if (local == null) {
+      await into(accounts).insert(remote);
+      return;
+    }
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(accounts)..where((t) => t.uuid.equals(uuid))).write(remote);
+  }
+
+  Future<Account?> get(String uuid) =>
+      (select(accounts)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+
   Future<List<Account>> getByWorkspaceUuid(String workspaceUuid) => (select(
     accounts,
   )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();

@@ -9,6 +9,22 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
     with _$TransactionFundDaoMixin {
   TransactionFundDao(super.db);
 
+  Future<void> upsertWithLww(TransactionFundsCompanion remote) async {
+    final uuid = remote.uuid.value;
+
+    final local = await get(uuid);
+    if (local == null) {
+      await into(transactionFunds).insert(remote);
+      return;
+    }
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(transactionFunds)..where((t) => t.uuid.equals(uuid))).write(remote);
+  }
+
+  Future<TransactionFund?> get(String uuid) =>
+      (select(transactionFunds)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
             (t) =>

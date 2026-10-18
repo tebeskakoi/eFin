@@ -20,6 +20,22 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  Future<void> upsertWithLww(TransactionsCompanion remote) async {
+    final uuid = remote.uuid.value;
+
+    final local = await get(uuid);
+    if (local == null) {
+      await into(transactions).insert(remote);
+      return;
+    }
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(transactions)..where((t) => t.uuid.equals(uuid))).write(remote);
+  }
+
+  Future<Transaction?> get(String uuid) =>
+      (select(transactions)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+
   Stream<List<Transaction>> watchRecentByWorkspaceUuid(
     String workspaceUuid, {
     int limit = 100,
