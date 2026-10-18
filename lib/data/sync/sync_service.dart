@@ -53,6 +53,7 @@ class SyncService extends BaseRepository {
 
   Timer? _debounce;
   bool _isSyncing = false;
+  final List<StreamSubscription> _subs = [];
 
   void _scheduleSyncNow() {
     _debounce?.cancel();
@@ -198,11 +199,61 @@ class SyncService extends BaseRepository {
     }
   }
 
+  Future<void> startRealtimeSync() async {
+    final user = await appStateDao.getActiveUser();
+    final ws = await appStateDao.getActiveWorkspace();
+    if (user?.firebaseUid == null || ws == null) return;
+
+    final uid = user!.firebaseUid!;
+
+    if (_subs.isNotEmpty) return;
+
+    final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
+      'accounts': (d) async => _accountDao.upsertWithLww(AccountFirestore.fromFirestore(d).toCompanion(false)),
+      'funds': (d) async => _fundDao.upsertWithLww(FundFirestore.fromFirestore(d).toCompanion(false)),
+      'categories': (d) async => _categoryDao.upsertWithLww(CategoryFirestore.fromFirestore(d).toCompanion(false)),
+      'transactions': (d) async => _transactionDao.upsertWithLww(TransactionFirestore.fromFirestore(d).toCompanion(false)),
+      'transactionFunds': (d) async => _transactionFundDao.upsertWithLww(TransactionFundFirestore.fromFirestore(d).toCompanion(false)),
+    };
+
+    _subs.add(_cloudDao.watchUser(uid).listen((data) async {
+      if (data == null) return;
+      await _userDao.upsertWithLww(UserFirestore.fromFirestore(data).toCompanion(false));
+    }));
+
+    _subs.add(_cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
+      if (data == null) return;
+      await _workspaceDao.upsertWithLww(
+        WorkspaceFirestore.fromFirestore(data).toCompanion(false),
+        user.uuid,
+      );
+    }));
+
+    for (final entry in handlers.entries) {
+      _subs.add(
+        _cloudDao.watch(
+          userFirebaseUid: uid,
+          workspaceUuid: ws.uuid,
+          collection: entry.key,
+        )
+            .listen((docs) async {
+              for (final d in docs) {
+                await entry.value(d);
+              }
+            })
+        );
+    }
+  }
+
   Stream<Result<int>> watchCount() =>
       _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
 
   void dispose() {
     _debounce?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _subs.clear();
   }
 }
 
