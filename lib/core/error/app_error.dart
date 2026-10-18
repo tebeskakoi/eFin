@@ -29,6 +29,8 @@ sealed class InfrastructureError extends AppError {}
 
 final class DatabaseError extends InfrastructureError {}
 
+final class AuthError extends InfrastructureError {}
+
 sealed class ValidationError extends AppError {}
 
 final class InvalidLimit extends ValidationError {}
