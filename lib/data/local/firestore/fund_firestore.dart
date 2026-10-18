@@ -2,15 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension FundFirestore on Fund {
-  static Fund fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static Fund fromFirestore(Map<String, dynamic> data) {
     return Fund(
       uuid: data['uuid'] as String,
       workspaceUuid: data['workspaceUuid'] as String,
       name: data['name'] as String,
       description: data['description'] as String?,
       iconCode: data['iconCode'] as String?,
-      distributionPercent: data['distributionPercent'] as int,
+      distributionPercent: (data['distributionPercent'] as num).toInt(),
       archivedAt: (data['archivedAt'] as Timestamp?)?.toDate(),
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),

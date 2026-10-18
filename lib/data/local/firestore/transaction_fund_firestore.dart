@@ -2,14 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension TransactionFundFirestore on TransactionFund {
-  static TransactionFund fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static TransactionFund fromFirestore(Map<String, dynamic> data) {
     return TransactionFund(
       uuid: data['uuid'] as String,
       workspaceUuid: data['workspaceUuid'] as String,
       transactionUuid: data['transactionUuid'] as String,
       fundUuid: data['fundUuid'] as String,
-      amount: data['amount'] as int,
+      amount: (data['amount'] as num).toInt(),
       deletedAt: (data['deletedAt'] as Timestamp?)?.toDate(),
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),

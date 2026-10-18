@@ -2,8 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension CategoryFirestore on Category {
-  static Category fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static Category fromFirestore(Map<String, dynamic> data) {
     return Category(
       uuid: data['uuid'] as String,
       workspaceUuid: data['workspaceUuid'] as String,

@@ -4,8 +4,7 @@ import 'package:fintuck/core/enums/user_time_format.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension UserFirestore on User {
-  static User fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static User fromFirestore(Map<String, dynamic> data) {
     return User(
       uuid: data['uuid'] as String,
       firebaseUid: data['firebaseUid'] as String?,

@@ -3,8 +3,7 @@ import 'package:fintuck/core/enums/account_type.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension AccountFirestore on Account {
-  static Account fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static Account fromFirestore(Map<String, dynamic> data) {
     return Account(
       uuid: data['uuid'] as String,
       workspaceUuid: data['workspaceUuid'] as String,
@@ -12,11 +11,11 @@ extension AccountFirestore on Account {
       name: data['name'] as String?,
       iconCode: data['iconCode'] as String?,
       currencyCode: data['currencyCode'] as String,
-      initialBalance: data['initialBalance'] as int,
+      initialBalance: (data['initialBalance'] as num).toInt(),
       bankName: data['bankName'] as String?,
       last4Digits: data['last4Digits'] as String?,
       debtUuid: data['debtUuid'] as String?,
-      cashbackLimit: data['cashbackLimit'] as int?,
+      cashbackLimit: (data['cashbackLimit'] as num?)?.toInt(),
       archivedAt: (data['archivedAt'] as Timestamp?)?.toDate(),
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),

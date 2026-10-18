@@ -1,16 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart'
-    show DocumentSnapshot, Timestamp;
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension TransactionFirestore on Transaction {
-  static Transaction fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data()! as Map<String, dynamic>;
+  static Transaction fromFirestore(Map<String, dynamic> data) {
     return Transaction(
       uuid: data['uuid'] as String,
       workspaceUuid: data['workspaceUuid'] as String,
       type: TransactionType.values.byName(data['type'] as String),
-      amount: data['amount'] as int,
+      amount: (data['amount'] as num).toInt(),
       currencyCode: data['currencyCode'] as String,
       accountUuid: data['accountUuid'] as String?,
       transferAccountUuid: data['transferAccountUuid'] as String?,
@@ -19,7 +17,7 @@ extension TransactionFirestore on Transaction {
       counterparty: data['counterparty'] as String?,
       comment: data['comment'] as String?,
       cashbackRuleUuid: data['cashbackRuleUuid'] as String?,
-      cashbackAmount: data['cashbackAmount'] as int?,
+      cashbackAmount: (data['cashbackAmount'] as num?)?.toInt(),
       debtUuid: data['debtUuid'] as String?,
       regularTransactionUuid: data['regularTransactionUuid'] as String?,
       mediaUuid: data['mediaUuid'] as String?,
