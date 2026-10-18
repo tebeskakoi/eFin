@@ -14,11 +14,13 @@ class UserCard extends StatelessWidget {
     super.key,
     required this.iconStatus,
     required this.status,
+    this.statusColor,
   });
 
   final User user;
   final IconData iconStatus;
   final String status;
+  final Color? statusColor;
 
   @override
   Widget build(BuildContext context) {
@@ -61,13 +63,13 @@ class UserCard extends StatelessWidget {
                     Icon(
                       iconStatus,
                       size: AppSizes.smallIconSize,
-                      color: colors.textSecondary,
+                      color: statusColor ?? colors.textSecondary,
                     ),
                     Expanded(
                       child: AppText(
                         status,
                         style: AppTypography.textCaption,
-                        color: colors.textSecondary,
+                        color: statusColor ?? colors.textSecondary,
                       ),
                     ),
                   ],
