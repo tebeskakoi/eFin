@@ -16,10 +16,7 @@ class AuthSheetContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(
-          l10n.onboardingAuthTitle,
-          style: AppTypography.textH1,
-        ),
+        AppText(l10n.onboardingAuthTitle, style: AppTypography.textH1),
         const SizedBox(height: AppSpacing.s4),
         AppText(
           l10n.onboardingAuthDescription,

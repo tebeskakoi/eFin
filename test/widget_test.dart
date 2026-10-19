@@ -1,4 +1,4 @@
-import 'package:fintuck/main.dart';
+import 'package:fintuck/app/my_app.dart';
 import 'package:fintuck/shared/widgets/layout/app_fab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
