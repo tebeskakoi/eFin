@@ -4,7 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_images.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/features/auth/presentation/widgets/sign_in_button.dart';
+import 'package:fintuck/features/auth/presentation/sheets/auth_sheet_content.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_chip.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
@@ -72,23 +72,7 @@ class OnboardingScreen extends StatelessWidget {
                   top: Radius.circular(AppRadii.lg),
                 ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    l10n.onboardingAuthTitle,
-                    style: AppTypography.textH1,
-                  ),
-                  AppText(
-                    l10n.onboardingAuthDescription,
-                    style: AppTypography.textBody,
-                    overflow: TextOverflow.fade,
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                  const SignInButton(),
-                ],
-              ),
+              child: const AuthSheetContent(),
             ),
           ],
         ),
