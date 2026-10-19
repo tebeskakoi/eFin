@@ -1,3 +1,4 @@
+import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
@@ -5,8 +6,10 @@ import 'package:fintuck/data/sync/sync_providers.dart';
 import 'package:fintuck/features/user/data/active_user_provider.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_card.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
+import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -28,6 +31,7 @@ class ProfileScreen extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s16,
         children: [
           activeUserAsync.when(
             data: (userResult) {
@@ -55,6 +59,10 @@ class ProfileScreen extends ConsumerWidget {
             },
             error: (_, _) => const SizedBox.shrink(),
             loading: () => const SizedBox.shrink(),
+          ),
+          AppButton(
+            l10n.profileAuthButton,
+            () {},
           ),
         ],
       ),

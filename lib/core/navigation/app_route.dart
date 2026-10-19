@@ -1,4 +1,5 @@
 enum AppRoute {
+  onboarding('/onboarding'),
   home('/home'),
   transactions('/transactions'),
   funds('/funds'),
