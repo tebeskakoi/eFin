@@ -328,7 +328,7 @@
     "description": "Кнопка авторизации в разделе профиль"
   },
 
-  "authGoogleSignInButton": "Войти через Google",
+  "authGoogleSignInButton": "Войти с Google",
   "@authGoogleSignInButton": {
     "description": "Кнопка входа через Google"
   },
@@ -341,7 +341,7 @@
   "@onboardingAuthSkipButton": {
     "description": "Кнопка пропустить в онбординге авторизации"
   },
-  "onboardingAuthTitle": "Пропустить",
+  "onboardingAuthTitle": "Авторизация",
   "@onboardingAuthTitle": {
     "description": "Заголовок в онбординге авторизации"
   },

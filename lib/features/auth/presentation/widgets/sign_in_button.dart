@@ -1,6 +1,8 @@
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_icons.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
@@ -36,6 +38,10 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
       onPressed: _loading ? null : _onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: colors.surfaceAuthButton,
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.s16,
+          horizontal: AppSpacing.s24,
+        ),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -53,6 +59,7 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
                 ? l10n.authGoogleSignInLoading
                 : l10n.authGoogleSignInButton,
             color: _loading ? colors.textPrimary : colors.textInverse,
+            style: AppTypography.button,
           ),
         ],
       ),
