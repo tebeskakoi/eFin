@@ -118,14 +118,13 @@ class SyncService extends BaseRepository {
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
 
-    final userResult = await safeRead(() => appStateDao.getActiveUser());
-    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
-    final user = userResult.valueOrNull;
-    if (user == null) return Failure(ActiveUserNotFound());
-    if (user.firebaseUid == null) return const Success(null);
+    final onlineUserResult = await _getActiveOnlineUser();
+    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    final user = onlineUserResult.valueOrNull;
+    if (user == null) return const Success(null);
 
-    final lastSync = await appStateDao.getLastSyncAt();
     final now = DateTime.now();
+    final lastSync = await appStateDao.getLastSyncAt();
     final uid = user.firebaseUid!;
 
     return safeRead(() async {
@@ -230,7 +229,6 @@ class SyncService extends BaseRepository {
         if (data == null) return;
         await _workspaceDao.applySyncChange(
           WorkspaceFirestore.fromFirestore(data, user.uuid).toCompanion(false),
-          user.uuid,
         );
       }),
     );
