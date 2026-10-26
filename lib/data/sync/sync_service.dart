@@ -189,13 +189,13 @@ class SyncService extends BaseRepository {
   }
 
   Future<void> startRealtimeSync() async {
-    final user = await appStateDao.getActiveUser();
-    final ws = await appStateDao.getActiveWorkspace();
-    if (user?.firebaseUid == null || ws == null) return;
-
-    final uid = user!.firebaseUid!;
-
     if (_subs.isNotEmpty) return;
+
+    final ws = (await requireWorkspace()).valueOrNull;
+    final user = (await _getActiveOnlineUser()).valueOrNull;
+    if (ws == null || user == null) return;
+  
+    final uid = user.firebaseUid!;
 
     _subs.add(
       _cloudDao.watchUser(uid).listen((data) async {
@@ -217,16 +217,13 @@ class SyncService extends BaseRepository {
 
     for (final entry in _pullHandlers.entries) {
       _subs.add(
-        _cloudDao
-            .watch(
-              workspaceUuid: ws.uuid,
-              collection: entry.key,
-            )
-            .listen((docs) async {
-              for (final d in docs) {
-                await entry.value(d);
-              }
-            }),
+        _cloudDao.watch(workspaceUuid: ws.uuid, collection: entry.key).listen(
+          (docs) async {
+            for (final d in docs) {
+              await entry.value(d);
+            }
+          },
+        ),
       );
     }
   }
