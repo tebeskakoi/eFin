@@ -11,10 +11,7 @@ abstract interface class CloudDao {
 
   Future<Map<String, dynamic>?> getUser(String userFirebaseUid);
 
-  Future<Map<String, dynamic>?> getWorkspace(
-    String userFirebaseUid,
-    String workspaceUuid,
-  );
+  Future<Map<String, dynamic>?> getWorkspace(String workspaceUuid);
 
   Stream<List<Map<String, dynamic>>> watch({
     required String userFirebaseUid,

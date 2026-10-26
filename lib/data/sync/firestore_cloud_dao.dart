@@ -56,16 +56,8 @@ class FirestoreCloudDao implements CloudDao {
   }
 
   @override
-  Future<Map<String, dynamic>?> getWorkspace(
-    String userFirebaseUid,
-    String workspaceUuid,
-  ) async {
-    final doc = await _firestore
-        .collection('users')
-        .doc(userFirebaseUid)
-        .collection('workspaces')
-        .doc(workspaceUuid)
-        .get();
+  Future<Map<String, dynamic>?> getWorkspace(String workspaceUuid) async {
+    final doc = await _firestore.collection('workspaces').doc(workspaceUuid).get();
     return doc.exists ? doc.data() : null;
   }
 
