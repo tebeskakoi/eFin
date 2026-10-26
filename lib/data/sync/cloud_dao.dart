@@ -22,6 +22,12 @@ abstract interface class CloudDao {
 
   Stream<Map<String, dynamic>?> watchWorkspace(String workspaceUuid);
 
+  Future<void> setSession(
+    String userFirebaseUid,
+    String sessionUuid,
+    Map<String, dynamic> data,
+  );
+
   Stream<Map<String, dynamic>?> watchSession(
     String userFirebaseUid,
     String sessionUuid,

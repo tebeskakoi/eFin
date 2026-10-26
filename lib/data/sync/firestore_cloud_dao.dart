@@ -93,6 +93,20 @@ class FirestoreCloudDao implements CloudDao {
   }
 
   @override
+  Future<void> setSession(
+    String userFirebaseUid,
+    String sessionUuid,
+    Map<String, dynamic> data,
+  ) async {
+    await _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('sessions')
+        .doc(sessionUuid)
+        .set(data, SetOptions(merge: true));
+  }
+
+  @override
   Stream<Map<String, dynamic>?> watchSession(
     String userFirebaseUid,
     String sessionUuid,
