@@ -6,15 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ConnectivityService {
-  ConnectivityService(this._syncService, [Connectivity? connectivity])
-    : _connectivity = connectivity ?? Connectivity();
+  ConnectivityService(this._syncService);
 
   final SyncService _syncService;
-  final Connectivity _connectivity;
+
+  final Connectivity _connectivity = Connectivity();
   StreamSubscription<List<ConnectivityResult>>? _sub;
 
   void start() {
-    _sub = _connectivity.onConnectivityChanged.listen((results) {
+    _sub = _connectivity.onConnectivityChanged.listen((results) async {
       final hasConnection = results.any(
         (r) =>
             r == ConnectivityResult.wifi ||
@@ -23,9 +23,11 @@ class ConnectivityService {
             r == ConnectivityResult.vpn,
       );
 
-      if (hasConnection) {
-        debugPrint('Network available → fullSync');
-        _syncService.fullSync();
+      if (!hasConnection) return;
+      try {
+        await _syncService.fullSync();
+      } catch (e, st) {
+        debugPrint('fullSync failed: $e\n$st');
       }
     });
   }
@@ -39,6 +41,12 @@ class ConnectivityService {
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   final service = ConnectivityService(ref.read(syncServiceProvider));
   service.start();
-  ref.onDispose(service.dispose);
+  ref.onDispose(() async {
+    try {
+      await service.dispose();
+    } catch (e, st) {
+      debugPrint('connectivity dispose failed: $e\n$st');
+    }
+  });
   return service;
 });
