@@ -62,19 +62,16 @@ class SyncService extends BaseRepository {
     required String entityType,
     String? entityUuid,
     required String action,
-    dynamic payload = const {},
+    dynamic payload = const [],
   }) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
 
-    final activeUserResult = await safeRead(() => appStateDao.getActiveUser());
-    if (activeUserResult.isFailure) {
-      return Failure(activeUserResult.errorOrNull!);
-    }
-    final user = activeUserResult.valueOrNull;
-    if (user == null) return Failure(ActiveUserNotFound());
-    if (user.firebaseUid == null) return const Success(null);
+    final onlineUserResult = await _getActiveOnlineUser();
+    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    final user = onlineUserResult.valueOrNull;
+    if (user == null) return const Success(null);
 
     final pendingOperation = PendingOperationsCompanion.insert(
       uuid: const Uuid().v4(),
