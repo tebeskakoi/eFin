@@ -7,34 +7,34 @@ extension UserFirestore on User {
   static User fromFirestore(Map<String, dynamic> data) {
     return User(
       uuid: data['uuid'] as String,
-      firebaseUid: data['firebaseUid'] as String?,
+      firebaseUid: data['firebase_uid'] as String?,
       tag: data['tag'] as String,
       name: data['name'] as String?,
-      avatarUuid: data['avatarUuid'] as String?,
-      dateFormat: data['dateFormat'] as String,
-      timeFormat: UserTimeFormat.values.byName(data['timeFormat'] as String),
+      avatarUuid: data['avatar_uuid'] as String?,
+      dateFormat: data['date_format'] as String,
+      timeFormat: UserTimeFormat.values.byName(data['time_format'] as String),
       firstDayOfWeek: UserFirstDayOfWeek.values.byName(
-        data['firstDayOfWeek'] as String,
+        data['first_day_of_week'] as String,
       ),
-      deletedAt: (data['deletedAt'] as Timestamp?)?.toDate(),
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: (data['updatedAt'] as Timestamp).toDate(),
+      deletedAt: (data['deleted_at'] as Timestamp?)?.toDate(),
+      createdAt: (data['created_at'] as Timestamp).toDate(),
+      updatedAt: (data['updated_at'] as Timestamp).toDate(),
     );
   }
 
   static Map<String, dynamic> toFirestore(User u) {
     return {
       'uuid': u.uuid,
-      'firebaseUid': u.firebaseUid,
+      'firebase_uid': u.firebaseUid,
       'tag': u.tag,
       'name': u.name,
-      'avatarUuid': u.avatarUuid,
-      'dateFormat': u.dateFormat,
-      'timeFormat': u.timeFormat.name,
-      'firstDayOfWeek': u.firstDayOfWeek.name,
-      'deletedAt': u.deletedAt?.toIso8601String(),
-      'createdAt': u.createdAt.toIso8601String(),
-      'updatedAt': u.updatedAt.toIso8601String(),
+      'avatar_uuid': u.avatarUuid,
+      'date_format': u.dateFormat,
+      'time_format': u.timeFormat.name,
+      'first_day_of_week': u.firstDayOfWeek.name,
+      'deleted_at': u.deletedAt?.toIso8601String(),
+      'created_at': u.createdAt.toIso8601String(),
+      'updated_at': u.updatedAt.toIso8601String(),
     };
   }
 }

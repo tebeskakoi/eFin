@@ -5,22 +5,22 @@ extension CategoryFirestore on Category {
   static Category fromFirestore(Map<String, dynamic> data) {
     return Category(
       uuid: data['uuid'] as String,
-      workspaceUuid: data['workspaceUuid'] as String,
+      workspaceUuid: data['workspace_uuid'] as String,
       name: data['name'] as String,
-      iconCode: data['iconCode'] as String?,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: (data['updatedAt'] as Timestamp).toDate(),
+      iconCode: data['icon_code'] as String?,
+      createdAt: (data['created_at'] as Timestamp).toDate(),
+      updatedAt: (data['updated_at'] as Timestamp).toDate(),
     );
   }
 
   static Map<String, dynamic> toFirestore(Category c) {
     return {
       'uuid': c.uuid,
-      'workspaceUuid': c.workspaceUuid,
+      'workspace_uuid': c.workspaceUuid,
       'name': c.name,
-      'iconCode': c.iconCode,
-      'createdAt': c.createdAt.toIso8601String(),
-      'updatedAt': c.updatedAt.toIso8601String(),
+      'icon_code': c.iconCode,
+      'created_at': c.createdAt.toIso8601String(),
+      'updated_at': c.updatedAt.toIso8601String(),
     };
   }
 }

@@ -5,26 +5,26 @@ extension TransactionFundFirestore on TransactionFund {
   static TransactionFund fromFirestore(Map<String, dynamic> data) {
     return TransactionFund(
       uuid: data['uuid'] as String,
-      workspaceUuid: data['workspaceUuid'] as String,
-      transactionUuid: data['transactionUuid'] as String,
-      fundUuid: data['fundUuid'] as String,
+      workspaceUuid: data['workspace_uuid'] as String,
+      transactionUuid: data['transaction_uuid'] as String,
+      fundUuid: data['fund_uuid'] as String,
       amount: (data['amount'] as num).toInt(),
-      deletedAt: (data['deletedAt'] as Timestamp?)?.toDate(),
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: (data['updatedAt'] as Timestamp).toDate(),
+      deletedAt: (data['deleted_at'] as Timestamp?)?.toDate(),
+      createdAt: (data['created_at'] as Timestamp).toDate(),
+      updatedAt: (data['updated_at'] as Timestamp).toDate(),
     );
   }
 
   static Map<String, dynamic> toFirestore(TransactionFund tf) {
     return {
       'uuid': tf.uuid,
-      'workspaceUuid': tf.workspaceUuid,
-      'transactionUuid': tf.transactionUuid,
-      'fundUuid': tf.fundUuid,
+      'workspace_uuid': tf.workspaceUuid,
+      'transaction_uuid': tf.transactionUuid,
+      'fund_uuid': tf.fundUuid,
       'amount': tf.amount,
-      'deletedAt': tf.deletedAt?.toIso8601String(),
-      'createdAt': tf.createdAt.toIso8601String(),
-      'updatedAt': tf.updatedAt.toIso8601String(),
+      'deleted_at': tf.deletedAt?.toIso8601String(),
+      'created_at': tf.createdAt.toIso8601String(),
+      'updated_at': tf.updatedAt.toIso8601String(),
     };
   }
 }

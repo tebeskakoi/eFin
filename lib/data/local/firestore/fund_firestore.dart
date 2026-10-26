@@ -5,28 +5,28 @@ extension FundFirestore on Fund {
   static Fund fromFirestore(Map<String, dynamic> data) {
     return Fund(
       uuid: data['uuid'] as String,
-      workspaceUuid: data['workspaceUuid'] as String,
+      workspaceUuid: data['workspace_uuid'] as String,
       name: data['name'] as String,
       description: data['description'] as String?,
-      iconCode: data['iconCode'] as String?,
-      distributionPercent: (data['distributionPercent'] as num).toInt(),
-      archivedAt: (data['archivedAt'] as Timestamp?)?.toDate(),
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: (data['updatedAt'] as Timestamp).toDate(),
+      iconCode: data['icon_code'] as String?,
+      distributionPercent: (data['distribution_percent'] as num).toInt(),
+      archivedAt: (data['archived_at'] as Timestamp?)?.toDate(),
+      createdAt: (data['created_at'] as Timestamp).toDate(),
+      updatedAt: (data['updated_at'] as Timestamp).toDate(),
     );
   }
 
   static Map<String, dynamic> toFirestore(Fund f) {
     return {
       'uuid': f.uuid,
-      'workspaceUuid': f.workspaceUuid,
+      'workspace_uuid': f.workspaceUuid,
       'name': f.name,
       'description': f.description,
-      'iconCode': f.iconCode,
-      'distributionPercent': f.distributionPercent,
-      'archivedAt': f.archivedAt?.toIso8601String(),
-      'createdAt': f.createdAt.toIso8601String(),
-      'updatedAt': f.updatedAt.toIso8601String(),
+      'icon_code': f.iconCode,
+      'distribution_percent': f.distributionPercent,
+      'archived_at': f.archivedAt?.toIso8601String(),
+      'created_at': f.createdAt.toIso8601String(),
+      'updated_at': f.updatedAt.toIso8601String(),
     };
   }
 }
