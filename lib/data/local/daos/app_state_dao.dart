@@ -42,7 +42,7 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
   Future<String?> getCurrentSessionUuid() async =>
       (await select(appState).getSingleOrNull())?.currentSessionUuid;
 
-  Future<void> setCurrentSessionUuid(String sessionUuid) => into(appState)
+  Future<void> setCurrentSessionUuid(String? sessionUuid) => into(appState)
       .insertOnConflictUpdate(
         AppStateCompanion.insert(
           id: const Value(1),
@@ -53,7 +53,7 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
   Future<DateTime?> getLastSyncAt() async =>
       (await select(appState).getSingleOrNull())?.lastSyncAt;
 
-  Future<void> setLastSyncAt(DateTime lastSyncAt) => into(appState)
+  Future<void> setLastSyncAt(DateTime? lastSyncAt) => into(appState)
       .insertOnConflictUpdate(
         AppStateCompanion.insert(
           id: const Value(1),
