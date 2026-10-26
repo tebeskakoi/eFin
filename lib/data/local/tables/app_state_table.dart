@@ -11,6 +11,7 @@ class AppState extends Table {
   )();
   TextColumn get activeUserUuid =>
       text().nullable().references(Users, #uuid, onDelete: KeyAction.setNull)();
+  TextColumn get currentSessionUuid => text().nullable()();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
 
   @override
