@@ -225,7 +225,7 @@ class SyncService extends BaseRepository {
     );
 
     _subs.add(
-      _cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
+      _cloudDao.watchWorkspace(ws.uuid).listen((data) async {
         if (data == null) return;
         await _workspaceDao.applySyncChange(
           WorkspaceFirestore.fromFirestore(data, user.uuid).toCompanion(false),
@@ -237,7 +237,6 @@ class SyncService extends BaseRepository {
       _subs.add(
         _cloudDao
             .watch(
-              userFirebaseUid: uid,
               workspaceUuid: ws.uuid,
               collection: entry.key,
             )

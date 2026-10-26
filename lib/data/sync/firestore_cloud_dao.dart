@@ -84,13 +84,8 @@ class FirestoreCloudDao implements CloudDao {
   }
 
   @override
-  Stream<Map<String, dynamic>?> watchWorkspace(
-    String userFirebaseUid,
-    String workspaceUuid,
-  ) {
+  Stream<Map<String, dynamic>?> watchWorkspace(String workspaceUuid) {
     return _firestore
-        .collection('users')
-        .doc(userFirebaseUid)
         .collection('workspaces')
         .doc(workspaceUuid)
         .snapshots()
