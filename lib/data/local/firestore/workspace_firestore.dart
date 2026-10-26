@@ -2,11 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fintuck/data/local/database.dart';
 
 extension WorkspaceFirestore on Workspace {
-  static Workspace fromFirestore(Map<String, dynamic> data) {
+  static Workspace fromFirestore(
+    Map<String, dynamic> data,
+    String activeUserUuid,
+  ) {
     return Workspace(
       uuid: data['uuid'] as String,
       ownerUuid: data['ownerUuid'] as String,
-      userUuid: data['userUuid'] as String,
+      userUuid: activeUserUuid,
       name: data['name'] as String?,
       iconCode: data['iconCode'] as String?,
       currencyCode: data['currencyCode'] as String,
@@ -22,7 +25,9 @@ extension WorkspaceFirestore on Workspace {
     return {
       'uuid': w.uuid,
       'ownerUuid': w.ownerUuid,
-      'userUuid': w.userUuid,
+      'members': {
+        w.ownerUuid: 'owner',
+      },
       'name': w.name,
       'iconCode': w.iconCode,
       'currencyCode': w.currencyCode,

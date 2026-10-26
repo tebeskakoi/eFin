@@ -142,7 +142,7 @@ class SyncService extends BaseRepository {
       final remoteWs = await _cloudDao.getWorkspace(uid, ws.uuid);
       if (remoteWs != null) {
         await _workspaceDao.applySyncChange(
-          WorkspaceFirestore.fromFirestore(remoteWs).toCompanion(true),
+          WorkspaceFirestore.fromFirestore(remoteWs, user.uuid).toCompanion(true),
           user.uuid,
         );
       }
@@ -234,7 +234,7 @@ class SyncService extends BaseRepository {
       _cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
         if (data == null) return;
         await _workspaceDao.applySyncChange(
-          WorkspaceFirestore.fromFirestore(data).toCompanion(false),
+          WorkspaceFirestore.fromFirestore(data, user.uuid).toCompanion(false),
           user.uuid,
         );
       }),
