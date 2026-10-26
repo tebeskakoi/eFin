@@ -7,6 +7,7 @@ import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
+import 'package:fintuck/features/sessions/data/session_lifecycle_notifier.dart';
 import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
@@ -19,6 +20,7 @@ class AuthRepository extends BaseRepository {
     this._cloudDao,
     this._syncService,
     this._pendingOperationDao,
+    this._sessionLifecycleNotifier,
     this._userDao,
     this._userRepo,
   );
@@ -26,6 +28,7 @@ class AuthRepository extends BaseRepository {
   final CloudDao _cloudDao;
   final SyncService _syncService;
   final PendingOperationDao _pendingOperationDao;
+  final SessionLifecycleNotifier _sessionLifecycleNotifier;
   final UserDao _userDao;
   final UserRepository _userRepo;
 
@@ -61,6 +64,8 @@ class AuthRepository extends BaseRepository {
   }
 
   Future<Result<AppError?>> signOut() async {
+    _sessionLifecycleNotifier.stop();
+
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
@@ -101,6 +106,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ref.read(cloudDaoProvider),
     ref.read(syncServiceProvider),
     ref.read(pendingOperationDaoProvider),
+    ref.read(sessionLifecycleProvider.notifier),
     ref.read(userDaoProvider),
     ref.read(userRepositoryProvider),
   );
