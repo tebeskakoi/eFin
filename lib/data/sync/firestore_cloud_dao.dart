@@ -126,11 +126,13 @@ class FirestoreCloudDao implements CloudDao {
     String? wsUuid,
     String? entityType,
     String? entityUuid,
-  ]) => 'users/$userUid'
-      '${wsUuid != null ? '/workspaces/$wsUuid' : ''}'
-      '${entityType != null && entityUuid != null
-          ? '/$entityType/$entityUuid'
-          : ''}';
+  ]) {
+    String path = wsUuid == null
+        ? 'users/$userUid'
+        : 'workspaces/$wsUuid';
+    if (entityType != null && entityUuid != null) path += '/$entityType/$entityUuid';
+    return path;
+  }
 
   List<Map<String, dynamic>> _prepareData(String? payload) {
     if (payload == null) return const [];
