@@ -140,7 +140,6 @@ class SyncService extends BaseRepository {
       if (remoteWs != null) {
         await _workspaceDao.applySyncChange(
           WorkspaceFirestore.fromFirestore(remoteWs, user.uuid).toCompanion(true),
-          user.uuid,
         );
       }
 
