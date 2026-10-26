@@ -22,6 +22,9 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
     )..where((w) => w.uuid.equals(uuid))).watchSingleOrNull();
   }
 
+  Future<void> deleteByUuid(String uuid) =>
+      (delete(users)..where((u) => u.uuid.equals(uuid))).go();
+
 
   Future<void> applySyncChange(UsersCompanion remote) async {
     final local = await getByFirebaseUid(remote.firebaseUid.value ?? '');
