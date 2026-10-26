@@ -1,14 +1,32 @@
 import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/daos/pending_operation_dao.dart';
+import 'package:fintuck/data/local/daos/user_dao.dart';
+import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/sync/cloud_dao.dart';
+import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
+import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-class AuthRepository {
-  AuthRepository(this._userRepo);
+class AuthRepository extends BaseRepository {
+  AuthRepository(
+    super._appStateDao,
+    this._cloudDao,
+    this._syncService,
+    this._pendingOperationDao,
+    this._userDao,
+    this._userRepo,
+  );
 
+  final CloudDao _cloudDao;
+  final SyncService _syncService;
+  final PendingOperationDao _pendingOperationDao;
+  final UserDao _userDao;
   final UserRepository _userRepo;
 
   fb.FirebaseAuth get _auth => fb.FirebaseAuth.instance;
@@ -41,8 +59,49 @@ class AuthRepository {
       return Failure(AuthError());
     }
   }
+
+  Future<Result<AppError?>> signOut() async {
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+    if (user == null || user.firebaseUid == null) return const Success(null);
+
+    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
+    if (sessionUuidResult.isFailure) return Failure(sessionUuidResult.errorOrNull!);
+    final sessionUuid = sessionUuidResult.valueOrNull;
+
+    if (sessionUuid != null) {
+      try {
+        await _cloudDao
+          .revokeSession(user.firebaseUid!, sessionUuid)
+          .timeout(const Duration(seconds: 5));
+      } catch (e, st) {
+        debugPrint('Session revoke failed, continuing local sign-out: $e\n$st');
+      }
+    }
+
+    final result = await safeWrite(() async {
+      await _userDao.deleteByUuid(user.uuid);
+      await appStateDao.setCurrentSessionUuid(null);
+      await appStateDao.setLastSyncAt(null);
+      await _pendingOperationDao.deleteAll();
+    });
+    if (result.isFailure) return result;
+
+    await _auth.signOut();
+    _syncService.dispose();
+
+    return const Success(null);
+  }
 }
 
-final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.read(userRepositoryProvider)),
-);
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepository(
+    ref.read(appStateDaoProvider),
+    ref.read(cloudDaoProvider),
+    ref.read(syncServiceProvider),
+    ref.read(pendingOperationDaoProvider),
+    ref.read(userDaoProvider),
+    ref.read(userRepositoryProvider),
+  );
+});
