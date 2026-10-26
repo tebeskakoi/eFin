@@ -10,17 +10,6 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
 
   Future<void> create(UsersCompanion user) => into(users).insert(user);
 
-  Future<void> upsertWithLww(UsersCompanion remote) async {
-    final local = await getByFirebaseUid(remote.firebaseUid.value ?? '');
-    if (local == null) return;
-
-    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
-
-    await (update(
-      users,
-    )..where((t) => t.uuid.equals(local.uuid))).write(remote);
-  }
-
   Future<User?> getByFirebaseUid(String uid) => (select(
     users,
   )..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
@@ -31,5 +20,17 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
     return (select(
       users,
     )..where((w) => w.uuid.equals(uuid))).watchSingleOrNull();
+  }
+
+
+  Future<void> applySyncChange(UsersCompanion remote) async {
+    final local = await getByFirebaseUid(remote.firebaseUid.value ?? '');
+    if (local == null) return;
+
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(
+      users,
+    )..where((t) => t.uuid.equals(local.uuid))).write(remote);
   }
 }

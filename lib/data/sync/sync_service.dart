@@ -134,33 +134,33 @@ class SyncService extends BaseRepository {
     return safeRead(() async {
       final remoteUser = await _cloudDao.getUser(uid);
       if (remoteUser != null) {
-        await _userDao.upsertWithLww(
+        await _userDao.applySyncChange(
           UserFirestore.fromFirestore(remoteUser).toCompanion(true),
         );
       }
 
       final remoteWs = await _cloudDao.getWorkspace(uid, ws.uuid);
       if (remoteWs != null) {
-        await _workspaceDao.upsertWithLww(
+        await _workspaceDao.applySyncChange(
           WorkspaceFirestore.fromFirestore(remoteWs).toCompanion(true),
           user.uuid,
         );
       }
 
       final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-        'accounts': (d) => _accountDao.upsertWithLww(
+        'accounts': (d) => _accountDao.applySyncChange(
           AccountFirestore.fromFirestore(d).toCompanion(true),
         ),
-        'funds': (d) => _fundDao.upsertWithLww(
+        'funds': (d) => _fundDao.applySyncChange(
           FundFirestore.fromFirestore(d).toCompanion(true),
         ),
-        'categories': (d) => _categoryDao.upsertWithLww(
+        'categories': (d) => _categoryDao.applySyncChange(
           CategoryFirestore.fromFirestore(d).toCompanion(true),
         ),
-        'transactions': (d) => _transactionDao.upsertWithLww(
+        'transactions': (d) => _transactionDao.applySyncChange(
           TransactionFirestore.fromFirestore(d).toCompanion(true),
         ),
-        'transactionFunds': (d) => _transactionFundDao.upsertWithLww(
+        'transactionFunds': (d) => _transactionFundDao.applySyncChange(
           TransactionFundFirestore.fromFirestore(d).toCompanion(false),
         ),
       };
@@ -204,19 +204,19 @@ class SyncService extends BaseRepository {
     if (_subs.isNotEmpty) return;
 
     final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-      'accounts': (d) async => _accountDao.upsertWithLww(
+      'accounts': (d) async => _accountDao.applySyncChange(
         AccountFirestore.fromFirestore(d).toCompanion(false),
       ),
-      'funds': (d) async => _fundDao.upsertWithLww(
+      'funds': (d) async => _fundDao.applySyncChange(
         FundFirestore.fromFirestore(d).toCompanion(false),
       ),
-      'categories': (d) async => _categoryDao.upsertWithLww(
+      'categories': (d) async => _categoryDao.applySyncChange(
         CategoryFirestore.fromFirestore(d).toCompanion(false),
       ),
-      'transactions': (d) async => _transactionDao.upsertWithLww(
+      'transactions': (d) async => _transactionDao.applySyncChange(
         TransactionFirestore.fromFirestore(d).toCompanion(false),
       ),
-      'transactionFunds': (d) async => _transactionFundDao.upsertWithLww(
+      'transactionFunds': (d) async => _transactionFundDao.applySyncChange(
         TransactionFundFirestore.fromFirestore(d).toCompanion(false),
       ),
     };
@@ -224,7 +224,7 @@ class SyncService extends BaseRepository {
     _subs.add(
       _cloudDao.watchUser(uid).listen((data) async {
         if (data == null) return;
-        await _userDao.upsertWithLww(
+        await _userDao.applySyncChange(
           UserFirestore.fromFirestore(data).toCompanion(false),
         );
       }),
@@ -233,7 +233,7 @@ class SyncService extends BaseRepository {
     _subs.add(
       _cloudDao.watchWorkspace(uid, ws.uuid).listen((data) async {
         if (data == null) return;
-        await _workspaceDao.upsertWithLww(
+        await _workspaceDao.applySyncChange(
           WorkspaceFirestore.fromFirestore(data).toCompanion(false),
           user.uuid,
         );

@@ -21,19 +21,6 @@ class FundDao extends DatabaseAccessor<AppDatabase> with _$FundDaoMixin {
     });
   }
 
-  Future<void> upsertWithLww(FundsCompanion remote) async {
-    final uuid = remote.uuid.value;
-
-    final local = await get(uuid);
-    if (local == null) {
-      await into(funds).insert(remote);
-      return;
-    }
-    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
-
-    await (update(funds)..where((t) => t.uuid.equals(uuid))).write(remote);
-  }
-
   Future<Fund?> get(String uuid) =>
       (select(funds)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
@@ -77,5 +64,19 @@ class FundDao extends DatabaseAccessor<AppDatabase> with _$FundDaoMixin {
         .getSingle();
 
     return count == uuids.toSet().length;
+  }
+
+
+  Future<void> applySyncChange(FundsCompanion remote) async {
+    final uuid = remote.uuid.value;
+
+    final local = await get(uuid);
+    if (local == null) {
+      await into(funds).insert(remote);
+      return;
+    }
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(funds)..where((t) => t.uuid.equals(uuid))).write(remote);
   }
 }

@@ -12,19 +12,6 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
   Future<void> create(CategoriesCompanion category) =>
       into(categories).insert(category);
 
-  Future<void> upsertWithLww(CategoriesCompanion remote) async {
-    final uuid = remote.uuid.value;
-
-    final local = await get(uuid);
-    if (local == null) {
-      await into(categories).insert(remote);
-      return;
-    }
-    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
-
-    await (update(categories)..where((t) => t.uuid.equals(uuid))).write(remote);
-  }
-
   Future<Category?> get(String uuid) =>
       (select(categories)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
@@ -50,4 +37,18 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
             (t) => t.workspaceUuid.equals(workspaceUuid) & t.name.equals(name),
           ))
           .getSingleOrNull();
+
+
+  Future<void> applySyncChange(CategoriesCompanion remote) async {
+    final uuid = remote.uuid.value;
+
+    final local = await get(uuid);
+    if (local == null) {
+      await into(categories).insert(remote);
+      return;
+    }
+    if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
+
+    await (update(categories)..where((t) => t.uuid.equals(uuid))).write(remote);
+  }
 }

@@ -12,9 +12,12 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase>
   Future<void> create(WorkspacesCompanion workspace) =>
       into(workspaces).insert(workspace);
 
-  Future<void> upsertWithLww(
+  Future<Workspace?> get(String uuid) =>
+      (select(workspaces)..where((g) => g.uuid.equals(uuid))).getSingleOrNull();
+
+  Future<void> applySyncChange(
     WorkspacesCompanion remote,
-    String localUserUuid,
+    String userUuid,
   ) async {
     final uuid = remote.uuid.value;
 
@@ -24,10 +27,7 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase>
     if (!remote.updatedAt.value.isAfter(local.updatedAt)) return;
 
     await (update(workspaces)..where((t) => t.uuid.equals(uuid))).write(
-      remote.copyWith(userUuid: Value(localUserUuid)),
+      remote.copyWith(userUuid: Value(userUuid)),
     );
   }
-
-  Future<Workspace?> get(String uuid) =>
-      (select(workspaces)..where((g) => g.uuid.equals(uuid))).getSingleOrNull();
 }
