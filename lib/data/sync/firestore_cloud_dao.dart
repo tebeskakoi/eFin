@@ -115,11 +115,10 @@ class FirestoreCloudDao implements CloudDao {
     final userUid = op.userFirebaseUid;
     final wsUuid = op.workspaceUuid;
     final entityType = op.entityType;
-    final entityUuid = op.entityUuid ?? row['uuid'];
 
-    if (op.entityType == 'users') return _createPath(userUid);
-    if (op.entityType == 'workspaces') return _createPath(userUid, wsUuid);
-    return _createPath(userUid, wsUuid, entityType, entityUuid);
+    if (entityType == 'users') return _createPath(userUid);
+    if (entityType == 'workspaces') return _createPath(userUid, wsUuid);
+    return _createPath(userUid, wsUuid, entityType, op.entityUuid ?? row['uuid']);
   }
 
   String _createPath(
@@ -127,14 +126,11 @@ class FirestoreCloudDao implements CloudDao {
     String? wsUuid,
     String? entityType,
     String? entityUuid,
-  ]) {
-    String path = 'users/$userUid';
-    if (wsUuid != null) path += '/workspaces/$wsUuid';
-    if (entityType != null && entityUuid != null) {
-      path += '/$entityType/$entityUuid';
-    }
-    return path;
-  }
+  ]) => 'users/$userUid'
+      '${wsUuid != null ? '/workspaces/$wsUuid' : ''}'
+      '${entityType != null && entityUuid != null
+          ? '/$entityType/$entityUuid'
+          : ''}';
 
   List<Map<String, dynamic>> _prepareData(String? payload) {
     if (payload == null) return const [];
