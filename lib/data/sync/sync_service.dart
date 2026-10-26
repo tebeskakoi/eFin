@@ -164,7 +164,6 @@ class SyncService extends BaseRepository {
 
       for (final entry in handlers.entries) {
         final docs = await _cloudDao.query(
-          userFirebaseUid: uid,
           workspaceUuid: ws.uuid,
           collection: entry.key,
           whereUpdatedAtAfter: lastSync,

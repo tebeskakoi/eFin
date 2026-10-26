@@ -29,14 +29,11 @@ class FirestoreCloudDao implements CloudDao {
 
   @override
   Future<List<Map<String, dynamic>>> query({
-    required String userFirebaseUid,
     required String workspaceUuid,
     required String collection,
     DateTime? whereUpdatedAtAfter,
   }) async {
     Query<Map<String, dynamic>> ref = _firestore
-        .collection('users')
-        .doc(userFirebaseUid)
         .collection('workspaces')
         .doc(workspaceUuid)
         .collection(collection);
