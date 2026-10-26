@@ -93,6 +93,20 @@ class FirestoreCloudDao implements CloudDao {
   }
 
   @override
+  Stream<Map<String, dynamic>?> watchSession(
+    String userFirebaseUid,
+    String sessionUuid,
+  ) {
+    return _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('sessions')
+        .doc(sessionUuid)
+        .snapshots()
+        .map((doc) => doc.exists ? doc.data() : null);
+  }
+
+  @override
   Future<void> revokeSession(String userFirebaseUid, String sessionUuid) async {
     await _firestore
       .collection('users')

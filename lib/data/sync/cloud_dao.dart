@@ -22,5 +22,10 @@ abstract interface class CloudDao {
 
   Stream<Map<String, dynamic>?> watchWorkspace(String workspaceUuid);
 
+  Stream<Map<String, dynamic>?> watchSession(
+    String userFirebaseUid,
+    String sessionUuid,
+  );
+
   Future<void> revokeSession(String userFirebaseUid, String sessionUuid);
 }
