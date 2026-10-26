@@ -58,6 +58,24 @@ class SyncService extends BaseRepository {
   bool _isSyncing = false;
   final List<StreamSubscription> _subs = [];
 
+  late final Map<String, Future<void> Function(Map<String, dynamic>)> _pullHandlers = {
+    'accounts': (d) async => _accountDao.applySyncChange(
+      AccountFirestore.fromFirestore(d).toCompanion(false),
+    ),
+    'funds': (d) async => _fundDao.applySyncChange(
+      FundFirestore.fromFirestore(d).toCompanion(false),
+    ),
+    'categories': (d) async => _categoryDao.applySyncChange(
+      CategoryFirestore.fromFirestore(d).toCompanion(false),
+    ),
+    'transactions': (d) async => _transactionDao.applySyncChange(
+      TransactionFirestore.fromFirestore(d).toCompanion(false),
+    ),
+    'transactionFunds': (d) async => _transactionFundDao.applySyncChange(
+      TransactionFundFirestore.fromFirestore(d).toCompanion(false),
+    ),
+  };
+
   Future<Result<AppError?>> enqueue({
     required String entityType,
     String? entityUuid,
@@ -142,25 +160,7 @@ class SyncService extends BaseRepository {
         );
       }
 
-      final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-        'accounts': (d) => _accountDao.applySyncChange(
-          AccountFirestore.fromFirestore(d).toCompanion(true),
-        ),
-        'funds': (d) => _fundDao.applySyncChange(
-          FundFirestore.fromFirestore(d).toCompanion(true),
-        ),
-        'categories': (d) => _categoryDao.applySyncChange(
-          CategoryFirestore.fromFirestore(d).toCompanion(true),
-        ),
-        'transactions': (d) => _transactionDao.applySyncChange(
-          TransactionFirestore.fromFirestore(d).toCompanion(true),
-        ),
-        'transactionFunds': (d) => _transactionFundDao.applySyncChange(
-          TransactionFundFirestore.fromFirestore(d).toCompanion(false),
-        ),
-      };
-
-      for (final entry in handlers.entries) {
+      for (final entry in _pullHandlers.entries) {
         final docs = await _cloudDao.query(
           workspaceUuid: ws.uuid,
           collection: entry.key,
@@ -197,24 +197,6 @@ class SyncService extends BaseRepository {
 
     if (_subs.isNotEmpty) return;
 
-    final handlers = <String, Future<void> Function(Map<String, dynamic>)>{
-      'accounts': (d) async => _accountDao.applySyncChange(
-        AccountFirestore.fromFirestore(d).toCompanion(false),
-      ),
-      'funds': (d) async => _fundDao.applySyncChange(
-        FundFirestore.fromFirestore(d).toCompanion(false),
-      ),
-      'categories': (d) async => _categoryDao.applySyncChange(
-        CategoryFirestore.fromFirestore(d).toCompanion(false),
-      ),
-      'transactions': (d) async => _transactionDao.applySyncChange(
-        TransactionFirestore.fromFirestore(d).toCompanion(false),
-      ),
-      'transactionFunds': (d) async => _transactionFundDao.applySyncChange(
-        TransactionFundFirestore.fromFirestore(d).toCompanion(false),
-      ),
-    };
-
     _subs.add(
       _cloudDao.watchUser(uid).listen((data) async {
         if (data == null) return;
@@ -233,7 +215,7 @@ class SyncService extends BaseRepository {
       }),
     );
 
-    for (final entry in handlers.entries) {
+    for (final entry in _pullHandlers.entries) {
       _subs.add(
         _cloudDao
             .watch(
