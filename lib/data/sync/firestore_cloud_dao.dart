@@ -17,7 +17,7 @@ class FirestoreCloudDao implements CloudDao {
     final batch = _firestore.batch();
 
     for (final op in operations) {
-      final raw = _prepareData(op);
+      final raw = _prepareData(op.payload);
       for (final r in raw) {
         final docRef = _firestore.doc(_buildPath(op, r));
         batch.set(docRef, r, SetOptions(merge: true));
@@ -136,8 +136,7 @@ class FirestoreCloudDao implements CloudDao {
     return path;
   }
 
-  List<Map<String, dynamic>> _prepareData(PendingOperation op) {
-    final payload = op.payload;
+  List<Map<String, dynamic>> _prepareData(String? payload) {
     if (payload == null) return const [];
 
     final decoded = jsonDecode(payload);
