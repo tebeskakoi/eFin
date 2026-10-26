@@ -71,6 +71,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(transactions, transactions.deletedAt);
         await m.addColumn(transactionFunds, transactionFunds.deletedAt);
         await m.addColumn(appState, appState.activeUserUuid);
+        await m.addColumn(appState, appState.currentSessionUuid);
         await m.addColumn(appState, appState.lastSyncAt);
         await m.alterTable(
           TableMigration(
