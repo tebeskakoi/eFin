@@ -28,39 +28,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class SyncService extends BaseRepository {
+  static const _batchSize = 300;
+  static const _debounceDuration = Duration(seconds: 2);
+
   SyncService(
     super._appStateDao,
-    this._pendingOperationDao,
     this._cloudDao,
-    this._fundDao,
+    this._pendingOperationDao,
     this._userDao,
     this._workspaceDao,
-    this._categoryDao,
     this._accountDao,
+    this._fundDao,
+    this._categoryDao,
     this._transactionDao,
     this._transactionFundDao,
   );
 
-  final PendingOperationDao _pendingOperationDao;
   final CloudDao _cloudDao;
-  final FundDao _fundDao;
+  final PendingOperationDao _pendingOperationDao;
   final UserDao _userDao;
   final WorkspaceDao _workspaceDao;
-  final CategoryDao _categoryDao;
+  final FundDao _fundDao;
   final AccountDao _accountDao;
+  final CategoryDao _categoryDao;
   final TransactionDao _transactionDao;
   final TransactionFundDao _transactionFundDao;
 
   Timer? _debounce;
   bool _isSyncing = false;
   final List<StreamSubscription> _subs = [];
-
-  void _scheduleSyncNow() {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(seconds: 2), () {
-      syncNow();
-    });
-  }
 
   Future<Result<AppError?>> enqueue({
     required String entityType,
@@ -98,8 +94,12 @@ class SyncService extends BaseRepository {
   }
 
   Future<Result<AppError?>> syncNow() async {
+    final onlineUserResult = await _getActiveOnlineUser();
+    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.valueOrNull == null) return const Success(null);
+
     final pendingResult = await safeRead(
-      () => _pendingOperationDao.getPending(limit: 300),
+      () => _pendingOperationDao.getPending(limit: _batchSize),
     );
     if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
     final pending = pendingResult.valueOrNull!;
@@ -267,18 +267,34 @@ class SyncService extends BaseRepository {
     }
     _subs.clear();
   }
+
+  void _scheduleSyncNow() {
+    _debounce?.cancel();
+    _debounce = Timer(_debounceDuration, () => syncNow());
+  }
+
+  Future<Result<User?>> _getActiveOnlineUser() async {
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+
+    if (user == null) return Failure(ActiveUserNotFound());
+    if (user.firebaseUid == null) return const Success(null);
+
+    return Success(user);
+  }
 }
 
 final syncServiceProvider = Provider<SyncService>((ref) {
   final service = SyncService(
     ref.read(appStateDaoProvider),
-    ref.read(pendingOperationDaoProvider),
     ref.read(cloudDaoProvider),
-    ref.read(fundDaoProvider),
+    ref.read(pendingOperationDaoProvider),
     ref.read(userDaoProvider),
     ref.read(workspaceDaoProvider),
-    ref.read(categoryDaoProvider),
     ref.read(accountDaoProvider),
+    ref.read(fundDaoProvider),
+    ref.read(categoryDaoProvider),
     ref.read(transactionDaoProvider),
     ref.read(transactionFundDaoProvider),
   );
