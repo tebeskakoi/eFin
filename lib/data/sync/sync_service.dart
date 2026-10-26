@@ -180,9 +180,9 @@ class SyncService extends BaseRepository {
     if (_isSyncing) return const Success(null);
     _isSyncing = true;
     try {
-      final pullResult = await pullChanges();
-      if (pullResult.isFailure) return pullResult;
-      return await syncNow();
+      final syncResult = await syncNow();
+      if (syncResult.isFailure) return syncResult;
+      return await pullChanges();
     } finally {
       _isSyncing = false;
     }
