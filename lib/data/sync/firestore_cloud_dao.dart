@@ -92,6 +92,16 @@ class FirestoreCloudDao implements CloudDao {
         .map((doc) => doc.exists ? doc.data() : null);
   }
 
+  @override
+  Future<void> revokeSession(String userFirebaseUid, String sessionUuid) async {
+    await _firestore
+      .collection('users')
+      .doc(userFirebaseUid)
+      .collection('sessions')
+      .doc(sessionUuid)
+      .update({'revoked_at': FieldValue.serverTimestamp()});
+  }
+
   String _buildPath(PendingOperation op, Map<String, dynamic> row) {
     final userUid = op.userFirebaseUid;
     final wsUuid = op.workspaceUuid;
