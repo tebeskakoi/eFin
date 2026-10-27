@@ -85,7 +85,7 @@ class SessionRepository extends BaseRepository {
       'device_name': deviceName,
       'platform': Platform.operatingSystem,
       'os_version': osVersion,
-      'app_version': '$AppInfo.version+$AppInfo.buildNumber',
+      'app_version': '${AppInfo.version}+${AppInfo.buildNumber}',
       'ip_address': await _tryGetIp(),
       'user_agent': [deviceName, osVersion]
           .whereType<String>()
