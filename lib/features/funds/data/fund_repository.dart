@@ -32,6 +32,7 @@ class FundRepository extends BaseRepository {
     required String name,
     required int percent,
     Map<String, int>? allFundPercents,
+    bool enqueue = true,
   }) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -70,7 +71,7 @@ class FundRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    await _enqueueAllFunds(ws.uuid, 'create');
+    if (enqueue) await _enqueueAllFunds(ws.uuid, 'create');
 
     return Success(fund);
   }
@@ -79,6 +80,7 @@ class FundRepository extends BaseRepository {
     String uuid, {
     String? name,
     Map<String, int>? allFundPercents,
+    bool enqueue = true,
   }) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -117,7 +119,7 @@ class FundRepository extends BaseRepository {
 
     await safeWrite(() => _fundDao.bulkUpdate([updatedFund, ...fundUpdates]));
 
-    return _enqueueAllFunds(ws.uuid, 'edit');
+    return enqueue ? _enqueueAllFunds(ws.uuid, 'edit') : const Success(null);
   }
 
   Stream<Result<List<EnrichedFund>>> watchAll({
@@ -182,9 +184,7 @@ class FundRepository extends BaseRepository {
         ),
     ];
 
-    await safeWrite(() => _fundDao.bulkCreate(fundsCompanions));
-
-    return _enqueueAllFunds(ws.uuid, 'create');
+    return await safeWrite(() => _fundDao.bulkCreate(fundsCompanions));
   }
 
   Result<AppError?> _validateInput({

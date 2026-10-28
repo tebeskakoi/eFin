@@ -17,7 +17,7 @@ class CategoryRepository extends BaseRepository {
   final SyncService _syncService;
   final CategoryDao _categoryDao;
 
-  Future<Result<Category>> create(String name) async {
+  Future<Result<Category>> create(String name, {bool enqueue = true}) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -50,7 +50,7 @@ class CategoryRepository extends BaseRepository {
     );
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    await _enqueue('create', cat);
+    if (enqueue) await _enqueue('create', cat);
 
     return Success(cat);
   }

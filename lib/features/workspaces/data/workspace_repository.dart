@@ -21,7 +21,7 @@ class WorkspaceRepository extends BaseRepository {
   final SyncService _syncService;
   final WorkspaceDao _workspaceDao;
 
-  Future<Result<Workspace>> create() async {
+  Future<Result<Workspace>> create({bool enqueue = true}) async {
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
@@ -44,7 +44,7 @@ class WorkspaceRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    await _enqueue('create', workspace);
+    if (enqueue) await _enqueue('create', workspace);
 
     return Success(workspace);
   }

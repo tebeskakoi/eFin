@@ -16,7 +16,7 @@ class AccountRepository extends BaseRepository {
   final SyncService _syncService;
   final AccountDao _accountDao;
 
-  Future<Result<Account>> create() async {
+  Future<Result<Account>> create({bool enqueue = true}) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -37,7 +37,7 @@ class AccountRepository extends BaseRepository {
     );
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    await _enqueue('create', acc);
+    if (enqueue) await _enqueue('create', acc);
 
     return Success(acc);
   }

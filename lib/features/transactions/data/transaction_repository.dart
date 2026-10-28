@@ -49,6 +49,7 @@ class TransactionRepository extends BaseRepository {
     String? counterparty,
     String? category,
     DateTime? date,
+    bool enqueue = true,
   }) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -166,7 +167,7 @@ class TransactionRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.valueOrNull!);
 
-    await _enqueue('create', tx.uuid, tx, transactionFunds);
+    if (enqueue) await _enqueue('create', tx.uuid, tx, transactionFunds);
 
     return Success(tx);
   }
@@ -298,7 +299,7 @@ class TransactionRepository extends BaseRepository {
     });
   }
 
-  Future<Result<AppError?>> delete(String uuid) async {
+  Future<Result<AppError?>> delete(String uuid, {bool enqueue = true}) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -326,7 +327,7 @@ class TransactionRepository extends BaseRepository {
       'updatedAt': now.toIso8601String(),
     };
 
-    await _enqueue('delete', uuid, null, tfs, payload);
+    if (enqueue) await _enqueue('delete', uuid, null, tfs, payload);
 
     return result;
   }
