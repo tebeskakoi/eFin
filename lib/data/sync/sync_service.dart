@@ -131,7 +131,12 @@ class SyncService extends BaseRepository {
     return const Success(null);
   }
 
-  Future<Result<AppError?>> pullChanges() async {
+  Future<Result<AppError?>> downloadAllData() => _pull(since: null);
+
+  Future<Result<AppError?>> pullChanges() async =>
+      _pull(since: await appStateDao.getLastSyncAt());
+
+  Future<Result<AppError?>> _pull({required DateTime? since}) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -141,9 +146,8 @@ class SyncService extends BaseRepository {
     final user = onlineUserResult.valueOrNull;
     if (user == null) return const Success(null);
 
-    final now = DateTime.now();
-    final lastSync = await appStateDao.getLastSyncAt();
     final uid = user.firebaseUid!;
+    final now = DateTime.now();
 
     return safeRead(() async {
       final remoteUser = await _cloudDao.getUser(uid);
@@ -164,7 +168,7 @@ class SyncService extends BaseRepository {
         final docs = await _cloudDao.query(
           workspaceUuid: ws.uuid,
           collection: entry.key,
-          whereUpdatedAtAfter: lastSync,
+          whereUpdatedAtAfter: since,
         );
         for (final data in docs) {
           await entry.value(data);
@@ -280,25 +284,6 @@ class SyncService extends BaseRepository {
     });
   }
 
-  PendingOperation _createOp(
-    String uid,
-    String wsUuid,
-    String type,
-    String entityUuid,
-    Map<String, dynamic> payload,
-  ) {
-    return PendingOperation(
-      uuid: const Uuid().v4(),
-      userFirebaseUid: uid,
-      workspaceUuid: wsUuid,
-      entityType: type,
-      entityUuid: entityUuid,
-      action: 'create',
-      payload: jsonEncode(payload),
-      createdAt: DateTime.now(),
-    );
-  }
-
   Stream<Result<int>> watchCount() =>
       _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
 
@@ -324,6 +309,25 @@ class SyncService extends BaseRepository {
     if (user.firebaseUid == null) return const Success(null);
 
     return Success(user);
+  }
+
+  PendingOperation _createOp(
+    String uid,
+    String wsUuid,
+    String type,
+    String entityUuid,
+    Map<String, dynamic> payload,
+  ) {
+    return PendingOperation(
+      uuid: const Uuid().v4(),
+      userFirebaseUid: uid,
+      workspaceUuid: wsUuid,
+      entityType: type,
+      entityUuid: entityUuid,
+      action: 'create',
+      payload: jsonEncode(payload),
+      createdAt: DateTime.now(),
+    );
   }
 }
 
