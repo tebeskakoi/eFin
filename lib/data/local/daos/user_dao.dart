@@ -14,6 +14,10 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
     users,
   )..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
 
+  Future<User?> getByEmptyFirebaseUid() => (select(
+    users,
+  )..where((f) => f.firebaseUid.isNull())).getSingleOrNull();
+
   Future<List<User>> getAll() => select(users).get();
 
   Stream<User?> watch(String uuid) {
