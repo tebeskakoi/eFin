@@ -130,6 +130,15 @@ class FirestoreCloudDao implements CloudDao {
       .update({'revoked_at': FieldValue.serverTimestamp()});
   }
 
+  @override
+  Future<bool> hasCloudData(String userFirebaseUid) async {
+    final doc = await _firestore
+        .collection('users')
+        .doc(userFirebaseUid)
+        .get();
+    return doc.exists && doc.data()?['uuid'] != null;
+  }
+
   String _buildPath(PendingOperation op, Map<String, dynamic> row) {
     final userUid = op.userFirebaseUid;
     final wsUuid = op.workspaceUuid;
