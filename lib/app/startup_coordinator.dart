@@ -3,6 +3,7 @@ import 'package:fintuck/core/network/connectivity_service.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/features/sessions/data/session_lifecycle_notifier.dart';
+import 'package:fintuck/features/sessions/data/session_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,11 +13,13 @@ class StartupCoordinator {
     this._sessionLifecycleNotifier,
     this._syncService,
     this._authRepo,
+    this._sessionRepo,
   );
 
   final SessionLifecycleNotifier _sessionLifecycleNotifier;
   final SyncService _syncService;
   final AuthRepository _authRepo;
+  final SessionRepository _sessionRepo;
 
   Future<void> run() async {
     final user = _authRepo.currentFirebaseUser;
@@ -26,6 +29,7 @@ class StartupCoordinator {
 
     _sessionLifecycleNotifier.watch();
 
+    unawaited(_sessionRepo.refreshSessionMeta());
     unawaited(_syncService.fullSync());
     unawaited(_syncService.startRealtimeSync());
   }
@@ -66,5 +70,6 @@ final startupCoordinatorProvider = Provider<StartupCoordinator>((ref) {
     ref.read(sessionLifecycleProvider.notifier),
     ref.read(syncServiceProvider),
     ref.read(authRepositoryProvider),
+    ref.read(sessionRepositoryProvider),
   );
 });
