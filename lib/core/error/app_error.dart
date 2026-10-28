@@ -23,6 +23,8 @@ final class ActiveUserOffline extends DomainError {}
 
 final class SessionAlreadyExists extends DomainError {}
 
+final class CurrentSessionNotFound extends DomainError {}
+
 final class InvalidTotalPercentage extends DomainError {}
 
 final class OfflineUserNotSynced extends DomainError {}

@@ -109,6 +109,49 @@ class SessionRepository extends BaseRepository {
     return const Success(null);
   }
 
+  Future<Result<AppError?>> refreshSessionMeta() async {
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+    if (user == null) return Failure(ActiveUserNotFound());
+    if (user.firebaseUid == null) return Failure(ActiveUserOffline());
+
+    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
+    if (sessionUuidResult.isFailure) return Failure(sessionUuidResult.errorOrNull!);
+    final sessionUuid = sessionUuidResult.valueOrNull;
+    if (sessionUuid == null) return Failure(CurrentSessionNotFound());
+
+    final now = DateTime.now();
+    final deviceInfo = DeviceInfoPlugin();
+
+    String? deviceName;
+    String? osVersion;
+
+    if (Platform.isIOS) {
+      final iosInfo = await deviceInfo.iosInfo;
+      deviceName = iosInfo.name;
+      osVersion = iosInfo.systemVersion;
+    } else if (Platform.isAndroid) {
+      final androidInfo = await deviceInfo.androidInfo;
+      deviceName = androidInfo.model;
+      osVersion = androidInfo.version.release;
+    }
+
+    await _cloudDao.setSession(user.firebaseUid!, sessionUuid, {
+      'os_version': osVersion,
+      'app_version': '${AppInfo.version}+${AppInfo.buildNumber}',
+      'user_agent': [deviceName, osVersion]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .join(' '),
+      'push_token': await _tryGetPushToken(),
+      'last_active_at': Timestamp.fromDate(now),
+      'expires_at': Timestamp.fromDate(now.add(const Duration(days: 30))),
+    });
+
+    return const Success(null);
+  }
+
   Future<String?> _tryGetIp() async {
     try {
       return await NetworkInfo.getPublicIp().timeout(const Duration(seconds: 5));
