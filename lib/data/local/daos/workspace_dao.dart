@@ -15,6 +15,9 @@ class WorkspaceDao extends DatabaseAccessor<AppDatabase>
   Future<Workspace?> get(String uuid) =>
       (select(workspaces)..where((g) => g.uuid.equals(uuid))).getSingleOrNull();
 
+  Future<List<Workspace>> getByUserUuid(String userUuid) =>
+      (select(workspaces)..where((g) => g.userUuid.equals(userUuid))).get();
+
   Future<void> applySyncChange(WorkspacesCompanion remote) async {
     final uuid = remote.uuid.value;
 
