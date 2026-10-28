@@ -40,7 +40,7 @@ class FirestoreCloudDao implements CloudDao {
 
     if (whereUpdatedAtAfter != null) {
       ref = ref.where(
-        'updatedAt',
+        'updated_at',
         isGreaterThan: Timestamp.fromDate(whereUpdatedAtAfter),
       );
     }
@@ -59,6 +59,15 @@ class FirestoreCloudDao implements CloudDao {
   Future<Map<String, dynamic>?> getWorkspace(String workspaceUuid) async {
     final doc = await _firestore.collection('workspaces').doc(workspaceUuid).get();
     return doc.exists ? doc.data() : null;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getWorkspacesByOwnerUuid(String userUuid) async {
+    final snapshot = await _firestore.collection('workspaces').where(
+      'owner_uuid',
+      isEqualTo: userUuid,
+    ).get();
+    return snapshot.docs.map((doc) => doc.data()).toList();
   }
 
   @override
