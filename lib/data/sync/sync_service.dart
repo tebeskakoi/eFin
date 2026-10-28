@@ -131,23 +131,50 @@ class SyncService extends BaseRepository {
     return const Success(null);
   }
 
-  Future<Result<AppError?>> downloadAllData() => _pull(since: null);
+  Future<Result<AppError?>> downloadAllData(String userFirebaseUid) async {
+    final userDataResult = await safeRead(() => _cloudDao.getUser(userFirebaseUid));
+    if (userDataResult.isFailure) return Failure(userDataResult.errorOrNull!);
+    final userData = userDataResult.valueOrNull;
+    if (userData == null) return Failure(UserNotFound());
+    final user = UserFirestore.fromFirestore(userData);
 
-  Future<Result<AppError?>> pullChanges() async =>
-      _pull(since: await appStateDao.getLastSyncAt());
+    final wsDataResult = await safeRead(() => _cloudDao.getWorkspacesByOwnerUuid(user.uuid));
+    if (wsDataResult.isFailure) return Failure(wsDataResult.errorOrNull!);
+    final wsData = wsDataResult.valueOrNull!;
+    if (wsData.isEmpty) return Failure(WorkspacesNotFound());
+    final ws = WorkspaceFirestore.fromFirestore(wsData.first, user.uuid);
 
-  Future<Result<AppError?>> _pull({required DateTime? since}) async {
+    return safeRead(() async {
+      await _userDao.applySyncChange(user.toCompanion(true));
+      await _workspaceDao.applySyncChange(ws.toCompanion(true));
+
+      for (final entry in _pullHandlers.entries) {
+        final docs = await _cloudDao.query(
+          workspaceUuid: ws.uuid,
+          collection: entry.key,
+        );
+        for (final data in docs) {
+          await entry.value(data);
+        }
+      }
+
+      await appStateDao.setActiveUserUuid(user.uuid);
+      await appStateDao.setActiveWorkspaceUuid(ws.uuid);
+      await appStateDao.setLastSyncAt(DateTime.now());
+      return null;
+    });
+  }
+
+  Future<Result<AppError?>> pullChanges() async {
+    final onlineUserResult = await _getActiveOnlineUser();
+    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.valueOrNull == null) return const Success(null);
+    final user = onlineUserResult.valueOrNull!;
+    final uid = user.firebaseUid!;
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
-
-    final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
-    final user = onlineUserResult.valueOrNull;
-    if (user == null) return const Success(null);
-
-    final uid = user.firebaseUid!;
-    final now = DateTime.now();
 
     return safeRead(() async {
       final remoteUser = await _cloudDao.getUser(uid);
@@ -164,18 +191,19 @@ class SyncService extends BaseRepository {
         );
       }
 
+      final lastSync = await appStateDao.getLastSyncAt();
       for (final entry in _pullHandlers.entries) {
         final docs = await _cloudDao.query(
           workspaceUuid: ws.uuid,
           collection: entry.key,
-          whereUpdatedAtAfter: since,
+          whereUpdatedAtAfter: lastSync,
         );
         for (final data in docs) {
           await entry.value(data);
         }
       }
 
-      await appStateDao.setLastSyncAt(now);
+      await appStateDao.setLastSyncAt(DateTime.now());
       return null;
     });
   }
