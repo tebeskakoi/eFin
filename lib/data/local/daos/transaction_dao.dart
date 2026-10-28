@@ -24,6 +24,10 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     transactions,
   )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
+  Future<List<Transaction>> getByWorkspaceUuid(String workspaceUuid) => (select(
+    transactions,
+  )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
+
   Stream<List<Transaction>> watchRecentByWorkspaceUuid(
     String workspaceUuid, {
     int limit = 100,

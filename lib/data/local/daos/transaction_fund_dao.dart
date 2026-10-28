@@ -13,6 +13,10 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
     transactionFunds,
   )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
+  Future<List<TransactionFund>> getByWorkspaceUuid(String workspaceUuid) => (select(
+    transactionFunds,
+  )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
+
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
             (t) =>
