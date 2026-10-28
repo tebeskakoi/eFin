@@ -34,4 +34,6 @@ abstract interface class CloudDao {
   );
 
   Future<void> revokeSession(String userFirebaseUid, String sessionUuid);
+
+  Future<bool> hasCloudData(String userFirebaseUid);
 }
