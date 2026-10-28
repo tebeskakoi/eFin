@@ -184,9 +184,9 @@ class SyncService extends BaseRepository {
     if (_isSyncing) return const Success(null);
     _isSyncing = true;
     try {
-      final syncResult = await syncNow();
-      if (syncResult.isFailure) return syncResult;
-      return await pullChanges();
+      final push = await syncNow();
+      final pull = await pullChanges();
+      return push.isFailure ? push : pull;
     } finally {
       _isSyncing = false;
     }
@@ -237,12 +237,10 @@ class SyncService extends BaseRepository {
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
 
-    final userResult = await safeRead(() => appStateDao.getActiveUser());
-    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
-    final user = userResult.valueOrNull;
-
-    if (user == null || user.firebaseUid == null) return const Success(null);
-
+    final onlineUserResult = await _getActiveOnlineUser();
+    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    final user = onlineUserResult.valueOrNull;
+    if (user == null) return const Success(null);
     final uid = user.firebaseUid!;
 
     return safeRead(() async {
