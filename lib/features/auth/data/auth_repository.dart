@@ -1,14 +1,20 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/pending_operation_dao.dart';
 import 'package:fintuck/data/local/daos/user_dao.dart';
+import 'package:fintuck/data/local/daos/workspace_dao.dart';
+import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
+import 'package:fintuck/features/onboarding/data/onboarding_repository.dart';
 import 'package:fintuck/features/sessions/data/session_lifecycle_notifier.dart';
-import 'package:fintuck/features/user/data/user_repository.dart';
+import 'package:fintuck/features/sessions/data/session_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +28,9 @@ class AuthRepository extends BaseRepository {
     this._pendingOperationDao,
     this._sessionLifecycleNotifier,
     this._userDao,
-    this._userRepo,
+    this._workspaceDao,
+    this._sessionRepo,
+    this._onboardingRepo,
   );
 
   final CloudDao _cloudDao;
@@ -30,12 +38,16 @@ class AuthRepository extends BaseRepository {
   final PendingOperationDao _pendingOperationDao;
   final SessionLifecycleNotifier _sessionLifecycleNotifier;
   final UserDao _userDao;
-  final UserRepository _userRepo;
+  final WorkspaceDao _workspaceDao;
+  final SessionRepository _sessionRepo;
+  final OnboardingRepository _onboardingRepo;
 
   fb.FirebaseAuth get _auth => fb.FirebaseAuth.instance;
   fb.User? get currentFirebaseUser => _auth.currentUser;
 
-  Future<Result<AppError?>> signInWithGoogle() async {
+  Future<Result<AppError?>> signInWithGoogle({
+    required List<({String name, int percent})> initialFunds,
+  }) async {
     try {
       await GoogleSignIn.instance.initialize();
 
@@ -47,8 +59,44 @@ class AuthRepository extends BaseRepository {
       final firebaseUser = (await _auth.signInWithCredential(credential)).user;
       if (firebaseUser == null) return Failure(AuthError());
 
-      final userResult = await _userRepo.create(firebaseUid: firebaseUser.uid);
-      if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+      final uid = firebaseUser.uid;
+
+      if (await _cloudDao.hasCloudData(uid)) {
+        final downloadResult = await _syncService.downloadAllData(uid);
+        if (downloadResult.isFailure) return downloadResult;
+      } else {
+        final userResult = await safeRead(() => _userDao.getByEmptyFirebaseUid());
+        if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+        final user = userResult.valueOrNull;
+
+        if (user != null) {
+          final wsResult = await safeRead(() => _workspaceDao.getByUserUuid(user.uuid));
+          if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+          final ws = wsResult.valueOrNull!.first;
+
+          final result = await safeWrite(() async {
+            await _userDao.updateByUuid(
+              user.uuid,
+              UsersCompanion(firebaseUid: Value(firebaseUser.uid)),
+            );
+            await appStateDao.setActiveUserUuid(user.uuid);
+            await appStateDao.setActiveWorkspaceUuid(ws.uuid);
+          });
+          if (result.isFailure) return result;
+        } else {
+          final initializeResult = await _onboardingRepo.initializeNewUser(
+            firebaseUid: firebaseUser.uid,
+            initialFunds: initialFunds,
+          );
+          if (initializeResult.isFailure) return initializeResult;
+        }
+
+        await _syncService.pushAllLocalData();
+      }
+
+      unawaited(_syncService.startRealtimeSync());
+      await _sessionRepo.registerSession();
+      _sessionLifecycleNotifier.watch();
 
       return const Success(null);
     } on GoogleSignInException catch (e) {
@@ -108,6 +156,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     ref.read(pendingOperationDaoProvider),
     ref.read(sessionLifecycleProvider.notifier),
     ref.read(userDaoProvider),
-    ref.read(userRepositoryProvider),
+    ref.read(workspaceDaoProvider),
+    ref.read(sessionRepositoryProvider),
+    ref.read(onboardingRepositoryProvider),
   );
 });
