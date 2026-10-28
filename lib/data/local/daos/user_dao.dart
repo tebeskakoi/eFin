@@ -10,6 +10,9 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
 
   Future<void> create(UsersCompanion user) => into(users).insert(user);
 
+  Future<void> updateByUuid(String uuid, UsersCompanion user) =>
+      (update(users)..where((u) => u.uuid.equals(uuid))).write(user);
+
   Future<User?> getByFirebaseUid(String uid) => (select(
     users,
   )..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
