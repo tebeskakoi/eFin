@@ -228,6 +228,77 @@ class SyncService extends BaseRepository {
     }
   }
 
+  Future<Result<AppError?>> pushAllLocalData() async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
+
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+
+    if (user == null || user.firebaseUid == null) return const Success(null);
+
+    final uid = user.firebaseUid!;
+
+    return safeRead(() async {
+      final accounts = await _accountDao.getByWorkspaceUuid(ws.uuid);
+      final funds = await _fundDao.getByWorkspaceUuid(ws.uuid);
+      final categories = await _categoryDao.getByWorkspaceUuid(ws.uuid);
+      final transactions = await _transactionDao.getByWorkspaceUuid(ws.uuid);
+      final tfs = await _transactionFundDao.getByWorkspaceUuid(ws.uuid);
+
+      final operations = <PendingOperation>[];
+
+      operations.add(_createOp(uid, ws.uuid, 'users', uid, UserFirestore.toFirestore(user)));
+      operations.add(_createOp(uid, ws.uuid, 'workspaces', ws.uuid, WorkspaceFirestore.toFirestore(ws)));
+
+      for (final a in accounts) {
+        operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid, AccountFirestore.toFirestore(a)));
+      }
+      for (final f in funds) {
+        operations.add(_createOp(uid, ws.uuid, 'funds', f.uuid, FundFirestore.toFirestore(f)));
+      }
+      for (final c in categories) {
+        operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid, CategoryFirestore.toFirestore(c)));
+      }
+      for (final t in transactions) {
+        operations.add(_createOp(uid, ws.uuid, 'transactions', t.uuid, TransactionFirestore.toFirestore(t)));
+      }
+      for (final tf in tfs) {
+        operations.add(_createOp(uid, ws.uuid, 'transactionFunds', tf.uuid, TransactionFundFirestore.toFirestore(tf)));
+      }
+
+      const batchSize = 400;
+      for (var i = 0; i < operations.length; i += batchSize) {
+        final end = (i + batchSize < operations.length) ? i + batchSize : operations.length;
+        final chunk = operations.sublist(i, end);
+        await _cloudDao.writeBatch(chunk);
+      }
+
+      return null;
+    });
+  }
+
+  PendingOperation _createOp(
+    String uid,
+    String wsUuid,
+    String type,
+    String entityUuid,
+    Map<String, dynamic> payload,
+  ) {
+    return PendingOperation(
+      uuid: const Uuid().v4(),
+      userFirebaseUid: uid,
+      workspaceUuid: wsUuid,
+      entityType: type,
+      entityUuid: entityUuid,
+      action: 'create',
+      payload: jsonEncode(payload),
+      createdAt: DateTime.now(),
+    );
+  }
+
   Stream<Result<int>> watchCount() =>
       _pendingOperationDao.watchCount().asyncMap((c) => Success(c));
 
