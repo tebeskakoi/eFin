@@ -1,14 +1,43 @@
-import 'dart:convert';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fintuck/data/local/daos/account_dao.dart';
+import 'package:fintuck/data/local/daos/category_dao.dart';
+import 'package:fintuck/data/local/daos/fund_dao.dart';
+import 'package:fintuck/data/local/daos/transaction_dao.dart';
+import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
+import 'package:fintuck/data/local/daos/user_dao.dart';
+import 'package:fintuck/data/local/daos/workspace_dao.dart';
 import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/local/firestore/account_firestore.dart';
+import 'package:fintuck/data/local/firestore/category_firestore.dart';
+import 'package:fintuck/data/local/firestore/fund_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_firestore.dart';
+import 'package:fintuck/data/local/firestore/transaction_fund_firestore.dart';
+import 'package:fintuck/data/local/firestore/user_firestore.dart';
+import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FirestoreCloudDao implements CloudDao {
-  FirestoreCloudDao(this._firestore);
+  FirestoreCloudDao(
+    this._firestore,
+    this._userDao,
+    this._workspaceDao,
+    this._accountDao,
+    this._fundDao,
+    this._categoryDao,
+    this._transactionDao,
+    this._transactionFundDao,
+  );
 
   final FirebaseFirestore _firestore;
+  final UserDao _userDao;
+  final WorkspaceDao _workspaceDao;
+  final AccountDao _accountDao;
+  final FundDao _fundDao;
+  final CategoryDao _categoryDao;
+  final TransactionDao _transactionDao;
+  final TransactionFundDao _transactionFundDao;
 
   @override
   Future<void> writeBatch(List<PendingOperation> operations) async {
@@ -17,7 +46,7 @@ class FirestoreCloudDao implements CloudDao {
     final batch = _firestore.batch();
 
     for (final op in operations) {
-      final raw = _prepareData(op.payload);
+      final raw = await _materialize(op);
       for (final r in raw) {
         final docRef = _firestore.doc(_buildPath(op, r));
         batch.set(docRef, r, SetOptions(merge: true));
@@ -171,31 +200,31 @@ class FirestoreCloudDao implements CloudDao {
     return path;
   }
 
-  List<Map<String, dynamic>> _prepareData(String? payload) {
-    if (payload == null) return const [];
-
-    final decoded = jsonDecode(payload);
-
-    if (decoded is List) {
-      return decoded.cast<Map<String, dynamic>>().map(_convertDates).toList();
+  Future<List<Map<String, dynamic>>> _materialize(PendingOperation op) async {
+    switch (op.entityType) {
+      case 'users':
+        final u = await _userDao.getByFirebaseUid(op.userFirebaseUid);
+        return [if (u != null) UserFirestore.toFirestore(u)];
+      case 'workspaces':
+        final w = await _workspaceDao.get(op.entityUuid!);
+        return [if (w != null) WorkspaceFirestore.toFirestore(w)];
+      case 'accounts':
+        final a = await _accountDao.get(op.entityUuid!);
+        return [if (a != null) AccountFirestore.toFirestore(a)];
+      case 'funds':
+        final f = await _fundDao.getByWorkspaceUuid(op.workspaceUuid);
+        return f.map(FundFirestore.toFirestore).toList();
+      case 'categories':
+        final c = await _categoryDao.get(op.entityUuid!);
+        return [if (c != null) CategoryFirestore.toFirestore(c)];
+      case 'transactions':
+        final t = await _transactionDao.get(op.entityUuid!);
+        return [if (t != null) TransactionFirestore.toFirestore(t)];
+      case 'transactionFunds':
+        final tf = await _transactionFundDao.get(op.entityUuid!);
+        return [if (tf != null) TransactionFundFirestore.toFirestore(tf)];
     }
-
-    return [_convertDates(decoded as Map<String, dynamic>)];
-  }
-
-  Map<String, dynamic> _convertDates(Map<String, dynamic> data) {
-    final result = <String, dynamic>{};
-
-    for (final entry in data.entries) {
-      final key = entry.key;
-      final value = entry.value;
-
-      result[key] = (key.endsWith('At') || key == 'date') && value != null
-          ? Timestamp.fromDate(DateTime.parse(value as String))
-          : value;
-    }
-
-    return result;
+    return [];
   }
 }
 
@@ -204,5 +233,14 @@ final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) {
 });
 
 final cloudDaoProvider = Provider<CloudDao>((ref) {
-  return FirestoreCloudDao(ref.read(firebaseFirestoreProvider));
+  return FirestoreCloudDao(
+    ref.read(firebaseFirestoreProvider),
+    ref.read(userDaoProvider),
+    ref.read(workspaceDaoProvider),
+    ref.read(accountDaoProvider),
+    ref.read(fundDaoProvider),
+    ref.read(categoryDaoProvider),
+    ref.read(transactionDaoProvider),
+    ref.read(transactionFundDaoProvider),
+  );
 });
