@@ -111,6 +111,34 @@ class AuthRepository extends BaseRepository {
     }
   }
 
+  Future<Result<AppError?>> continueOffline({
+    required List<({String name, int percent})> initialFunds,
+  }) async {
+    final activeUserResult = await safeRead(() => appStateDao.getActiveUser());
+    if (activeUserResult.isFailure) return Failure(activeUserResult.errorOrNull!);
+    if (activeUserResult.valueOrNull != null) return Failure(ActiveUserAlreadyExists());
+
+    final offlineUserResult = await safeRead(() => _userDao.getByEmptyFirebaseUid());
+    if (offlineUserResult.isFailure) return Failure(offlineUserResult.errorOrNull!);
+    final offlineUser = offlineUserResult.valueOrNull;
+
+    if (offlineUser != null) {
+      final wsResult = await safeRead(() => _workspaceDao.getByUserUuid(offlineUser.uuid));
+      if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+      final ws = wsResult.valueOrNull!;
+      if (ws.isEmpty) return Failure(WorkspacesNotFound());
+
+      await safeWrite(() async {
+        await appStateDao.setActiveUserUuid(offlineUser.uuid);
+        await appStateDao.setActiveWorkspaceUuid(ws.first.uuid);
+      });
+
+      return const Success(null);
+    }
+
+    return _onboardingRepo.initializeNewUser(initialFunds: initialFunds);
+  }
+
   Future<Result<AppError?>> signOut() async {
     _sessionLifecycleNotifier.stop();
 
