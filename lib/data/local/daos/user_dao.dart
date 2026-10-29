@@ -23,12 +23,6 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
 
   Future<List<User>> getAll() => select(users).get();
 
-  Stream<User?> watch(String uuid) {
-    return (select(
-      users,
-    )..where((w) => w.uuid.equals(uuid))).watchSingleOrNull();
-  }
-
   Future<void> deleteByUuid(String uuid) =>
       (delete(users)..where((u) => u.uuid.equals(uuid))).go();
 
