@@ -9,8 +9,6 @@ import 'package:fintuck/data/local/daos/transaction_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/data/local/firestore/transaction_firestore.dart';
-import 'package:fintuck/data/local/firestore/transaction_fund_firestore.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/categories/data/category_repository.dart';
@@ -167,7 +165,7 @@ class TransactionRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.valueOrNull!);
 
-    if (enqueue) await _enqueue('create', tx.uuid, tx, transactionFunds);
+    if (enqueue) await _enqueue('create', tx.uuid, transactionFunds);
 
     return Success(tx);
   }
@@ -304,8 +302,6 @@ class TransactionRepository extends BaseRepository {
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
 
-    final now = DateTime.now();
-
     final existsTransactionResult = await safeRead(
       () => _transactionDao.existsByWorkspaceAndUuid(ws.uuid, uuid),
     );
@@ -322,12 +318,8 @@ class TransactionRepository extends BaseRepository {
     if (result.isFailure) return result;
 
     final tfs = await _transactionFundDao.getByTransactionUuids([uuid]);
-    final payload = {
-      'deletedAt': now.toIso8601String(),
-      'updatedAt': now.toIso8601String(),
-    };
 
-    if (enqueue) await _enqueue('delete', uuid, null, tfs, payload);
+    if (enqueue) await _enqueue('delete', uuid, tfs);
 
     return result;
   }
@@ -335,15 +327,12 @@ class TransactionRepository extends BaseRepository {
   Future<void> _enqueue(
     String action,
     String txUuid,
-    Transaction? tx,
-    List<TransactionFund> tfs, [
-    Map<String, dynamic>? payload,
-  ]) async {
+    List<TransactionFund> tfs,
+  ) async {
     await _syncService.enqueue(
       entityType: 'transactions',
       entityUuid: txUuid,
       action: action,
-      payload: payload ?? TransactionFirestore.toFirestore(tx!),
     );
 
     for (final tf in tfs) {
@@ -351,7 +340,6 @@ class TransactionRepository extends BaseRepository {
         entityType: 'transactionFunds',
         entityUuid: tf.uuid,
         action: action,
-        payload: payload ?? TransactionFundFirestore.toFirestore(tf),
       );
     }
   }

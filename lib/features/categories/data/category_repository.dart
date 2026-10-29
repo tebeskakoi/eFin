@@ -4,7 +4,6 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/category_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/data/local/firestore/category_firestore.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/categories/domain/category_constants.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +76,6 @@ class CategoryRepository extends BaseRepository {
       entityType: 'categories',
       entityUuid: cat.uuid,
       action: action,
-      payload: CategoryFirestore.toFirestore(cat),
     );
     if (result.isFailure) {
       debugPrint(

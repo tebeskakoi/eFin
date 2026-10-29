@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
@@ -80,7 +79,6 @@ class SyncService extends BaseRepository {
     required String entityType,
     String? entityUuid,
     required String action,
-    dynamic payload = const [],
   }) async {
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -98,7 +96,6 @@ class SyncService extends BaseRepository {
       entityType: entityType,
       entityUuid: Value(entityUuid),
       action: action,
-      payload: Value(jsonEncode(payload)),
     );
 
     final result = await safeWrite(
@@ -280,23 +277,23 @@ class SyncService extends BaseRepository {
 
       final operations = <PendingOperation>[];
 
-      operations.add(_createOp(uid, ws.uuid, 'users', uid, UserFirestore.toFirestore(user)));
-      operations.add(_createOp(uid, ws.uuid, 'workspaces', ws.uuid, WorkspaceFirestore.toFirestore(ws)));
+      operations.add(_createOp(uid, ws.uuid, 'users', uid));
+      operations.add(_createOp(uid, ws.uuid, 'workspaces', ws.uuid));
 
       for (final a in accounts) {
-        operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid, AccountFirestore.toFirestore(a)));
+        operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid));
       }
       for (final f in funds) {
-        operations.add(_createOp(uid, ws.uuid, 'funds', f.uuid, FundFirestore.toFirestore(f)));
+        operations.add(_createOp(uid, ws.uuid, 'funds', f.uuid));
       }
       for (final c in categories) {
-        operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid, CategoryFirestore.toFirestore(c)));
+        operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid));
       }
       for (final t in transactions) {
-        operations.add(_createOp(uid, ws.uuid, 'transactions', t.uuid, TransactionFirestore.toFirestore(t)));
+        operations.add(_createOp(uid, ws.uuid, 'transactions', t.uuid));
       }
       for (final tf in tfs) {
-        operations.add(_createOp(uid, ws.uuid, 'transactionFunds', tf.uuid, TransactionFundFirestore.toFirestore(tf)));
+        operations.add(_createOp(uid, ws.uuid, 'transactionFunds', tf.uuid));
       }
 
       const batchSize = 400;
@@ -342,7 +339,6 @@ class SyncService extends BaseRepository {
     String wsUuid,
     String type,
     String entityUuid,
-    Map<String, dynamic> payload,
   ) {
     return PendingOperation(
       uuid: const Uuid().v4(),
@@ -351,7 +347,6 @@ class SyncService extends BaseRepository {
       entityType: type,
       entityUuid: entityUuid,
       action: 'create',
-      payload: jsonEncode(payload),
       createdAt: DateTime.now(),
     );
   }

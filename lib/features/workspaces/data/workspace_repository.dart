@@ -4,7 +4,6 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/workspace_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/workspaces/domain/workspace_constants.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +53,6 @@ class WorkspaceRepository extends BaseRepository {
       entityType: 'workspaces',
       entityUuid: ws.uuid,
       action: action,
-      payload: WorkspaceFirestore.toFirestore(ws),
     );
     if (result.isFailure) {
       debugPrint(

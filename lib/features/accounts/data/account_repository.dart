@@ -3,7 +3,6 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/account_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/data/local/firestore/account_firestore.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/accounts/domain/account_constants.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +46,6 @@ class AccountRepository extends BaseRepository {
       entityType: 'accounts',
       entityUuid: acc.uuid,
       action: action,
-      payload: AccountFirestore.toFirestore(acc),
     );
     if (result.isFailure) {
       debugPrint('enqueue failed for accounts/$action: ${result.errorOrNull}');

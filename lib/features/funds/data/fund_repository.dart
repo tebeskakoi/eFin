@@ -6,7 +6,6 @@ import 'package:fintuck/data/local/daos/fund_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_fund_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
-import 'package:fintuck/data/local/firestore/fund_firestore.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
@@ -71,7 +70,7 @@ class FundRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    if (enqueue) await _enqueueAllFunds(ws.uuid, 'create');
+    if (enqueue) await _syncService.enqueue(entityType: 'funds', action: 'create');
 
     return Success(fund);
   }
@@ -119,7 +118,10 @@ class FundRepository extends BaseRepository {
 
     await safeWrite(() => _fundDao.bulkUpdate([updatedFund, ...fundUpdates]));
 
-    return enqueue ? _enqueueAllFunds(ws.uuid, 'edit') : const Success(null);
+    return enqueue ? _syncService.enqueue(
+      entityType: 'funds',
+      action: 'edit',
+    ) : const Success(null);
   }
 
   Stream<Result<List<EnrichedFund>>> watchAll({
@@ -254,23 +256,6 @@ class FundRepository extends BaseRepository {
             ),
           )
           .toList(),
-    );
-  }
-
-  Future<Result<AppError?>> _enqueueAllFunds(
-    String workspaceUuid,
-    String action,
-  ) async {
-    final fundsResult = await safeRead(
-      () => _fundDao.getByWorkspaceUuid(workspaceUuid),
-    );
-    if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
-    final funds = fundsResult.valueOrNull!;
-
-    return _syncService.enqueue(
-      entityType: 'funds',
-      action: action,
-      payload: funds.map((f) => FundFirestore.toFirestore(f)).toList(),
     );
   }
 }
