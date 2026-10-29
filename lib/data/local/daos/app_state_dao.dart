@@ -31,6 +31,15 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
     return result?.$2.activeUserUuid?.prefetchedData?.firstOrNull;
   }
 
+  Stream<User?> watchActiveUser() async* {
+    final result = managers.appState
+        .withReferences((p) => p(activeUserUuid: true))
+        .watchSingleOrNull();
+    yield* result.asyncMap(
+      (u) => u?.$2.activeUserUuid?.prefetchedData?.firstOrNull,
+    );
+  }
+
   Future<void> setActiveUserUuid(String userUuid) => into(appState)
       .insertOnConflictUpdate(
         AppStateCompanion.insert(
