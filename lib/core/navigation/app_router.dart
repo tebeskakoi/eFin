@@ -38,10 +38,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final user = activeUserAsync.value?.valueOrNull;
 
       if (user == null && !isGoingToOnboarding) return AppRoute.onboarding.path;
-
-      if (user != null && (isGoingToOnboarding || isGoingToSplash)) {
-        return AppRoute.home.path;
-      }
+      if (user != null && isGoingToSplash) return AppRoute.home.path;
 
       return null;
     },
