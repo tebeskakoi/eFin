@@ -19,6 +19,8 @@ final class OfflineUserAlreadyExists extends DomainError {}
 
 final class OnlineUserAlreadyExists extends DomainError {}
 
+final class ActiveUserAlreadyExists extends DomainError {}
+
 final class UserNotFound extends DomainError {}
 
 final class WorkspacesNotFound extends DomainError {}
