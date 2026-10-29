@@ -142,8 +142,8 @@ class SyncService extends BaseRepository {
     final ws = WorkspaceFirestore.fromFirestore(wsData.first, user.uuid);
 
     return safeRead(() async {
-      await _userDao.applySyncChange(user.toCompanion(true));
-      await _workspaceDao.applySyncChange(ws.toCompanion(true));
+      await _userDao.create(user.toCompanion(true));
+      await _workspaceDao.create(ws.toCompanion(true));
 
       for (final entry in _pullHandlers.entries) {
         final docs = await _cloudDao.query(
