@@ -4,15 +4,39 @@ import 'package:fintuck/core/theme/tokens/app_images.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/features/auth/presentation/sheets/auth_sheet_content.dart';
+import 'package:fintuck/features/funds/domain/fund_seeds.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_chip.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
+
+  @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  bool _isPending = false;
+
+  Future<void> _onContinueOffline() async {
+    if (_isPending) return;
+    setState(() => _isPending = true);
+    try {
+      final result = await ref
+          .read(authRepositoryProvider)
+          .continueOffline(initialFunds: FundSeeds.all(AppLocalizations.of(context)));
+      if (!mounted) return;
+      if (result.isSuccess) context.go(AppRoute.home.path);
+    } finally {
+      if (mounted) setState(() => _isPending = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +67,7 @@ class OnboardingScreen extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: AppChip(
                       l10n.onboardingAuthSkipButton,
-                      onSelected: (_) => context.go(AppRoute.home.path),
+                      onSelected: _isPending ? (_) {} : (_) => _onContinueOffline(),
                     ),
                   ),
                 ],
