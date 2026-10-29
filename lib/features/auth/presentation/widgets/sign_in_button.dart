@@ -4,6 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
+import 'package:fintuck/features/funds/domain/fund_seeds.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,10 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
   Future<void> _onPressed() async {
     setState(() => _loading = true);
 
-    await ref.read(authRepositoryProvider).signInWithGoogle();
+    final authRepo = ref.read(authRepositoryProvider);
+    final l10n = AppLocalizations.of(context);
+
+    await authRepo.signInWithGoogle(initialFunds: FundSeeds.all(l10n));
 
     if (!mounted) return;
     setState(() => _loading = false);
