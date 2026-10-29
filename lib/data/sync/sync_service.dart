@@ -286,7 +286,6 @@ class SyncService extends BaseRepository {
 
     return safeRead(() async {
       final accounts = await _accountDao.getByWorkspaceUuid(ws.uuid);
-      final funds = await _fundDao.getByWorkspaceUuid(ws.uuid);
       final categories = await _categoryDao.getByWorkspaceUuid(ws.uuid);
       final transactions = await _transactionDao.getByWorkspaceUuid(ws.uuid);
       final tfs = await _transactionFundDao.getByWorkspaceUuid(ws.uuid);
@@ -299,9 +298,7 @@ class SyncService extends BaseRepository {
       for (final a in accounts) {
         operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid));
       }
-      for (final f in funds) {
-        operations.add(_createOp(uid, ws.uuid, 'funds', f.uuid));
-      }
+      operations.add(_createOp(uid, ws.uuid, 'funds', null));
       for (final c in categories) {
         operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid));
       }
@@ -356,7 +353,7 @@ class SyncService extends BaseRepository {
     String uid,
     String wsUuid,
     String type,
-    String entityUuid,
+    String? entityUuid,
   ) {
     return PendingOperation(
       uuid: const Uuid().v4(),
