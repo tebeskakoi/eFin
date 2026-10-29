@@ -65,12 +65,16 @@ class AuthRepository extends BaseRepository {
         final downloadResult = await _syncService.downloadAllData(uid);
         if (downloadResult.isFailure) return downloadResult;
       } else {
-        final userResult = await safeRead(() => _userDao.getByEmptyFirebaseUid());
+        final userResult = await safeRead(
+          () => _userDao.getByEmptyFirebaseUid(),
+        );
         if (userResult.isFailure) return Failure(userResult.errorOrNull!);
         final user = userResult.valueOrNull;
 
         if (user != null) {
-          final wsResult = await safeRead(() => _workspaceDao.getByUserUuid(user.uuid));
+          final wsResult = await safeRead(
+            () => _workspaceDao.getByUserUuid(user.uuid),
+          );
           if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
           final ws = wsResult.valueOrNull!.first;
 
@@ -115,15 +119,25 @@ class AuthRepository extends BaseRepository {
     required List<({String name, int percent})> initialFunds,
   }) async {
     final activeUserResult = await safeRead(() => appStateDao.getActiveUser());
-    if (activeUserResult.isFailure) return Failure(activeUserResult.errorOrNull!);
-    if (activeUserResult.valueOrNull != null) return Failure(ActiveUserAlreadyExists());
+    if (activeUserResult.isFailure) {
+      return Failure(activeUserResult.errorOrNull!);
+    }
+    if (activeUserResult.valueOrNull != null) {
+      return Failure(ActiveUserAlreadyExists());
+    }
 
-    final offlineUserResult = await safeRead(() => _userDao.getByEmptyFirebaseUid());
-    if (offlineUserResult.isFailure) return Failure(offlineUserResult.errorOrNull!);
+    final offlineUserResult = await safeRead(
+      () => _userDao.getByEmptyFirebaseUid(),
+    );
+    if (offlineUserResult.isFailure) {
+      return Failure(offlineUserResult.errorOrNull!);
+    }
     final offlineUser = offlineUserResult.valueOrNull;
 
     if (offlineUser != null) {
-      final wsResult = await safeRead(() => _workspaceDao.getByUserUuid(offlineUser.uuid));
+      final wsResult = await safeRead(
+        () => _workspaceDao.getByUserUuid(offlineUser.uuid),
+      );
       if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
       final ws = wsResult.valueOrNull!;
       if (ws.isEmpty) return Failure(WorkspacesNotFound());
@@ -147,15 +161,19 @@ class AuthRepository extends BaseRepository {
     final user = userResult.valueOrNull;
     if (user == null || user.firebaseUid == null) return const Success(null);
 
-    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
-    if (sessionUuidResult.isFailure) return Failure(sessionUuidResult.errorOrNull!);
+    final sessionUuidResult = await safeRead(
+      () => appStateDao.getCurrentSessionUuid(),
+    );
+    if (sessionUuidResult.isFailure) {
+      return Failure(sessionUuidResult.errorOrNull!);
+    }
     final sessionUuid = sessionUuidResult.valueOrNull;
 
     if (sessionUuid != null) {
       try {
         await _cloudDao
-          .revokeSession(user.firebaseUid!, sessionUuid)
-          .timeout(const Duration(seconds: 5));
+            .revokeSession(user.firebaseUid!, sessionUuid)
+            .timeout(const Duration(seconds: 5));
       } catch (e, st) {
         debugPrint('Session revoke failed, continuing local sign-out: $e\n$st');
       }

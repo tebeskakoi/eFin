@@ -25,15 +25,17 @@ extension WorkspaceFirestore on Workspace {
     return {
       'uuid': w.uuid,
       'owner_uuid': w.ownerUuid,
-      'members': {
-        w.ownerUuid: 'owner',
-      },
+      'members': {w.ownerUuid: 'owner'},
       'name': w.name,
       'icon_code': w.iconCode,
       'currency_code': w.currencyCode,
       'allow_members': w.allowMembers,
-      'deleted_at': w.deletedAt != null ? Timestamp.fromDate(w.deletedAt!) : null,
-      'archived_at': w.archivedAt != null ? Timestamp.fromDate(w.archivedAt!) : null,
+      'deleted_at': w.deletedAt != null
+          ? Timestamp.fromDate(w.deletedAt!)
+          : null,
+      'archived_at': w.archivedAt != null
+          ? Timestamp.fromDate(w.archivedAt!)
+          : null,
       'created_at': Timestamp.fromDate(w.createdAt),
       'updated_at': Timestamp.fromDate(w.updatedAt),
     };

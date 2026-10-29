@@ -70,7 +70,9 @@ class FundRepository extends BaseRepository {
     });
     if (result.isFailure) return Failure(result.errorOrNull!);
 
-    if (enqueue) await _syncService.enqueue(entityType: 'funds', action: 'create');
+    if (enqueue) {
+      await _syncService.enqueue(entityType: 'funds', action: 'create');
+    }
 
     return Success(fund);
   }
@@ -118,10 +120,9 @@ class FundRepository extends BaseRepository {
 
     await safeWrite(() => _fundDao.bulkUpdate([updatedFund, ...fundUpdates]));
 
-    return enqueue ? _syncService.enqueue(
-      entityType: 'funds',
-      action: 'edit',
-    ) : const Success(null);
+    return enqueue
+        ? _syncService.enqueue(entityType: 'funds', action: 'edit')
+        : const Success(null);
   }
 
   Stream<Result<List<EnrichedFund>>> watchAll({

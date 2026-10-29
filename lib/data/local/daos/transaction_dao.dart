@@ -88,7 +88,6 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-
   Future<void> applySyncChange(TransactionsCompanion remote) async {
     final uuid = remote.uuid.value;
 

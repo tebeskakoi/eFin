@@ -57,7 +57,8 @@ class SyncService extends BaseRepository {
   bool _isSyncing = false;
   final List<StreamSubscription> _subs = [];
 
-  late final Map<String, Future<void> Function(Map<String, dynamic>)> _pullHandlers = {
+  late final Map<String, Future<void> Function(Map<String, dynamic>)>
+  _pullHandlers = {
     'accounts': (d) async => _accountDao.applySyncChange(
       AccountFirestore.fromFirestore(d).toCompanion(false),
     ),
@@ -85,7 +86,9 @@ class SyncService extends BaseRepository {
     final ws = wsResult.valueOrNull!;
 
     final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.isFailure) {
+      return Failure(onlineUserResult.errorOrNull!);
+    }
     final user = onlineUserResult.valueOrNull;
     if (user == null) return const Success(null);
 
@@ -107,7 +110,9 @@ class SyncService extends BaseRepository {
 
   Future<Result<AppError?>> syncNow() async {
     final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.isFailure) {
+      return Failure(onlineUserResult.errorOrNull!);
+    }
     if (onlineUserResult.valueOrNull == null) return const Success(null);
 
     final pendingResult = await safeRead(
@@ -129,13 +134,17 @@ class SyncService extends BaseRepository {
   }
 
   Future<Result<AppError?>> downloadAllData(String userFirebaseUid) async {
-    final userDataResult = await safeRead(() => _cloudDao.getUser(userFirebaseUid));
+    final userDataResult = await safeRead(
+      () => _cloudDao.getUser(userFirebaseUid),
+    );
     if (userDataResult.isFailure) return Failure(userDataResult.errorOrNull!);
     final userData = userDataResult.valueOrNull;
     if (userData == null) return Failure(UserNotFound());
     final user = UserFirestore.fromFirestore(userData);
 
-    final wsDataResult = await safeRead(() => _cloudDao.getWorkspacesByOwnerUuid(user.uuid));
+    final wsDataResult = await safeRead(
+      () => _cloudDao.getWorkspacesByOwnerUuid(user.uuid),
+    );
     if (wsDataResult.isFailure) return Failure(wsDataResult.errorOrNull!);
     final wsData = wsDataResult.valueOrNull!;
     if (wsData.isEmpty) return Failure(WorkspacesNotFound());
@@ -164,7 +173,9 @@ class SyncService extends BaseRepository {
 
   Future<Result<AppError?>> pullChanges() async {
     final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.isFailure) {
+      return Failure(onlineUserResult.errorOrNull!);
+    }
     if (onlineUserResult.valueOrNull == null) return const Success(null);
     final user = onlineUserResult.valueOrNull!;
     final uid = user.firebaseUid!;
@@ -184,7 +195,10 @@ class SyncService extends BaseRepository {
       final remoteWs = await _cloudDao.getWorkspace(ws.uuid);
       if (remoteWs != null) {
         await _workspaceDao.applySyncChange(
-          WorkspaceFirestore.fromFirestore(remoteWs, user.uuid).toCompanion(true),
+          WorkspaceFirestore.fromFirestore(
+            remoteWs,
+            user.uuid,
+          ).toCompanion(true),
         );
       }
 
@@ -223,7 +237,7 @@ class SyncService extends BaseRepository {
     final ws = (await requireWorkspace()).valueOrNull;
     final user = (await _getActiveOnlineUser()).valueOrNull;
     if (ws == null || user == null) return;
-  
+
     final uid = user.firebaseUid!;
 
     _subs.add(
@@ -246,13 +260,13 @@ class SyncService extends BaseRepository {
 
     for (final entry in _pullHandlers.entries) {
       _subs.add(
-        _cloudDao.watch(workspaceUuid: ws.uuid, collection: entry.key).listen(
-          (docs) async {
-            for (final d in docs) {
-              await entry.value(d);
-            }
-          },
-        ),
+        _cloudDao.watch(workspaceUuid: ws.uuid, collection: entry.key).listen((
+          docs,
+        ) async {
+          for (final d in docs) {
+            await entry.value(d);
+          }
+        }),
       );
     }
   }
@@ -263,7 +277,9 @@ class SyncService extends BaseRepository {
     final ws = wsResult.valueOrNull!;
 
     final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) return Failure(onlineUserResult.errorOrNull!);
+    if (onlineUserResult.isFailure) {
+      return Failure(onlineUserResult.errorOrNull!);
+    }
     final user = onlineUserResult.valueOrNull;
     if (user == null) return const Success(null);
     final uid = user.firebaseUid!;
@@ -298,7 +314,9 @@ class SyncService extends BaseRepository {
 
       const batchSize = 400;
       for (var i = 0; i < operations.length; i += batchSize) {
-        final end = (i + batchSize < operations.length) ? i + batchSize : operations.length;
+        final end = (i + batchSize < operations.length)
+            ? i + batchSize
+            : operations.length;
         final chunk = operations.sublist(i, end);
         await _cloudDao.writeBatch(chunk);
       }

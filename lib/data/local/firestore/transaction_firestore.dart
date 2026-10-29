@@ -49,7 +49,9 @@ extension TransactionFirestore on Transaction {
       'media_uuid': tx.mediaUuid,
       'refund_of_uuid': tx.refundOfUuid,
       'is_excluded_from_stats': tx.isExcludedFromStats,
-      'deleted_at': tx.deletedAt != null ? Timestamp.fromDate(tx.deletedAt!) : null,
+      'deleted_at': tx.deletedAt != null
+          ? Timestamp.fromDate(tx.deletedAt!)
+          : null,
       'created_at': Timestamp.fromDate(tx.createdAt),
       'updated_at': Timestamp.fromDate(tx.updatedAt),
     };

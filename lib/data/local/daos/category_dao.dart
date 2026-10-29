@@ -38,7 +38,6 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
           ))
           .getSingleOrNull();
 
-
   Future<void> applySyncChange(CategoriesCompanion remote) async {
     final uuid = remote.uuid.value;
 

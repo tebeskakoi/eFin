@@ -22,7 +22,9 @@ extension TransactionFundFirestore on TransactionFund {
       'transaction_uuid': tf.transactionUuid,
       'fund_uuid': tf.fundUuid,
       'amount': tf.amount,
-      'deleted_at': tf.deletedAt != null ? Timestamp.fromDate(tf.deletedAt!) : null,
+      'deleted_at': tf.deletedAt != null
+          ? Timestamp.fromDate(tf.deletedAt!)
+          : null,
       'created_at': Timestamp.fromDate(tf.createdAt),
       'updated_at': Timestamp.fromDate(tf.updatedAt),
     };

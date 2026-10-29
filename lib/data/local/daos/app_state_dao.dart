@@ -51,8 +51,8 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
   Future<String?> getCurrentSessionUuid() async =>
       (await select(appState).getSingleOrNull())?.currentSessionUuid;
 
-  Future<void> setCurrentSessionUuid(String? sessionUuid) => into(appState)
-      .insertOnConflictUpdate(
+  Future<void> setCurrentSessionUuid(String? sessionUuid) =>
+      into(appState).insertOnConflictUpdate(
         AppStateCompanion.insert(
           id: const Value(1),
           currentSessionUuid: Value(sessionUuid),

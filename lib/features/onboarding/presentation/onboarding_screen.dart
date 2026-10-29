@@ -30,7 +30,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     try {
       final result = await ref
           .read(authRepositoryProvider)
-          .continueOffline(initialFunds: FundSeeds.all(AppLocalizations.of(context)));
+          .continueOffline(
+            initialFunds: FundSeeds.all(AppLocalizations.of(context)),
+          );
       if (!mounted) return;
       if (result.isSuccess) context.go(AppRoute.home.path);
     } finally {
@@ -67,7 +69,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     alignment: Alignment.centerRight,
                     child: AppChip(
                       l10n.onboardingAuthSkipButton,
-                      onSelected: _isPending ? (_) {} : (_) => _onContinueOffline(),
+                      onSelected: _isPending
+                          ? (_) {}
+                          : (_) => _onContinueOffline(),
                     ),
                   ),
                 ],

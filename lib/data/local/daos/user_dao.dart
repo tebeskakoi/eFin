@@ -17,15 +17,13 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
     users,
   )..where((f) => f.firebaseUid.equals(uid))).getSingleOrNull();
 
-  Future<User?> getByEmptyFirebaseUid() => (select(
-    users,
-  )..where((f) => f.firebaseUid.isNull())).getSingleOrNull();
+  Future<User?> getByEmptyFirebaseUid() =>
+      (select(users)..where((f) => f.firebaseUid.isNull())).getSingleOrNull();
 
   Future<List<User>> getAll() => select(users).get();
 
   Future<void> deleteByUuid(String uuid) =>
       (delete(users)..where((u) => u.uuid.equals(uuid))).go();
-
 
   Future<void> applySyncChange(UsersCompanion remote) async {
     final local = await getByFirebaseUid(remote.firebaseUid.value ?? '');

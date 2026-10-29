@@ -66,7 +66,6 @@ class FundDao extends DatabaseAccessor<AppDatabase> with _$FundDaoMixin {
     return count == uuids.toSet().length;
   }
 
-
   Future<void> applySyncChange(FundsCompanion remote) async {
     final uuid = remote.uuid.value;
 

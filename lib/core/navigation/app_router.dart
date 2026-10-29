@@ -26,11 +26,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshListenable,
 
     redirect: (context, state) {
-      final isGoingToOnboarding = state.matchedLocation == AppRoute.onboarding.path;
+      final isGoingToOnboarding =
+          state.matchedLocation == AppRoute.onboarding.path;
       final isGoingToSplash = state.matchedLocation == AppRoute.splash.path;
 
       final activeUserAsync = ref.read(activeUserProvider);
-      if (activeUserAsync.isLoading) return isGoingToSplash ? null : AppRoute.splash.path;
+      if (activeUserAsync.isLoading) {
+        return isGoingToSplash ? null : AppRoute.splash.path;
+      }
 
       final user = activeUserAsync.value?.valueOrNull;
 

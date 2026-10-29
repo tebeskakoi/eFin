@@ -30,18 +30,28 @@ class SessionRepository extends BaseRepository {
 
   Stream<Result<SessionStatus>> watchCurrentSessionStatus() async* {
     final userResult = await safeRead(() => appStateDao.getActiveUser());
-    if (userResult.isFailure) {yield Failure(userResult.errorOrNull!); return;}
+    if (userResult.isFailure) {
+      yield Failure(userResult.errorOrNull!);
+      return;
+    }
     final user = userResult.valueOrNull;
     if (user == null || user.firebaseUid == null) return;
 
-    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
-    if (sessionUuidResult.isFailure) {yield Failure(sessionUuidResult.errorOrNull!); return;}
+    final sessionUuidResult = await safeRead(
+      () => appStateDao.getCurrentSessionUuid(),
+    );
+    if (sessionUuidResult.isFailure) {
+      yield Failure(sessionUuidResult.errorOrNull!);
+      return;
+    }
     final sessionUuid = sessionUuidResult.valueOrNull;
     if (sessionUuid == null) return;
 
     yield* _cloudDao.watchSession(user.firebaseUid!, sessionUuid).map((data) {
       if (data == null) return const Success(SessionStatus.revoked);
-      if (data['revoked_at'] != null) return const Success(SessionStatus.revoked);
+      if (data['revoked_at'] != null) {
+        return const Success(SessionStatus.revoked);
+      }
       if ((data['expires_at'] as Timestamp).toDate().isBefore(DateTime.now())) {
         return const Success(SessionStatus.revoked);
       }
@@ -56,9 +66,15 @@ class SessionRepository extends BaseRepository {
     if (user == null) return Failure(ActiveUserNotFound());
     if (user.firebaseUid == null) return Failure(ActiveUserOffline());
 
-    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
-    if (sessionUuidResult.isFailure) return Failure(sessionUuidResult.errorOrNull!);
-    if (sessionUuidResult.valueOrNull != null) return Failure(SessionAlreadyExists());
+    final sessionUuidResult = await safeRead(
+      () => appStateDao.getCurrentSessionUuid(),
+    );
+    if (sessionUuidResult.isFailure) {
+      return Failure(sessionUuidResult.errorOrNull!);
+    }
+    if (sessionUuidResult.valueOrNull != null) {
+      return Failure(SessionAlreadyExists());
+    }
 
     final now = DateTime.now();
     final deviceInfo = DeviceInfoPlugin();
@@ -90,10 +106,10 @@ class SessionRepository extends BaseRepository {
       'os_version': osVersion,
       'app_version': '${AppInfo.version}+${AppInfo.buildNumber}',
       'ip_address': await _tryGetIp(),
-      'user_agent': [deviceName, osVersion]
-          .whereType<String>()
-          .where((s) => s.isNotEmpty)
-          .join(' '),
+      'user_agent': [
+        deviceName,
+        osVersion,
+      ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
       'push_token': await _tryGetPushToken(),
       'language': rawLocal.isEmpty || rawLocal == 'und'
           ? 'ru'
@@ -116,8 +132,12 @@ class SessionRepository extends BaseRepository {
     if (user == null) return Failure(ActiveUserNotFound());
     if (user.firebaseUid == null) return Failure(ActiveUserOffline());
 
-    final sessionUuidResult = await safeRead(() => appStateDao.getCurrentSessionUuid());
-    if (sessionUuidResult.isFailure) return Failure(sessionUuidResult.errorOrNull!);
+    final sessionUuidResult = await safeRead(
+      () => appStateDao.getCurrentSessionUuid(),
+    );
+    if (sessionUuidResult.isFailure) {
+      return Failure(sessionUuidResult.errorOrNull!);
+    }
     final sessionUuid = sessionUuidResult.valueOrNull;
     if (sessionUuid == null) return Failure(CurrentSessionNotFound());
 
@@ -140,10 +160,10 @@ class SessionRepository extends BaseRepository {
     await _cloudDao.setSession(user.firebaseUid!, sessionUuid, {
       'os_version': osVersion,
       'app_version': '${AppInfo.version}+${AppInfo.buildNumber}',
-      'user_agent': [deviceName, osVersion]
-          .whereType<String>()
-          .where((s) => s.isNotEmpty)
-          .join(' '),
+      'user_agent': [
+        deviceName,
+        osVersion,
+      ].whereType<String>().where((s) => s.isNotEmpty).join(' '),
       'push_token': await _tryGetPushToken(),
       'last_active_at': Timestamp.fromDate(now),
       'expires_at': Timestamp.fromDate(now.add(const Duration(days: 30))),
@@ -154,7 +174,9 @@ class SessionRepository extends BaseRepository {
 
   Future<String?> _tryGetIp() async {
     try {
-      return await NetworkInfo.getPublicIp().timeout(const Duration(seconds: 5));
+      return await NetworkInfo.getPublicIp().timeout(
+        const Duration(seconds: 5),
+      );
     } catch (e) {
       debugPrint('getPublicIp failed: $e');
       return null;

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fintuck/core/network/connectivity_service.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
@@ -48,7 +49,9 @@ class StartupCoordinator {
       if (fatal.contains(e.code)) {
         try {
           final r = await _authRepo.signOut();
-          if (r.isFailure) debugPrint('startup signOut failed: ${r.errorOrNull}');
+          if (r.isFailure) {
+            debugPrint('startup signOut failed: ${r.errorOrNull}');
+          }
         } catch (err, st) {
           debugPrint('startup signOut threw: $err\n$st');
         }

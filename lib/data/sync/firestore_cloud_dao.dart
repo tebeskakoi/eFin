@@ -86,16 +86,21 @@ class FirestoreCloudDao implements CloudDao {
 
   @override
   Future<Map<String, dynamic>?> getWorkspace(String workspaceUuid) async {
-    final doc = await _firestore.collection('workspaces').doc(workspaceUuid).get();
+    final doc = await _firestore
+        .collection('workspaces')
+        .doc(workspaceUuid)
+        .get();
     return doc.exists ? doc.data() : null;
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getWorkspacesByOwnerUuid(String userUuid) async {
-    final snapshot = await _firestore.collection('workspaces').where(
-      'owner_uuid',
-      isEqualTo: userUuid,
-    ).get();
+  Future<List<Map<String, dynamic>>> getWorkspacesByOwnerUuid(
+    String userUuid,
+  ) async {
+    final snapshot = await _firestore
+        .collection('workspaces')
+        .where('owner_uuid', isEqualTo: userUuid)
+        .get();
     return snapshot.docs.map((doc) => doc.data()).toList();
   }
 
@@ -161,19 +166,16 @@ class FirestoreCloudDao implements CloudDao {
   @override
   Future<void> revokeSession(String userFirebaseUid, String sessionUuid) async {
     await _firestore
-      .collection('users')
-      .doc(userFirebaseUid)
-      .collection('sessions')
-      .doc(sessionUuid)
-      .update({'revoked_at': FieldValue.serverTimestamp()});
+        .collection('users')
+        .doc(userFirebaseUid)
+        .collection('sessions')
+        .doc(sessionUuid)
+        .update({'revoked_at': FieldValue.serverTimestamp()});
   }
 
   @override
   Future<bool> hasCloudData(String userFirebaseUid) async {
-    final doc = await _firestore
-        .collection('users')
-        .doc(userFirebaseUid)
-        .get();
+    final doc = await _firestore.collection('users').doc(userFirebaseUid).get();
     return doc.exists && doc.data()?['uuid'] != null;
   }
 
@@ -184,7 +186,12 @@ class FirestoreCloudDao implements CloudDao {
 
     if (entityType == 'users') return _createPath(userUid);
     if (entityType == 'workspaces') return _createPath(userUid, wsUuid);
-    return _createPath(userUid, wsUuid, entityType, op.entityUuid ?? row['uuid']);
+    return _createPath(
+      userUid,
+      wsUuid,
+      entityType,
+      op.entityUuid ?? row['uuid'],
+    );
   }
 
   String _createPath(
@@ -193,10 +200,10 @@ class FirestoreCloudDao implements CloudDao {
     String? entityType,
     String? entityUuid,
   ]) {
-    String path = wsUuid == null
-        ? 'users/$userUid'
-        : 'workspaces/$wsUuid';
-    if (entityType != null && entityUuid != null) path += '/$entityType/$entityUuid';
+    String path = wsUuid == null ? 'users/$userUid' : 'workspaces/$wsUuid';
+    if (entityType != null && entityUuid != null) {
+      path += '/$entityType/$entityUuid';
+    }
     return path;
   }
 

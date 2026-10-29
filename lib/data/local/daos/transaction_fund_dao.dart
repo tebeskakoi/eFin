@@ -13,9 +13,10 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
     transactionFunds,
   )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
-  Future<List<TransactionFund>> getByWorkspaceUuid(String workspaceUuid) => (select(
-    transactionFunds,
-  )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
+  Future<List<TransactionFund>> getByWorkspaceUuid(String workspaceUuid) =>
+      (select(
+        transactionFunds,
+      )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
 
   Stream<List<TransactionFund>> watchByFundUuids(List<String> fundUuids) =>
       (select(transactionFunds)..where(
@@ -38,7 +39,6 @@ class TransactionFundDao extends DatabaseAccessor<AppDatabase>
         ))
         .get();
   }
-
 
   Future<void> applySyncChange(TransactionFundsCompanion remote) async {
     final uuid = remote.uuid.value;
