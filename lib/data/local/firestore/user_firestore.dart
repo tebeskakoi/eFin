@@ -32,9 +32,9 @@ extension UserFirestore on User {
       'date_format': u.dateFormat,
       'time_format': u.timeFormat.name,
       'first_day_of_week': u.firstDayOfWeek.name,
-      'deleted_at': u.deletedAt?.toIso8601String(),
-      'created_at': u.createdAt.toIso8601String(),
-      'updated_at': u.updatedAt.toIso8601String(),
+      'deleted_at': u.deletedAt != null ? Timestamp.fromDate(u.deletedAt!) : null,
+      'created_at': Timestamp.fromDate(u.createdAt),
+      'updated_at': Timestamp.fromDate(u.updatedAt),
     };
   }
 }

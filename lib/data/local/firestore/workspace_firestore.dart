@@ -32,10 +32,10 @@ extension WorkspaceFirestore on Workspace {
       'icon_code': w.iconCode,
       'currency_code': w.currencyCode,
       'allow_members': w.allowMembers,
-      'deleted_at': w.deletedAt?.toIso8601String(),
-      'archived_at': w.archivedAt?.toIso8601String(),
-      'created_at': w.createdAt.toIso8601String(),
-      'updated_at': w.updatedAt.toIso8601String(),
+      'deleted_at': w.deletedAt != null ? Timestamp.fromDate(w.deletedAt!) : null,
+      'archived_at': w.archivedAt != null ? Timestamp.fromDate(w.archivedAt!) : null,
+      'created_at': Timestamp.fromDate(w.createdAt),
+      'updated_at': Timestamp.fromDate(w.updatedAt),
     };
   }
 }

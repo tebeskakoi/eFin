@@ -35,9 +35,9 @@ extension AccountFirestore on Account {
       'last_4_digits': acc.last4Digits,
       'debt_uuid': acc.debtUuid,
       'cashback_limit': acc.cashbackLimit,
-      'archived_at': acc.archivedAt?.toIso8601String(),
-      'created_at': acc.createdAt.toIso8601String(),
-      'updated_at': acc.updatedAt.toIso8601String(),
+      'archived_at': acc.archivedAt != null ? Timestamp.fromDate(acc.archivedAt!) : null,
+      'created_at': Timestamp.fromDate(acc.createdAt),
+      'updated_at': Timestamp.fromDate(acc.updatedAt),
     };
   }
 }

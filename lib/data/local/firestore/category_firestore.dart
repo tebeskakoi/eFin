@@ -19,8 +19,8 @@ extension CategoryFirestore on Category {
       'workspace_uuid': c.workspaceUuid,
       'name': c.name,
       'icon_code': c.iconCode,
-      'created_at': c.createdAt.toIso8601String(),
-      'updated_at': c.updatedAt.toIso8601String(),
+      'created_at': Timestamp.fromDate(c.createdAt),
+      'updated_at': Timestamp.fromDate(c.updatedAt),
     };
   }
 }
