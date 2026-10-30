@@ -94,11 +94,19 @@ class _CreateTransactionSheetState
     final type = _type;
     final amount = _amountController.text.toScaledInt() ?? 0;
     final counterparty = _counterpartyController.text;
-    final divisionByFunds = _selectedFund != null
-        ? {_selectedFund!.uuid: FundConstants.totalPercent}
-        : _distributionFunds;
     final category = _categoryController.text;
     final txDateTime = _date;
+
+    Map<String, int> divisionByFunds;
+    if (_selectedFund != null) {
+      divisionByFunds = {_selectedFund!.uuid: FundConstants.totalPercent};
+    } else if (_distributionFunds.isNotEmpty) {
+      divisionByFunds = _distributionFunds;
+    } else {
+      divisionByFunds = {
+        for (final fund in _existingFunds) fund.uuid: fund.distributionPercent,
+      };
+    }
 
     final repo = ref.read(transactionRepositoryProvider);
     final result = await repo.create(
@@ -129,7 +137,9 @@ class _CreateTransactionSheetState
   bool get _canCreate {
     final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
     final hasDestination =
-        _selectedFund != null || _distributionFunds.isNotEmpty;
+        _selectedFund != null ||
+        _type == TransactionType.income ||
+        _distributionFunds.isNotEmpty;
     return hasAmount && hasDestination;
   }
 
