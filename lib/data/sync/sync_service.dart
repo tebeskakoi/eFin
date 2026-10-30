@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
@@ -23,6 +24,7 @@ import 'package:fintuck/data/local/firestore/user_firestore.dart';
 import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -120,11 +122,16 @@ class SyncService extends BaseRepository {
     );
     if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
     final pending = pendingResult.valueOrNull!;
-
     if (pending.isEmpty) return const Success(null);
 
-    final writeResult = await safeWrite(() => _cloudDao.writeBatch(pending));
-    if (writeResult.isFailure) return writeResult;
+    try {
+      await _cloudDao.writeBatch(pending);
+    } on FirebaseException catch (_) {
+      return Failure(DatabaseError());
+    } catch (e, st) {
+      debugPrint('syncNow err: $e\n$st');
+      return Failure(DatabaseError());
+    }
 
     await _pendingOperationDao.deleteByUuids(
       pending.map((op) => op.uuid).toList(),
