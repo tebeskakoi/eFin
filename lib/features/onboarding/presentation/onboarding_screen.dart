@@ -100,7 +100,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   top: Radius.circular(AppRadii.lg),
                 ),
               ),
-              child: const AuthSheetContent(),
+              child: AuthSheetContent(
+                onSignInSuccess: () => context.go(AppRoute.home.path),
+              ),
             ),
           ],
         ),

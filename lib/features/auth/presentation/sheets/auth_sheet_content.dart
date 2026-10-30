@@ -6,7 +6,8 @@ import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class AuthSheetContent extends StatelessWidget {
-  const AuthSheetContent({super.key});
+  const AuthSheetContent({super.key, this.onSignInSuccess});
+  final VoidCallback? onSignInSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class AuthSheetContent extends StatelessWidget {
           overflow: TextOverflow.fade,
         ),
         const SizedBox(height: AppSpacing.s24),
-        const SignInButton(),
+        SignInButton(onSuccess: onSignInSuccess),
       ],
     );
   }

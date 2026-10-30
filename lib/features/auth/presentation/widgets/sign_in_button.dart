@@ -1,4 +1,3 @@
-import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_icons.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
@@ -11,10 +10,10 @@ import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:go_router/go_router.dart';
 
 class SignInButton extends ConsumerStatefulWidget {
-  const SignInButton({super.key});
+  const SignInButton({super.key, this.onSuccess});
+  final VoidCallback? onSuccess;
 
   @override
   ConsumerState<SignInButton> createState() => _SignInButtonState();
@@ -29,10 +28,12 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
     final authRepo = ref.read(authRepositoryProvider);
     final l10n = AppLocalizations.of(context);
 
-    await authRepo.signInWithGoogle(initialFunds: FundSeeds.all(l10n));
+    final result = await authRepo.signInWithGoogle(
+      initialFunds: FundSeeds.all(l10n),
+    );
 
     if (!mounted) return;
-    context.go(AppRoute.home.path);
+    if (result.isSuccess) widget.onSuccess?.call();
     setState(() => _loading = false);
   }
 

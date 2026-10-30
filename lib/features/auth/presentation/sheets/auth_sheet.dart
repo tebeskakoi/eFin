@@ -7,6 +7,10 @@ class AuthSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ModalFormSheet(child: AuthSheetContent());
+    return ModalFormSheet(
+      child: AuthSheetContent(
+        onSignInSuccess: () => Navigator.of(context, rootNavigator: true).pop(),
+      ),
+    );
   }
 }
