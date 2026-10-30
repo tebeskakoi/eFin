@@ -16,6 +16,9 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
     return result?.$2.activeWorkspaceUuid?.prefetchedData?.firstOrNull;
   }
 
+  Stream<String?> watchActiveWorkspaceUuid() =>
+      select(appState).watchSingleOrNull().map((a) => a?.activeWorkspaceUuid);
+
   Future<void> setActiveWorkspaceUuid(String workspaceUuid) =>
       into(appState).insertOnConflictUpdate(
         AppStateCompanion.insert(
