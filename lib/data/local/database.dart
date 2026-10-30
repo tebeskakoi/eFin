@@ -89,7 +89,7 @@ class AppDatabase extends _$AppDatabase {
         );
 
         await customStatement(
-          'ALTER TABLE transaction_funds ADD COLUMN workspace_uuid TEXT NOT NULL DEFAULT ""',
+          "ALTER TABLE transaction_funds ADD COLUMN workspace_uuid TEXT NOT NULL DEFAULT ''",
         );
         await customStatement('''
           UPDATE transaction_funds
@@ -97,7 +97,7 @@ class AppDatabase extends _$AppDatabase {
             SELECT t.workspace_uuid FROM transactions t
             WHERE t.uuid = transaction_funds.transaction_uuid
           )
-          WHERE workspace_uuid = ""
+          WHERE workspace_uuid = ''
         ''');
       }
     },
