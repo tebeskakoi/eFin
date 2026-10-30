@@ -125,6 +125,42 @@ class FundRepository extends BaseRepository {
         : const Success(null);
   }
 
+  Future<Result<List<EnrichedFund>>> getAll({
+    List<FundField> fields = const [],
+  }) async {
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
+
+    final fundsResult = await safeRead(
+      () => _fundDao.getByWorkspaceUuid(ws.uuid),
+    );
+    if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
+    final funds = fundsResult.valueOrNull!;
+
+    final enriched = funds.map(EnrichedFund.new).toList();
+
+    if (!fields.any((f) => f == FundField.balance)) return Success(enriched);
+    if (funds.isEmpty) return Success(enriched);
+
+    final tfsResult = await safeRead(
+      () =>
+          _transactionFundDao.getByFundUuids(funds.map((f) => f.uuid).toList()),
+    );
+    if (tfsResult.isFailure) return Failure(tfsResult.errorOrNull!);
+
+    final balanceByFund = <String, int>{};
+    for (final tf in tfsResult.valueOrNull!) {
+      balanceByFund[tf.fundUuid] =
+          (balanceByFund[tf.fundUuid] ?? 0) + tf.amount;
+    }
+    for (final fund in enriched) {
+      fund.balance = balanceByFund[fund.uuid] ?? 0;
+    }
+
+    return Success(enriched);
+  }
+
   Stream<Result<List<EnrichedFund>>> watchAll({
     List<FundField> fields = const [],
   }) async* {
