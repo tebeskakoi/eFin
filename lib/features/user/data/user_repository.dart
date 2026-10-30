@@ -52,7 +52,9 @@ class UserRepository extends BaseRepository {
   }
 
   Stream<Result<User>> watchActive() async* {
-    yield* appStateDao.watchActiveUser().asyncMap((u) => Success(u!));
+    yield* appStateDao.watchActiveUser().asyncMap(
+      (u) => u == null ? Failure(ActiveUserNotFound()) : Success(u),
+    );
   }
 
   Future<Result<bool>> hasActiveUser() =>
