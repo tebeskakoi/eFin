@@ -68,7 +68,8 @@ class FundsGrid extends StatelessWidget {
     );
 
     return AppSpacing.s16 * 2 +
-        max(nameW + percentW + AppSpacing.s16, balanceW);
+        max(nameW + percentW + AppSpacing.s16, balanceW) +
+        8;
   }
 
   double _textWidth(String text, TextStyle style, TextScaler scaler) {

@@ -117,26 +117,39 @@ class SyncService extends BaseRepository {
     }
     if (onlineUserResult.valueOrNull == null) return const Success(null);
 
-    final pendingResult = await safeRead(
-      () => _pendingOperationDao.getPending(limit: _batchSize),
-    );
-    if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
-    final pending = pendingResult.valueOrNull!;
-    if (pending.isEmpty) return const Success(null);
+    int iterations = 0;
+    const maxIterations = 100;
 
-    try {
-      await _cloudDao.writeBatch(pending);
-    } on FirebaseException catch (_) {
-      return Failure(DatabaseError());
-    } catch (e, st) {
-      debugPrint('syncNow err: $e\n$st');
-      return Failure(DatabaseError());
+    while (iterations < maxIterations) {
+      iterations++;
+
+      final pendingResult = await safeRead(
+        () => _pendingOperationDao.getPending(limit: _batchSize),
+      );
+      if (pendingResult.isFailure) return Failure(pendingResult.errorOrNull!);
+      final pending = pendingResult.valueOrNull!;
+      if (pending.isEmpty) return const Success(null);
+
+      try {
+        await _cloudDao.writeBatch(pending);
+      } on FirebaseException catch (_) {
+        return Failure(DatabaseError());
+      } catch (e, st) {
+        debugPrint('syncNow err: $e\n$st');
+        return Failure(DatabaseError());
+      }
+
+      final deleteResult = await safeWrite(
+        () => _pendingOperationDao.deleteByUuids(
+          pending.map((op) => op.uuid).toList(),
+        ),
+      );
+      if (deleteResult.isFailure) return deleteResult;
     }
 
-    await _pendingOperationDao.deleteByUuids(
-      pending.map((op) => op.uuid).toList(),
+    debugPrint(
+      'syncNow: maxIterations reached ($maxIterations), queue may not be empty',
     );
-
     return const Success(null);
   }
 
