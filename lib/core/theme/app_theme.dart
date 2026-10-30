@@ -42,6 +42,14 @@ class AppTheme {
       showDragHandle: false,
     ),
 
+    dialogTheme: const DialogThemeData(
+      backgroundColor: AppColors.white,
+      elevation: AppSizes.elevationDefault,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: AppRadii.lgAll),
+      insetPadding: EdgeInsets.all(AppSpacing.s32),
+    ),
+
     inputDecorationTheme: InputDecorationThemeData(
       hintStyle: AppTypography.textBody.copyWith(
         color: AppColors.nerolacRockslide,
