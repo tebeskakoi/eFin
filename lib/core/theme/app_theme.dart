@@ -47,6 +47,7 @@ class AppTheme {
       elevation: AppSizes.elevationDefault,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: AppRadii.lgAll),
+      barrierColor: AppColors.black50,
       insetPadding: EdgeInsets.all(AppSpacing.s32),
     ),
 
