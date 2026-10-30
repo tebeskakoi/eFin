@@ -31,6 +31,13 @@ class AppTypography {
     fontWeight: FontWeight.w600,
     fontFeatures: _textFeatures,
   );
+ 
+  static const TextStyle textH4 = TextStyle(
+    fontSize: 18,
+    height: 26 / 18,
+    fontWeight: FontWeight.w600,
+    fontFeatures: _textFeatures,
+  );
 
   static const TextStyle textBodyLarge = TextStyle(
     fontSize: 18,
