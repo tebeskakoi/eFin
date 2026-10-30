@@ -1,3 +1,4 @@
+import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_images.dart';
@@ -34,7 +35,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             initialFunds: FundSeeds.all(AppLocalizations.of(context)),
           );
       if (!mounted) return;
-      if (result.isSuccess) context.go(AppRoute.home.path);
+      if (result.isSuccess || result.errorOrNull is ActiveUserAlreadyExists) {
+        context.go(AppRoute.home.path);
+      }
     } finally {
       if (mounted) setState(() => _isPending = false);
     }

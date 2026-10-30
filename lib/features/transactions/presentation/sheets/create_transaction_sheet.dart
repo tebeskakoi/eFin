@@ -47,6 +47,7 @@ class _CreateTransactionSheetState
   Fund? _selectedFund;
   DateTime? _date;
   _Step _step = _Step.main;
+  bool _isSubmitting = false;
 
   List<EnrichedFund> _existingFunds = [];
   List<Category> _existingCategories = [];
@@ -91,6 +92,9 @@ class _CreateTransactionSheetState
   }
 
   Future<void> _onCreate() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
     final type = _type;
     final amount = _amountController.text.toScaledInt() ?? 0;
     final counterparty = _counterpartyController.text;
@@ -117,7 +121,10 @@ class _CreateTransactionSheetState
       category: category,
       date: txDateTime,
     );
-    if (result.isFailure) return debugPrint(result.errorOrNull.toString());
+    if (result.isFailure) {
+      setState(() => _isSubmitting = false);
+      return debugPrint(result.errorOrNull.toString());
+    }
 
     if (!mounted) return;
     Navigator.of(context).pop();
@@ -140,7 +147,7 @@ class _CreateTransactionSheetState
         _selectedFund != null ||
         _type == TransactionType.income ||
         _distributionFunds.isNotEmpty;
-    return hasAmount && hasDestination;
+    return hasAmount && hasDestination && !_isSubmitting;
   }
 
   @override
