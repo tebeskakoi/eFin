@@ -73,6 +73,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(appState, appState.activeUserUuid);
         await m.addColumn(appState, appState.currentSessionUuid);
         await m.addColumn(appState, appState.lastSyncAt);
+
         await m.alterTable(
           TableMigration(
             users,
@@ -86,6 +87,18 @@ class AppDatabase extends _$AppDatabase {
             columnTransformer: {workspaces.userUuid: workspaces.ownerUuid},
           ),
         );
+
+        await customStatement(
+          'ALTER TABLE transaction_funds ADD COLUMN workspace_uuid TEXT NOT NULL DEFAULT ""',
+        );
+        await customStatement('''
+          UPDATE transaction_funds
+          SET workspace_uuid = (
+            SELECT t.workspace_uuid FROM transactions t
+            WHERE t.uuid = transaction_funds.transaction_uuid
+          )
+          WHERE workspace_uuid = ""
+        ''');
       }
     },
     beforeOpen: (details) async {
