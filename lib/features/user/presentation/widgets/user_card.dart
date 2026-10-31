@@ -5,6 +5,7 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
+import 'package:fintuck/features/user/presentation/widgets/user_sync_status.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -13,16 +14,12 @@ class UserCard extends StatelessWidget {
   const UserCard(
     this.user, {
     super.key,
-    required this.iconStatus,
-    required this.status,
-    this.statusColor,
+    required this.pendingCount,
     this.onTap,
   });
 
   final User user;
-  final IconData iconStatus;
-  final String status;
-  final Color? statusColor;
+  final int pendingCount;
   final VoidCallback? onTap;
 
   @override
@@ -52,22 +49,9 @@ class UserCard extends StatelessWidget {
                     user.name ?? l10n.userNameDefault,
                     style: AppTypography.textBodyLargeBold,
                   ),
-                  Row(
-                    spacing: AppSpacing.s8,
-                    children: [
-                      Icon(
-                        iconStatus,
-                        size: AppSizes.xsIconSize,
-                        color: statusColor ?? colors.textSecondary,
-                      ),
-                      Expanded(
-                        child: AppText(
-                          status,
-                          style: AppTypography.textCaption,
-                          color: statusColor ?? colors.textSecondary,
-                        ),
-                      ),
-                    ],
+                  UserSyncStatus(
+                    user: user,
+                    pendingCount: pendingCount,
                   ),
                 ],
               ),
