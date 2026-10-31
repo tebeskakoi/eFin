@@ -44,6 +44,7 @@ class AppAlertDialog extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppText(
               title,

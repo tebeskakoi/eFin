@@ -4,6 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -41,18 +42,7 @@ class UserCard extends StatelessWidget {
         child: Row(
           spacing: AppSpacing.s16,
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.s8),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.person_rounded,
-                size: AppSizes.lIconSize,
-                color: colors.textInverse,
-              ),
-            ),
+            const UserAvatar(size: AppSizes.mUserAvatarSize),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
