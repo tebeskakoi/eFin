@@ -353,5 +353,29 @@
   "userProfileHeader": "Аккаунт",
   "@userProfileHeader": {
     "description": "Заголовок страницы аккаунт"
+  },
+  "userProfileSyncCardHeader": "Синхронизация",
+  "@userProfileSyncCardHeader": {
+    "description": "Заголовок карточки синхронизации в пользовательском профиле"
+  },
+  "userProfileSignOutButton": "Выйти из аккаунта",
+  "@userProfileSignOutButton": {
+    "description": "Текст кнопки выхода из аккаунта"
+  },
+  "userProfileSignOutAlertDialogTitle": "Точно хочешь выйти?",
+  "@userProfileSignOutAlertDialogTitle": {
+    "description": "Заголовок диалога подтверждения выхода из аккаунта"
+  },
+  "userProfileSignOutAlertDialogContent": "Я удалю данные с этого устройства, чтобы ими не мог воспользоваться кто-то другой. Но они в безопасности в облаке и вернутся при следующем входе.",
+  "@userProfileSignOutAlertDialogContent": {
+    "description": "Описание в диалоге подтверждения выхода из аккаунта. Объясняет, что данные удалятся только с устройства, а в облаке останутся"
+  },
+  "userProfileSignOutAlertDialogConfirm": "Выйти",
+  "@userProfileSignOutAlertDialogConfirm": {
+    "description": "Кнопка подтверждения выхода из аккаунта"
+  },
+  "userProfileSignOutAlertDialogCancel": "Отмена",
+  "@userProfileSignOutAlertDialogCancel": {
+    "description": "Кнопка отмены выхода из аккаунта"
   }
 }
