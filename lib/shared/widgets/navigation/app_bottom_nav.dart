@@ -12,19 +12,19 @@ import 'package:flutter/material.dart';
 
 class AppBottomNav extends StatelessWidget {
   static const _durationAnimatedPositioned = Duration(milliseconds: 200);
+
   const AppBottomNav({
     super.key,
     required this.currentTab,
     required this.onTabSelected,
   });
 
-  final NavTab currentTab;
+  final NavTab? currentTab;
   final ValueChanged<NavTab> onTabSelected;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppCustomColors>()!;
-    final l10n = AppLocalizations.of(context);
 
     return GlassContainer(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
@@ -36,27 +36,28 @@ class AppBottomNav extends StatelessWidget {
 
             return Stack(
               children: [
-                AnimatedPositioned(
-                  duration: _durationAnimatedPositioned,
-                  curve: Curves.easeOutCubic,
-                  left: NavTab.values.indexOf(currentTab) * itemWidth,
-                  top: 0,
-                  bottom: 0,
-                  width: itemWidth,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.tabActive,
-                      borderRadius: AppRadii.fullAll,
+                if (currentTab != null)
+                  AnimatedPositioned(
+                    duration: _durationAnimatedPositioned,
+                    curve: Curves.easeOutCubic,
+                    left: NavTab.values.indexOf(currentTab!) * itemWidth,
+                    top: 0,
+                    bottom: 0,
+                    width: itemWidth,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.tabActive,
+                        borderRadius: AppRadii.fullAll,
+                      ),
                     ),
                   ),
-                ),
                 Row(
                   children: [
                     for (final tab in NavTab.values)
                       Expanded(
                         child: _AppBottomItem(
                           icon: tab.icon,
-                          label: tab.label(l10n),
+                          label: tab.label(AppLocalizations.of(context)),
                           onTap: () => onTabSelected(tab),
                         ),
                       ),
