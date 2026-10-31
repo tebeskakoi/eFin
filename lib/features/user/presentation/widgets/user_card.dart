@@ -31,6 +31,7 @@ class UserCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      customBorder: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.s16),
         decoration: BoxDecoration(

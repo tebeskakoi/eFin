@@ -348,5 +348,10 @@
   "onboardingAuthDescription": "Войди в аккаунт, чтобы синхронизировать данные между устройствами",
   "@onboardingAuthDescription": {
     "description": "Описание в онбординге авторизации"
+  },
+
+  "userProfileHeader": "Аккаунт",
+  "@userProfileHeader": {
+    "description": "Заголовок страницы аккаунт"
   }
 }
