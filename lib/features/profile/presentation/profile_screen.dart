@@ -1,3 +1,4 @@
+import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
@@ -9,6 +10,7 @@ import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -58,6 +60,7 @@ class ProfileScreen extends ConsumerWidget {
                     iconStatus: userCardStatus.$1,
                     status: userCardStatus.$2,
                     statusColor: userCardStatus.$3,
+                    onTap: () => context.go(AppRoute.userProfile.path),
                   ),
                   if (user.firebaseUid == null)
                     AppButton(
