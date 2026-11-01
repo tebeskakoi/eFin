@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
@@ -39,17 +40,15 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: style.colors(colors).background,
+        backgroundColor: style.colors(context.colors).background,
       ),
       child: AppText(
         label,
         style: AppTypography.button,
-        color: style.colors(colors).foreground,
+        color: style.colors(context.colors).foreground,
       ),
     );
   }

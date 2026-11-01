@@ -1,5 +1,4 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_icons.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -37,12 +36,10 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return ElevatedButton(
       onPressed: _loading ? null : _onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: colors.surfaceAuthButton,
+        backgroundColor: context.colors.surfaceAuthButton,
         padding: const EdgeInsets.symmetric(
           vertical: AppSpacing.s16,
           horizontal: AppSpacing.s24,
@@ -63,7 +60,7 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
             _loading
                 ? context.l10n.authGoogleSignInLoading
                 : context.l10n.authGoogleSignInButton,
-            color: _loading ? colors.textPrimary : colors.textInverse,
+            color: _loading ? context.colors.textPrimary : context.colors.textInverse,
             style: AppTypography.button,
           ),
         ],

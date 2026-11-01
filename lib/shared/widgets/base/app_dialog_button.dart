@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
@@ -20,7 +20,6 @@ class AppDialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final isDestructive = type == AppDialogButtonType.destructive;
 
     return Expanded(
@@ -30,7 +29,7 @@ class AppDialogButton extends StatelessWidget {
           if (action != null) action!();
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: isDestructive ? colors.negative : colors.surfaceAction,
+          backgroundColor: isDestructive ? context.colors.negative : context.colors.surfaceAction,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s16,
             vertical: AppSpacing.s12,
@@ -39,7 +38,7 @@ class AppDialogButton extends StatelessWidget {
         child: AppText(
           label,
           style: AppTypography.buttonSmall,
-          color: isDestructive ? colors.textInverse : colors.textPrimary,
+          color: isDestructive ? context.colors.textInverse : context.colors.textPrimary,
         ),
       ),
     );

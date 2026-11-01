@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -9,7 +9,6 @@ class AppDragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return Container(
       width: AppSizes.sheetDragHandleWidth,
       height: AppSizes.sheetDragHandleHeight,
@@ -18,7 +17,7 @@ class AppDragHandle extends StatelessWidget {
         bottom: AppSpacing.s24,
       ),
       decoration: BoxDecoration(
-        color: colors.sheetDragHandle,
+        color: context.colors.sheetDragHandle,
         borderRadius: AppRadii.fullAll,
       ),
     );

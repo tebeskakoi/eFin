@@ -1,5 +1,4 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -21,8 +20,6 @@ class UserProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return UserDataBuilder(
       builder: (_, user, pendingCount) {
         return Column(
@@ -31,7 +28,7 @@ class UserProfileScreen extends ConsumerWidget {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: colors.surfaceDefault,
+                color: context.colors.surfaceDefault,
                 borderRadius: AppRadii.mdAll,
               ),
               padding: const EdgeInsets.all(AppSpacing.s16),
@@ -49,7 +46,7 @@ class UserProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.s8),
             Container(
               decoration: BoxDecoration(
-                color: colors.surfaceDefault,
+                color: context.colors.surfaceDefault,
                 borderRadius: AppRadii.mdAll,
               ),
               padding: const EdgeInsets.all(AppSpacing.s16),

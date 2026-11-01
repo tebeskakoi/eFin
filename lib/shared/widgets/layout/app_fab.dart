@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/shared/widgets/layout/glass_container.dart';
@@ -18,8 +18,6 @@ class AppFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -32,7 +30,7 @@ class AppFab extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               borderRadius: AppRadii.fullAll,
-              child: Icon(icon, color: colors.background),
+              child: Icon(icon, color: context.colors.background),
             ),
           ),
         ),

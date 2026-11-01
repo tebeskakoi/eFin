@@ -1,5 +1,4 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -19,11 +18,9 @@ class UserSyncStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     final IconData icon;
     final String text;
-    Color color = colors.textSecondary;
+    Color color = context.colors.textSecondary;
 
     if (user.firebaseUid == null) {
       icon = Icons.cloud_off_rounded;
@@ -34,7 +31,7 @@ class UserSyncStatus extends StatelessWidget {
     } else {
       icon = Icons.error_outline_rounded;
       text = context.l10n.userStatusNotSynced(pendingCount);
-      color = colors.negative;
+      color = context.colors.negative;
     }
 
     return Row(

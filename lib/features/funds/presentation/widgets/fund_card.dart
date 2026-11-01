@@ -1,5 +1,5 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -15,7 +15,6 @@ class FundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final balance = fund.balance ?? 0;
 
     return InkWell(
@@ -27,7 +26,7 @@ class FundCard extends StatelessWidget {
           horizontal: AppSpacing.s16,
         ),
         decoration: BoxDecoration(
-          color: colors.surfaceDefault,
+          color: context.colors.surfaceDefault,
           borderRadius: AppRadii.mdAll,
         ),
         child: Column(
@@ -42,14 +41,14 @@ class FundCard extends StatelessWidget {
                 AppText(
                   '${NumberFormatting.format(fund.distributionPercent)}%',
                   style: AppTypography.numberCaption,
-                  color: colors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ],
             ),
             AppText(
               '${NumberFormatting.format(balance)} ₽',
               style: AppTypography.numberLarge,
-              color: balance < 0 ? colors.negative : colors.textPrimary,
+              color: balance < 0 ? context.colors.negative : context.colors.textPrimary,
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:flutter/material.dart';
 
@@ -20,7 +20,6 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return SizedBox(
       width: AppSizes.iconButtonTapSize,
       height: AppSizes.iconButtonTapSize,
@@ -36,11 +35,11 @@ class AppIconButton extends StatelessWidget {
             icon: Icon(
               icon,
               size: 24,
-              color: foregroundColor ?? colors.textPrimary,
+              color: foregroundColor ?? context.colors.textPrimary,
             ),
             style: IconButton.styleFrom(
               backgroundColor: hasBackground
-                  ? backgroundColor ?? colors.surfaceAction
+                  ? backgroundColor ?? context.colors.surfaceAction
                   : Colors.transparent,
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -71,11 +71,9 @@ class _AppInputState extends State<AppInput> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     final errorBorder = OutlineInputBorder(
       borderSide: BorderSide(
-        color: colors.negative,
+        color: context.colors.negative,
         width: AppSizes.outlinedBorderWidth,
       ),
     );
@@ -94,7 +92,7 @@ class _AppInputState extends State<AppInput> {
           maxLines: widget.maxLines,
           maxLength: widget.maxLength,
           inputFormatters: widget.inputFormatters,
-          cursorColor: colors.primary,
+          cursorColor: context.colors.primary,
           textInputAction: widget.textInputAction,
           onChanged: (s) {
             widget.controller.clearError();

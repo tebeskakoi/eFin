@@ -35,7 +35,6 @@ class FundChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final selected = selectedFund;
     final isDistribution = distributionFunds.isNotEmpty;
     final showInfluence = amount != 0;
@@ -72,9 +71,9 @@ class FundChoice extends StatelessWidget {
                   onSelected: (_) => onChoice(fund),
                   selected: selected != null && selected.uuid == fund.uuid,
                   customColor: (fund.balance ?? 0) < 0
-                      ? colors.negative
-                      : colors.surfaceAction,
-                  labelColor: _chipLabelColor(fund, selected, colors),
+                      ? context.colors.negative
+                      : context.colors.surfaceAction,
+                  labelColor: _chipLabelColor(fund, selected, context.colors),
                 ),
             ],
           ),

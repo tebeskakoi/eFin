@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -14,7 +14,6 @@ class AppErrorText extends StatelessWidget {
   Widget build(BuildContext context) {
     if (text == null) return const SizedBox.shrink();
 
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s8,
@@ -22,13 +21,13 @@ class AppErrorText extends StatelessWidget {
         Icon(
           Icons.error_outline,
           size: AppSizes.sIconSize,
-          color: colors.negative,
+          color: context.colors.negative,
         ),
         Expanded(
           child: AppText(
             text!,
             style: AppTypography.textBodySmall,
-            color: colors.negative,
+            color: context.colors.negative,
             overflow: TextOverflow.clip,
           ),
         ),

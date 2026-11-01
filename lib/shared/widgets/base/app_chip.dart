@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +21,6 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return ChoiceChip(
       label: AppText(
         label,
@@ -33,8 +32,8 @@ class AppChip extends StatelessWidget {
       onSelected: onSelected,
       selected: selected,
       color: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return colors.primary;
-        return customColor ?? colors.surfaceAction;
+        if (states.contains(WidgetState.selected)) return context.colors.primary;
+        return customColor ?? context.colors.surfaceAction;
       }),
     );
   }

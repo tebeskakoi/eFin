@@ -1,5 +1,4 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -24,15 +23,13 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return InkWell(
       onTap: onTap,
       customBorder: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.s16),
         decoration: BoxDecoration(
-          color: colors.surfaceDefault,
+          color: context.colors.surfaceDefault,
           borderRadius: AppRadii.mdAll,
         ),
         child: Row(

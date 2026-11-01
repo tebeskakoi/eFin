@@ -1,7 +1,6 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/extensions/nav_tab_extension.dart';
 import 'package:fintuck/core/navigation/nav_tab.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -24,8 +23,6 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return GlassContainer(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
       child: SizedBox(
@@ -46,7 +43,7 @@ class AppBottomNav extends StatelessWidget {
                     width: itemWidth,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.tabActive,
+                        color: context.colors.tabActive,
                         borderRadius: AppRadii.fullAll,
                       ),
                     ),
@@ -85,8 +82,6 @@ class _AppBottomItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return Semantics(
       button: true,
       label: label,
@@ -97,11 +92,11 @@ class _AppBottomItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: colors.textInverse, size: AppSizes.lIconSize),
+            Icon(icon, color: context.colors.textInverse, size: AppSizes.lIconSize),
             AppText(
               label,
               style: AppTypography.textMicro,
-              color: colors.textInverse,
+              color: context.colors.textInverse,
               maxLines: 1,
             ),
           ],

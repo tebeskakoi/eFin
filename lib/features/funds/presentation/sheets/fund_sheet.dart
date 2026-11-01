@@ -1,6 +1,5 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -30,8 +29,6 @@ class FundSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return ModalFormSheet(
       padding: null,
       showDragHandle: false,
@@ -42,7 +39,7 @@ class FundSheet extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: colors.primary,
+              color: context.colors.primary,
               borderRadius: AppRadii.lgAll,
             ),
             padding: const EdgeInsets.only(
@@ -62,7 +59,7 @@ class FundSheet extends StatelessWidget {
                     AppText(
                       '${NumberFormatting.format(fund.distributionPercent)}%',
                       style: AppTypography.numberSmall,
-                      color: colors.overlayBlack50,
+                      color: context.colors.overlayBlack50,
                     ),
                   ],
                 ),

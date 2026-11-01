@@ -1,7 +1,6 @@
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_images.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -45,10 +44,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
-
     return Scaffold(
-      backgroundColor: colors.primary,
+      backgroundColor: context.colors.primary,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -97,7 +94,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 horizontal: AppSpacing.s16,
               ),
               decoration: BoxDecoration(
-                color: colors.background,
+                color: context.colors.background,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppRadii.lg),
                 ),

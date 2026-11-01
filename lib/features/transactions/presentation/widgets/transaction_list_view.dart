@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/date_divider.dart';
@@ -66,7 +66,6 @@ class _SlidableTransactionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     if (onDelete == null) return TransactionRow(transaction);
 
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return Slidable(
       key: ValueKey(transaction.uuid),
       endActionPane: ActionPane(
@@ -79,8 +78,8 @@ class _SlidableTransactionRow extends StatelessWidget {
               child: AppIconButton(
                 icon: Icons.delete_rounded,
                 onTap: () => onDelete!(transaction),
-                backgroundColor: colors.negative,
-                foregroundColor: colors.textInverse,
+                backgroundColor: context.colors.negative,
+                foregroundColor: context.colors.textInverse,
               ),
             ),
           ),

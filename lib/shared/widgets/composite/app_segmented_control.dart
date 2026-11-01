@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -22,13 +22,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final keys = segments.keys.toList();
     final activeIndex = keys.indexOf(activeSegment);
     final count = keys.length;
 
     return Material(
-      color: colors.surfaceDefault,
+      color: context.colors.surfaceDefault,
       borderRadius: AppRadii.fullAll,
       child: LayoutBuilder(
         builder: (_, constraints) {
@@ -45,7 +44,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 width: segmentWidth,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: colors.surfaceAction,
+                    color: context.colors.surfaceAction,
                     borderRadius: AppRadii.fullAll,
                   ),
                 ),

@@ -1,7 +1,6 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
-import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -20,7 +19,6 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     final balanceAsync = ref.watch(totalBalanceProvider);
     final transactionsListAsync = ref.watch(transactionsListProvider);
 
@@ -36,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
               top: MediaQuery.paddingOf(context).top + AppSpacing.s32,
             ),
             decoration: BoxDecoration(
-              color: colors.primary,
+              color: context.colors.primary,
               borderRadius: const BorderRadius.vertical(
                 bottom: Radius.circular(AppRadii.lg),
               ),

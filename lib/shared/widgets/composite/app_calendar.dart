@@ -1,4 +1,4 @@
-import 'package:fintuck/core/theme/theme_extensions.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -38,10 +38,9 @@ class _AppCalendarState extends State<AppCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppCustomColors>()!;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceDefault,
+        color: context.colors.surfaceDefault,
         borderRadius: AppRadii.smAll,
       ),
       child: Padding(
@@ -90,12 +89,12 @@ class _AppCalendarState extends State<AppCalendar> {
             leftChevronIcon: Icon(
               Icons.west_rounded,
               size: AppSizes.mIconSize,
-              color: colors.textPrimary,
+              color: context.colors.textPrimary,
             ),
             rightChevronIcon: Icon(
               Icons.east_rounded,
               size: AppSizes.mIconSize,
-              color: colors.textPrimary,
+              color: context.colors.textPrimary,
             ),
             leftChevronPadding: EdgeInsets.zero,
             rightChevronPadding: EdgeInsets.zero,
@@ -109,12 +108,12 @@ class _AppCalendarState extends State<AppCalendar> {
             todayDecoration: const BoxDecoration(shape: BoxShape.circle),
             selectedTextStyle: AppTypography.textBodyBold,
             selectedDecoration: BoxDecoration(
-              color: colors.primary,
+              color: context.colors.primary,
               shape: BoxShape.circle,
             ),
             defaultTextStyle: AppTypography.textBody,
             disabledTextStyle: AppTypography.textBody.copyWith(
-              color: colors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
           daysOfWeekStyle: const DaysOfWeekStyle(
@@ -136,7 +135,7 @@ class _AppCalendarState extends State<AppCalendar> {
                 height: AppSizes.calendarCellSize,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colors.primary,
+                  color: context.colors.primary,
                   shape: BoxShape.circle,
                 ),
                 child: AppText('${day.day}', style: AppTypography.textBodyBold),
