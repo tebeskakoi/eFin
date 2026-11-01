@@ -45,9 +45,14 @@ class AuthRepository extends BaseRepository {
   fb.FirebaseAuth get _auth => fb.FirebaseAuth.instance;
   fb.User? get currentFirebaseUser => _auth.currentUser;
 
+  bool _isSigningIn = false;
+
   Future<Result<AppError?>> signInWithGoogle({
     required List<({String name, int percent})> initialFunds,
   }) async {
+    if (_isSigningIn) return const Success(null);
+    _isSigningIn = true;
+
     try {
       await GoogleSignIn.instance.initialize();
 
@@ -112,6 +117,8 @@ class AuthRepository extends BaseRepository {
     } catch (e, st) {
       debugPrint('signInWithGoogle failed: $e\n$st');
       return Failure(AuthError());
+    } finally {
+      _isSigningIn = false;
     }
   }
 
