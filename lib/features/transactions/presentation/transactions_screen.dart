@@ -1,4 +1,3 @@
-import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
@@ -22,12 +21,6 @@ class TransactionsScreen extends ConsumerWidget {
               transactions: transactions.valueOrNull ?? [],
               onDelete: (tx) => _deleteTransaction(ref, tx),
               showDateDividers: true,
-              padding: const EdgeInsets.only(
-                left: AppSpacing.s16,
-                right: AppSpacing.s16,
-                top: AppSpacing.s16,
-                bottom: AppSpacing.s192,
-              ),
             );
           },
           error: (error, stackTrace) => const SizedBox.shrink(),
