@@ -46,6 +46,7 @@ class AuthRepository extends BaseRepository {
   fb.User? get currentFirebaseUser => _auth.currentUser;
 
   bool _isSigningIn = false;
+  bool _isSigningOut = false;
 
   Future<Result<AppError?>> signInWithGoogle({
     required List<({String name, int percent})> initialFunds,
@@ -161,43 +162,50 @@ class AuthRepository extends BaseRepository {
   }
 
   Future<Result<AppError?>> signOut() async {
-    _sessionLifecycleNotifier.stop();
+    if (_isSigningOut) return const Success(null);
+    _isSigningOut = true;
 
-    final userResult = await safeRead(() => appStateDao.getActiveUser());
-    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
-    final user = userResult.valueOrNull;
-    if (user == null || user.firebaseUid == null) return const Success(null);
+    try {
+      _sessionLifecycleNotifier.stop();
 
-    final sessionUuidResult = await safeRead(
-      () => appStateDao.getCurrentSessionUuid(),
-    );
-    if (sessionUuidResult.isFailure) {
-      return Failure(sessionUuidResult.errorOrNull!);
-    }
-    final sessionUuid = sessionUuidResult.valueOrNull;
+      final userResult = await safeRead(() => appStateDao.getActiveUser());
+      if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+      final user = userResult.valueOrNull;
+      if (user == null || user.firebaseUid == null) return const Success(null);
 
-    if (sessionUuid != null) {
-      try {
-        await _cloudDao
-            .revokeSession(user.firebaseUid!, sessionUuid)
-            .timeout(const Duration(seconds: 5));
-      } catch (e, st) {
-        debugPrint('Session revoke failed, continuing local sign-out: $e\n$st');
+      final sessionUuidResult = await safeRead(
+        () => appStateDao.getCurrentSessionUuid(),
+      );
+      if (sessionUuidResult.isFailure) {
+        return Failure(sessionUuidResult.errorOrNull!);
       }
+      final sessionUuid = sessionUuidResult.valueOrNull;
+
+      if (sessionUuid != null) {
+        try {
+          await _cloudDao
+              .revokeSession(user.firebaseUid!, sessionUuid)
+              .timeout(const Duration(seconds: 5));
+        } catch (e, st) {
+          debugPrint('Session revoke failed, continuing local sign-out: $e\n$st');
+        }
+      }
+
+      final result = await safeWrite(() async {
+        await _userDao.deleteByUuid(user.uuid);
+        await appStateDao.setCurrentSessionUuid(null);
+        await appStateDao.setLastSyncAt(null);
+        await _pendingOperationDao.deleteAll();
+      });
+      if (result.isFailure) return result;
+
+      await _auth.signOut();
+      _syncService.dispose();
+
+      return const Success(null);
+    } finally {
+      _isSigningOut = false;
     }
-
-    final result = await safeWrite(() async {
-      await _userDao.deleteByUuid(user.uuid);
-      await appStateDao.setCurrentSessionUuid(null);
-      await appStateDao.setLastSyncAt(null);
-      await _pendingOperationDao.deleteAll();
-    });
-    if (result.isFailure) return result;
-
-    await _auth.signOut();
-    _syncService.dispose();
-
-    return const Success(null);
   }
 }
 
