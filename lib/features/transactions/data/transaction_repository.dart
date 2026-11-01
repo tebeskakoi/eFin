@@ -312,12 +312,12 @@ class TransactionRepository extends BaseRepository {
       return Failure(TransactionNotFound());
     }
 
+    final tfs = await _transactionFundDao.getByTransactionUuids([uuid]);
+
     final result = await safeWrite(
       () => _transactionDao.softDeleteByUuid(uuid),
     );
     if (result.isFailure) return result;
-
-    final tfs = await _transactionFundDao.getByTransactionUuids([uuid]);
 
     if (enqueue) await _enqueue('delete', uuid, tfs);
 
