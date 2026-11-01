@@ -54,7 +54,17 @@ class AppShell extends StatelessWidget {
         extendBody: true,
         extendBodyBehindAppBar: config.extendBodyBehindAppBar,
         appBar: AppBar(title: AppText(config.title, style: AppTypography.textH1)),
-        body: _navigationShell,
+        body: config.screenHandlesInsets
+            ? _navigationShell
+            : SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.s16,
+                  right: AppSpacing.s16,
+                  top: AppSpacing.s16,
+                  bottom: AppSpacing.s192,
+                ),
+                child: _navigationShell,
+              ),
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
           onTap: () => _showCreateTransactionSheet(context),

@@ -18,49 +18,41 @@ class FundsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final fundsListAsync = ref.watch(fundsListProvider);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.s16,
-        right: AppSpacing.s16,
-        top: AppSpacing.s16,
-        bottom: AppSpacing.s192,
-      ),
-      child: Column(
-        spacing: AppSpacing.s8,
-        children: [
-          AppSectionHeader(
-            title: l10n.fundsActiveListTitle,
-            actions: [
-              AppIconButton(
-                onTap: () =>
-                    _showSheet(context, (_) => const CreateFundSheet()),
-                icon: Icons.add_rounded,
-              ),
-            ],
-          ),
-          fundsListAsync.when(
-            data: (fundsResult) {
-              if (fundsResult.isFailure) {
-                debugPrint(fundsResult.errorOrNull.toString());
-                return Text(l10n.commonLoadError);
-              }
-              final sorted = [...fundsResult.valueOrNull!]
-                ..sort(
-                  (a, b) =>
-                      b.distributionPercent.compareTo(a.distributionPercent),
-                );
-
-              return FundsGrid(
-                sorted,
-                onTapCard: (fund) =>
-                    _showSheet(context, (_) => FundSheet(fund: fund)),
+    return Column(
+      spacing: AppSpacing.s8,
+      children: [
+        AppSectionHeader(
+          title: l10n.fundsActiveListTitle,
+          actions: [
+            AppIconButton(
+              onTap: () =>
+                  _showSheet(context, (_) => const CreateFundSheet()),
+              icon: Icons.add_rounded,
+            ),
+          ],
+        ),
+        fundsListAsync.when(
+          data: (fundsResult) {
+            if (fundsResult.isFailure) {
+              debugPrint(fundsResult.errorOrNull.toString());
+              return Text(l10n.commonLoadError);
+            }
+            final sorted = [...fundsResult.valueOrNull!]
+              ..sort(
+                (a, b) =>
+                    b.distributionPercent.compareTo(a.distributionPercent),
               );
-            },
-            error: (_, _) => Text(l10n.commonLoadError),
-            loading: () => const CircularProgressIndicator(),
-          ),
-        ],
-      ),
+
+            return FundsGrid(
+              sorted,
+              onTapCard: (fund) =>
+                  _showSheet(context, (_) => FundSheet(fund: fund)),
+            );
+          },
+          error: (_, _) => Text(l10n.commonLoadError),
+          loading: () => const CircularProgressIndicator(),
+        ),
+      ],
     );
   }
 
