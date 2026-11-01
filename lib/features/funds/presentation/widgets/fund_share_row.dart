@@ -29,7 +29,9 @@ class FundShareRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      color: isHighlighted ? context.colors.primary : context.colors.surfaceDefault,
+      color: isHighlighted
+          ? context.colors.primary
+          : context.colors.surfaceDefault,
       child: Row(
         spacing: AppSpacing.s16,
         children: [

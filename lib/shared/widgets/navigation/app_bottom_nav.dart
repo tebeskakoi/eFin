@@ -92,7 +92,11 @@ class _AppBottomItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: context.colors.textInverse, size: AppSizes.lIconSize),
+            Icon(
+              icon,
+              color: context.colors.textInverse,
+              size: AppSizes.lIconSize,
+            ),
             AppText(
               label,
               style: AppTypography.textMicro,

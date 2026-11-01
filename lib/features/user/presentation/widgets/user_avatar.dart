@@ -2,10 +2,7 @@ import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({
-    super.key,
-    required this.size,
-  });
+  const UserAvatar({super.key, required this.size});
 
   final double size;
 

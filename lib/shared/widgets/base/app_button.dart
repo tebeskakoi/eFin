@@ -10,9 +10,7 @@ enum AppButtonStyle {
 
   const AppButtonStyle();
 
-  ({Color background, Color foreground}) colors(
-    AppCustomColors c,
-  ) {
+  ({Color background, Color foreground}) colors(AppCustomColors c) {
     return switch (this) {
       AppButtonStyle.standart => (
         background: c.primary,
@@ -36,7 +34,7 @@ class AppButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final AppButtonStyle style; 
+  final AppButtonStyle style;
 
   @override
   Widget build(BuildContext context) {

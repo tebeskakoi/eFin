@@ -58,10 +58,7 @@ class AppAlertDialog extends StatelessWidget {
               overflow: TextOverflow.fade,
             ),
             const SizedBox(height: AppSpacing.s16),
-            Row(
-              spacing: AppSpacing.s8,
-              children: [firstButton, secondButton],
-            ),
+            Row(spacing: AppSpacing.s8, children: [firstButton, secondButton]),
           ],
         ),
       ),

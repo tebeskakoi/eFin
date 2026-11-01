@@ -187,7 +187,9 @@ class AuthRepository extends BaseRepository {
               .revokeSession(user.firebaseUid!, sessionUuid)
               .timeout(const Duration(seconds: 5));
         } catch (e, st) {
-          debugPrint('Session revoke failed, continuing local sign-out: $e\n$st');
+          debugPrint(
+            'Session revoke failed, continuing local sign-out: $e\n$st',
+          );
         }
       }
 

@@ -60,7 +60,9 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
             _loading
                 ? context.l10n.authGoogleSignInLoading
                 : context.l10n.authGoogleSignInButton,
-            color: _loading ? context.colors.textPrimary : context.colors.textInverse,
+            color: _loading
+                ? context.colors.textPrimary
+                : context.colors.textInverse,
             style: AppTypography.button,
           ),
         ],

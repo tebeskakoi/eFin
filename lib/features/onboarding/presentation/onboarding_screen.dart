@@ -30,9 +30,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     try {
       final result = await ref
           .read(authRepositoryProvider)
-          .continueOffline(
-            initialFunds: FundSeeds.all(context.l10n),
-          );
+          .continueOffline(initialFunds: FundSeeds.all(context.l10n));
       if (!mounted) return;
       if (result.isSuccess || result.errorOrNull is ActiveUserAlreadyExists) {
         context.go(AppRoute.home.path);

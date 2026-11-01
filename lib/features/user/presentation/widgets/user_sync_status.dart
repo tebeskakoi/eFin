@@ -39,11 +39,7 @@ class UserSyncStatus extends StatelessWidget {
       children: [
         Icon(icon, size: AppSizes.xsIconSize, color: color),
         Expanded(
-          child: AppText(
-            text,
-            style: AppTypography.textCaption,
-            color: color,
-          ),
+          child: AppText(text, style: AppTypography.textCaption, color: color),
         ),
       ],
     );

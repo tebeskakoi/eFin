@@ -52,7 +52,10 @@ class FundChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(context.l10n.fundChoiceLabel, style: AppTypography.textBodyLargeBold),
+        AppText(
+          context.l10n.fundChoiceLabel,
+          style: AppTypography.textBodyLargeBold,
+        ),
         const SizedBox(height: AppSpacing.s12),
         if (!isDistribution) ...[
           Wrap(

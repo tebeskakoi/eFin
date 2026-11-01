@@ -29,7 +29,9 @@ class AppDialogButton extends StatelessWidget {
           if (action != null) action!();
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: isDestructive ? context.colors.negative : context.colors.surfaceAction,
+          backgroundColor: isDestructive
+              ? context.colors.negative
+              : context.colors.surfaceAction,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s16,
             vertical: AppSpacing.s12,
@@ -38,7 +40,9 @@ class AppDialogButton extends StatelessWidget {
         child: AppText(
           label,
           style: AppTypography.buttonSmall,
-          color: isDestructive ? context.colors.textInverse : context.colors.textPrimary,
+          color: isDestructive
+              ? context.colors.textInverse
+              : context.colors.textPrimary,
         ),
       ),
     );

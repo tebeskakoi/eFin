@@ -17,7 +17,11 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell _navigationShell;
 
-  ShellConfig _getConfig(String location, NavTab defaultTab, AppLocalizations l10n) {
+  ShellConfig _getConfig(
+    String location,
+    NavTab defaultTab,
+    AppLocalizations l10n,
+  ) {
     if (location == AppRoute.home.path) {
       return ShellConfig(
         extendBodyBehindAppBar: true,
@@ -28,16 +32,10 @@ class AppShell extends StatelessWidget {
     }
 
     if (location == AppRoute.userProfile.path) {
-      return ShellConfig(
-        title: l10n.userProfileHeader,
-        activeTab: null,
-      );
+      return ShellConfig(title: l10n.userProfileHeader, activeTab: null);
     }
 
-    return ShellConfig(
-      title: defaultTab.label(l10n),
-      activeTab: defaultTab,
-    );
+    return ShellConfig(title: defaultTab.label(l10n), activeTab: defaultTab);
   }
 
   @override
@@ -53,7 +51,9 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         extendBody: true,
         extendBodyBehindAppBar: config.extendBodyBehindAppBar,
-        appBar: AppBar(title: AppText(config.title, style: AppTypography.textH1)),
+        appBar: AppBar(
+          title: AppText(config.title, style: AppTypography.textH1),
+        ),
         body: config.screenHandlesInsets
             ? _navigationShell
             : SingleChildScrollView(
@@ -67,7 +67,8 @@ class AppShell extends StatelessWidget {
               ),
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
-          onTap: () => context.showAppBottomSheet((_) => const CreateTransactionSheet()),
+          onTap: () =>
+              context.showAppBottomSheet((_) => const CreateTransactionSheet()),
           semanticLabel: context.l10n.transactionFabCreateSemantic,
         ),
         bottomNavigationBar: Padding(

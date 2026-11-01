@@ -32,7 +32,9 @@ class AppChip extends StatelessWidget {
       onSelected: onSelected,
       selected: selected,
       color: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return context.colors.primary;
+        if (states.contains(WidgetState.selected)) {
+          return context.colors.primary;
+        }
         return customColor ?? context.colors.surfaceAction;
       }),
     );

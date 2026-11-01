@@ -41,10 +41,7 @@ class UserCard extends StatelessWidget {
                     user.name ?? context.l10n.userNameDefault,
                     style: AppTypography.textBodyLargeBold,
                   ),
-                  UserSyncStatus(
-                    user: user,
-                    pendingCount: pendingCount,
-                  ),
+                  UserSyncStatus(user: user, pendingCount: pendingCount),
                 ],
               ),
             ),

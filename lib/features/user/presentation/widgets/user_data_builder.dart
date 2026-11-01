@@ -7,15 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class UserDataBuilder extends ConsumerWidget {
   const UserDataBuilder({super.key, required this.builder});
 
-  final Widget Function(BuildContext context, User user, int pendingCount) builder;
+  final Widget Function(BuildContext context, User user, int pendingCount)
+  builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeUserAsync = ref.watch(activeUserProvider);
     final pendingCountAsync = ref.watch(pendingOperationCountProvider);
 
-    if (activeUserAsync.isLoading || pendingCountAsync.isLoading
-        || activeUserAsync.hasError || pendingCountAsync.hasError) {
+    if (activeUserAsync.isLoading ||
+        pendingCountAsync.isLoading ||
+        activeUserAsync.hasError ||
+        pendingCountAsync.hasError) {
       return const SizedBox.shrink();
     }
 
