@@ -16,31 +16,44 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell _navigationShell;
 
+  ShellConfig _getConfig(String location, NavTab defaultTab, AppLocalizations l10n) {
+    if (location == AppRoute.home.path) {
+      return ShellConfig(
+        extendBodyBehindAppBar: true,
+        screenHandlesInsets: true,
+        title: defaultTab.label(l10n),
+        activeTab: defaultTab,
+      );
+    }
+
+    if (location == AppRoute.userProfile.path) {
+      return ShellConfig(
+        title: l10n.userProfileHeader,
+        activeTab: null,
+      );
+    }
+
+    return ShellConfig(
+      title: defaultTab.label(l10n),
+      activeTab: defaultTab,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final location = GoRouterState.of(context).uri.path;
+    final defaultTab = NavTab.values[_navigationShell.currentIndex];
+    final l10n = AppLocalizations.of(context);
 
-    final currentTab = switch (location) {
-      _ when location == AppRoute.home.path => NavTab.home,
-      _ when location == AppRoute.transactions.path => NavTab.transactions,
-      _ when location == AppRoute.funds.path => NavTab.funds,
-      _ when location == AppRoute.profile.path => NavTab.profile,
-      _ => null,
-    };
-
-    final title = switch (location) {
-      _ when location == AppRoute.userProfile.path => l10n.userProfileHeader,
-      _ => currentTab?.label(l10n) ?? '',
-    };
+    final config = _getConfig(location, defaultTab, l10n);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
         extendBody: true,
-        extendBodyBehindAppBar: currentTab == NavTab.home,
-        appBar: AppBar(title: AppText(title, style: AppTypography.textH1)),
+        extendBodyBehindAppBar: config.extendBodyBehindAppBar,
+        appBar: AppBar(title: AppText(config.title, style: AppTypography.textH1)),
         body: _navigationShell,
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
@@ -54,7 +67,7 @@ class AppShell extends StatelessWidget {
             right: AppSpacing.s16,
           ),
           child: AppBottomNav(
-            currentTab: currentTab,
+            currentTab: config.activeTab,
             onTabSelected: (tab) => context.go(tab.route.path),
           ),
         ),
@@ -69,4 +82,18 @@ class AppShell extends StatelessWidget {
       builder: (context) => const CreateTransactionSheet(),
     );
   }
+}
+
+class ShellConfig {
+  const ShellConfig({
+    required this.title,
+    this.activeTab,
+    this.extendBodyBehindAppBar = false,
+    this.screenHandlesInsets = false,
+  });
+
+  final bool extendBodyBehindAppBar;
+  final String title;
+  final NavTab? activeTab;
+  final bool screenHandlesInsets;
 }
