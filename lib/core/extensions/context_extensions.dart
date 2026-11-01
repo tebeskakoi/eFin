@@ -7,4 +7,13 @@ extension AppContextX on BuildContext {
 
   AppCustomColors get colors => 
       Theme.of(this).extension<AppCustomColors>()!;
+
+  Future<T?> showAppBottomSheet<T>(WidgetBuilder builder) {
+    return showModalBottomSheet<T>(
+      context: this,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: builder,
+    );
+  }
 }

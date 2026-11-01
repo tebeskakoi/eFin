@@ -65,7 +65,7 @@ class UserProfileScreen extends ConsumerWidget {
             if (user.firebaseUid == null)
               AppButton(
                 context.l10n.profileAuthButton,
-                () => _showSheet(context, (_) => const AuthSheet()),
+                () => context.showAppBottomSheet((_) => const AuthSheet()),
               )
             else
               AppButton(
@@ -89,15 +89,6 @@ class UserProfileScreen extends ConsumerWidget {
           ],
         );
       },
-    );
-  }
-
-  void _showSheet(BuildContext context, WidgetBuilder builder) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: builder,
     );
   }
 }

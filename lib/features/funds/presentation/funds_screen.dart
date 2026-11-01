@@ -25,7 +25,7 @@ class FundsScreen extends ConsumerWidget {
           actions: [
             AppIconButton(
               onTap: () =>
-                  _showSheet(context, (_) => const CreateFundSheet()),
+                  context.showAppBottomSheet((_) => const CreateFundSheet()),
               icon: Icons.add_rounded,
             ),
           ],
@@ -45,22 +45,13 @@ class FundsScreen extends ConsumerWidget {
             return FundsGrid(
               sorted,
               onTapCard: (fund) =>
-                  _showSheet(context, (_) => FundSheet(fund: fund)),
+                  context.showAppBottomSheet((_) => FundSheet(fund: fund)),
             );
           },
           error: (_, _) => Text(context.l10n.commonLoadError),
           loading: () => const CircularProgressIndicator(),
         ),
       ],
-    );
-  }
-
-  void _showSheet(BuildContext context, WidgetBuilder builder) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: builder,
     );
   }
 }

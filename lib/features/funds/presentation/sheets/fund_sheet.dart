@@ -19,12 +19,7 @@ class FundSheet extends StatelessWidget {
   void _showEditFundSheet(BuildContext context) {
     final rootContext = Navigator.of(context, rootNavigator: true).context;
     Navigator.of(context).pop();
-    showModalBottomSheet(
-      context: rootContext,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: (_) => CreateFundSheet(editingFund: fund),
-    );
+    rootContext.showAppBottomSheet((_) => CreateFundSheet(editingFund: fund));
   }
 
   @override

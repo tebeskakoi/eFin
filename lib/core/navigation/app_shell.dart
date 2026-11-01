@@ -67,7 +67,7 @@ class AppShell extends StatelessWidget {
               ),
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
-          onTap: () => _showCreateTransactionSheet(context),
+          onTap: () => context.showAppBottomSheet((_) => const CreateTransactionSheet()),
           semanticLabel: context.l10n.transactionFabCreateSemantic,
         ),
         bottomNavigationBar: Padding(
@@ -82,14 +82,6 @@ class AppShell extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  void _showCreateTransactionSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => const CreateTransactionSheet(),
     );
   }
 }

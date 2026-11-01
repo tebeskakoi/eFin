@@ -33,22 +33,13 @@ class ProfileScreen extends ConsumerWidget {
                 if (user.firebaseUid == null)
                   AppButton(
                     context.l10n.profileAuthButton,
-                    () => _showSheet(context, (_) => const AuthSheet()),
+                    () => context.showAppBottomSheet((_) => const AuthSheet()),
                   ),
               ],
             );
           },
         ),
       ],
-    );
-  }
-
-  void _showSheet(BuildContext context, WidgetBuilder builder) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: builder,
     );
   }
 }
