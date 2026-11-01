@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/extensions/nav_tab_extension.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/nav_tab.dart';
@@ -43,9 +44,8 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
     final defaultTab = NavTab.values[_navigationShell.currentIndex];
-    final l10n = AppLocalizations.of(context);
 
-    final config = _getConfig(location, defaultTab, l10n);
+    final config = _getConfig(location, defaultTab, context.l10n);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -68,7 +68,7 @@ class AppShell extends StatelessWidget {
         floatingActionButton: AppFab(
           icon: Icons.add_rounded,
           onTap: () => _showCreateTransactionSheet(context),
-          semanticLabel: l10n.transactionFabCreateSemantic,
+          semanticLabel: context.l10n.transactionFabCreateSemantic,
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(

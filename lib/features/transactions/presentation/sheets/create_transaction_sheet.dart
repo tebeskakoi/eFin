@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/amount_input_formatter.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
@@ -15,7 +16,6 @@ import 'package:fintuck/features/funds/presentation/widgets/fund_choice.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
 import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:fintuck/shared/widgets/composite/app_date_time_field.dart';
 import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
@@ -152,21 +152,22 @@ class _CreateTransactionSheetState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return ModalFormSheet(
       child: _step == _Step.main
           ? KeyedSubtree(
               key: const ValueKey('view-income-expenses'),
-              child: _buildIncomeAndExpenses(l10n),
+              child: _buildIncomeAndExpenses(),
             )
           : KeyedSubtree(
               key: const ValueKey('view-distribute-funds'),
-              child: _buildDistributeFunds(l10n),
+              child: _buildDistributeFunds(),
             ),
     );
   }
 
-  Widget _buildIncomeAndExpenses(AppLocalizations l10n) {
+  Widget _buildIncomeAndExpenses() {
+    final l10n = context.l10n;
+
     return SheetLayout(
       key: const ValueKey('main_step'),
       title: l10n.transactionFormCreateTitle,
@@ -230,7 +231,9 @@ class _CreateTransactionSheetState
     );
   }
 
-  Widget _buildDistributeFunds(AppLocalizations l10n) {
+  Widget _buildDistributeFunds() {
+    final l10n = context.l10n;
+
     final buttonListenables = <Listenable>[..._percentControllers.values];
 
     return SheetLayout(

@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
@@ -7,7 +8,6 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/transactions/data/total_balance_provider.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_section_header.dart';
@@ -20,7 +20,6 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     final balanceAsync = ref.watch(totalBalanceProvider);
     final transactionsListAsync = ref.watch(transactionsListProvider);
@@ -46,21 +45,21 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(
-                  l10n.homeTotalBalanceLabel,
+                  context.l10n.homeTotalBalanceLabel,
                   style: AppTypography.textOverline,
                 ),
                 balanceAsync.when(
                   data: (balanceResult) {
                     if (balanceResult.isFailure) {
                       debugPrint(balanceResult.errorOrNull.toString());
-                      return Text(l10n.commonLoadError);
+                      return Text(context.l10n.commonLoadError);
                     }
                     return AppText(
                       '${NumberFormatting.format(balanceResult.valueOrNull!)} ₽',
                       style: AppTypography.numberDisplay,
                     );
                   },
-                  error: (_, _) => Text(l10n.commonLoadError),
+                  error: (_, _) => Text(context.l10n.commonLoadError),
                   loading: () => const CircularProgressIndicator(),
                 ),
               ],
@@ -77,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppSectionHeader(
-                  title: l10n.homeLastTransactionsTitle,
+                  title: context.l10n.homeLastTransactionsTitle,
                   actions: [
                     AppIconButton(
                       onTap: () => context.go(AppRoute.transactions.path),
@@ -91,7 +90,7 @@ class HomeScreen extends ConsumerWidget {
                   data: (transactionsResult) {
                     if (transactionsResult.isFailure) {
                       debugPrint(transactionsResult.errorOrNull.toString());
-                      return Text(l10n.commonLoadError);
+                      return Text(context.l10n.commonLoadError);
                     }
                     final items = transactionsResult.valueOrNull!
                         .take(5)
@@ -99,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
                         .toList();
                     return Column(spacing: AppSpacing.s8, children: items);
                   },
-                  error: (_, _) => Text(l10n.commonLoadError),
+                  error: (_, _) => Text(context.l10n.commonLoadError),
                   loading: () => const CircularProgressIndicator(),
                 ),
               ],

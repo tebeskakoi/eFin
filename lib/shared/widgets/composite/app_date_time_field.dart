@@ -1,6 +1,6 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/composite/app_calendar.dart';
 import 'package:fintuck/shared/widgets/composite/app_error_text.dart';
@@ -58,13 +58,12 @@ class _AppDateTimeFieldState extends State<AppDateTimeField> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText(
-          l10n.dateTimeFieldLabel,
+          context.l10n.dateTimeFieldLabel,
           style: AppTypography.textBodyLargeBold,
         ),
         const SizedBox(height: AppSpacing.s12),

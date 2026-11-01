@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/formatters/percent_input_formatter.dart';
 import 'package:fintuck/core/formatters/range_input_formatter.dart';
@@ -162,16 +163,16 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
     return ModalFormSheet(
       child: _step == _CreateFundSheetStep.form
-          ? _buildFormStep(l10n)
-          : _buildRedistributionStep(l10n),
+          ? _buildFormStep()
+          : _buildRedistributionStep(),
     );
   }
 
-  Widget _buildFormStep(AppLocalizations l10n) {
+  Widget _buildFormStep() {
+    final l10n = context.l10n;
+
     return SheetLayout(
       key: const ValueKey('form_step'),
       title: _isEditing ? l10n.fundFormEditTitle : l10n.fundFormCreateTitle,
@@ -210,7 +211,9 @@ class _CreateFundSheetState extends ConsumerState<CreateFundSheet> {
     );
   }
 
-  Widget _buildRedistributionStep(AppLocalizations l10n) {
+  Widget _buildRedistributionStep() {
+    final l10n = context.l10n;
+
     final buttonListenables = <Listenable>[
       if (!_isEditing) _percentController,
       ..._existingFunds.map((f) => _fundInputs[f.uuid]!),

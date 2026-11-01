@@ -1,7 +1,7 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/range_input_formatter.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_input.dart';
 import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:flutter/material.dart';
@@ -48,14 +48,13 @@ class _AppTimeInputState extends State<AppTimeInput> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Row(
       spacing: AppSpacing.s8,
       children: [
         Expanded(
           child: AppInput(
             controller: _hourController,
-            hintText: l10n.dateTimeFieldHourHint,
+            hintText: context.l10n.dateTimeFieldHourHint,
             centered: true,
             maxLines: 1,
             maxLength: 2,
@@ -71,7 +70,7 @@ class _AppTimeInputState extends State<AppTimeInput> {
         Expanded(
           child: AppInput(
             controller: _minuteController,
-            hintText: l10n.dateTimeFieldMinuteHint,
+            hintText: context.l10n.dateTimeFieldMinuteHint,
             centered: true,
             maxLines: 1,
             maxLength: 2,

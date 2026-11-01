@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
@@ -8,7 +9,6 @@ import 'package:fintuck/features/auth/presentation/sheets/auth_sheet.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_data_builder.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_sync_status.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:fintuck/shared/widgets/base/app_dialog_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
@@ -21,7 +21,6 @@ class UserProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return UserDataBuilder(
@@ -41,7 +40,7 @@ class UserProfileScreen extends ConsumerWidget {
                 children: [
                   const UserAvatar(size: AppSizes.lUserAvatarSize),
                   AppText(
-                    user.name ?? l10n.userNameDefault,
+                    user.name ?? context.l10n.userNameDefault,
                     style: AppTypography.textBodyLargeBold,
                   ),
                 ],
@@ -58,7 +57,7 @@ class UserProfileScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AppText(
-                    l10n.userProfileSyncCardHeader,
+                    context.l10n.userProfileSyncCardHeader,
                     style: AppTypography.textBodyLargeBold,
                   ),
                   UserSyncStatus(user: user, pendingCount: pendingCount),
@@ -68,24 +67,24 @@ class UserProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.s16),
             if (user.firebaseUid == null)
               AppButton(
-                l10n.profileAuthButton,
+                context.l10n.profileAuthButton,
                 () => _showSheet(context, (_) => const AuthSheet()),
               )
             else
               AppButton(
-                l10n.userProfileSignOutButton,
+                context.l10n.userProfileSignOutButton,
                 style: AppButtonStyle.destructive,
                 () => AppAlertDialog.show(
                   context,
-                  title: l10n.userProfileSignOutAlertDialogTitle,
-                  content: l10n.userProfileSignOutAlertDialogContent,
+                  title: context.l10n.userProfileSignOutAlertDialogTitle,
+                  content: context.l10n.userProfileSignOutAlertDialogContent,
                   firstButton: AppDialogButton(
-                    l10n.userProfileSignOutAlertDialogConfirm,
+                    context.l10n.userProfileSignOutAlertDialogConfirm,
                     type: AppDialogButtonType.destructive,
                     action: () => ref.read(authRepositoryProvider).signOut(),
                   ),
                   secondButton: AppDialogButton(
-                    l10n.userProfileSignOutAlertDialogCancel,
+                    context.l10n.userProfileSignOutAlertDialogCancel,
                     type: AppDialogButtonType.cancel,
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
@@ -5,7 +6,6 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/features/funds/presentation/sheets/create_fund_sheet.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_action_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_drag_handle.dart';
@@ -30,7 +30,6 @@ class FundSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return ModalFormSheet(
@@ -89,7 +88,7 @@ class FundSheet extends StatelessWidget {
               children: [
                 AppActionButton(
                   icon: Icons.create_rounded,
-                  label: l10n.fundSheetEditButton,
+                  label: context.l10n.fundSheetEditButton,
                   onPressed: () => _showEditFundSheet(context),
                 ),
               ],

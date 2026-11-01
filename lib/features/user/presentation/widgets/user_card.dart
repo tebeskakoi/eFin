@@ -1,3 +1,4 @@
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
@@ -6,7 +7,6 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_sync_status.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +24,6 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return InkWell(
@@ -46,7 +45,7 @@ class UserCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppText(
-                    user.name ?? l10n.userNameDefault,
+                    user.name ?? context.l10n.userNameDefault,
                     style: AppTypography.textBodyLargeBold,
                   ),
                   UserSyncStatus(

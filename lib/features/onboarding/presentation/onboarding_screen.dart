@@ -1,4 +1,5 @@
 import 'package:fintuck/core/error/app_error.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_images.dart';
@@ -8,7 +9,6 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/features/auth/presentation/sheets/auth_sheet_content.dart';
 import 'package:fintuck/features/funds/domain/fund_seeds.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_chip.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       final result = await ref
           .read(authRepositoryProvider)
           .continueOffline(
-            initialFunds: FundSeeds.all(AppLocalizations.of(context)),
+            initialFunds: FundSeeds.all(context.l10n),
           );
       if (!mounted) return;
       if (result.isSuccess || result.errorOrNull is ActiveUserAlreadyExists) {
@@ -45,7 +45,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return Scaffold(
@@ -65,13 +64,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 alignment: Alignment.center,
                 children: [
                   AppText(
-                    l10n.appTitle,
+                    context.l10n.appTitle,
                     style: AppTypography.textBodyLargeBold,
                   ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: AppChip(
-                      l10n.onboardingAuthSkipButton,
+                      context.l10n.onboardingAuthSkipButton,
                       onSelected: _isPending
                           ? (_) {}
                           : (_) => _onContinueOffline(),

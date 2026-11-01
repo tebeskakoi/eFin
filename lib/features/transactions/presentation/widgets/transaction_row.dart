@@ -1,4 +1,5 @@
 import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -15,7 +16,6 @@ class TransactionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
 
     return DecoratedBox(
@@ -30,11 +30,11 @@ class TransactionRow extends StatelessWidget {
               children: [
                 AppText(
                   transaction.counterparty ??
-                      l10n.transactionRowCounterpartyDefault,
+                      context.l10n.transactionRowCounterpartyDefault,
                   style: AppTypography.textBodyBold,
                 ),
                 AppText(
-                  _buildSubtitle(l10n),
+                  _buildSubtitle(context.l10n),
                   style: AppTypography.textBodySmall,
                 ),
               ],

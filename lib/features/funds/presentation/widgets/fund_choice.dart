@@ -1,4 +1,5 @@
 import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -6,7 +7,6 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_influence_card.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_chip.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +35,6 @@ class FundChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).extension<AppCustomColors>()!;
     final selected = selectedFund;
     final isDistribution = distributionFunds.isNotEmpty;
@@ -54,7 +53,7 @@ class FundChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(l10n.fundChoiceLabel, style: AppTypography.textBodyLargeBold),
+        AppText(context.l10n.fundChoiceLabel, style: AppTypography.textBodyLargeBold),
         const SizedBox(height: AppSpacing.s12),
         if (!isDistribution) ...[
           Wrap(
@@ -63,7 +62,7 @@ class FundChoice extends StatelessWidget {
             children: [
               if (transactionType == TransactionType.income)
                 AppChip(
-                  l10n.fundChoiceAllLabel,
+                  context.l10n.fundChoiceAllLabel,
                   onSelected: (_) => onChoice(null),
                   selected: selected == null,
                 ),
@@ -92,7 +91,7 @@ class FundChoice extends StatelessWidget {
         TextButton(
           onPressed: onTapDistributeFunds,
           child: AppText(
-            l10n.fundChoiceDistributeButton,
+            context.l10n.fundChoiceDistributeButton,
             style: AppTypography.buttonSmall,
           ),
         ),
