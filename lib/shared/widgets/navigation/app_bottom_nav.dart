@@ -1,5 +1,5 @@
+import 'package:fintuck/core/extensions/nav_tab_extension.dart';
 import 'package:fintuck/core/navigation/nav_tab.dart';
-import 'package:fintuck/core/navigation/nav_tab_extension.dart';
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
