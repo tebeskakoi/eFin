@@ -7,6 +7,7 @@ import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/splash/presentation/splash_screen.dart';
 import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
 import 'package:fintuck/features/user/data/active_user_provider.dart';
+import 'package:fintuck/features/user/presentation/user_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -85,6 +86,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoute.profile.path,
                 builder: (_, _) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoute.userProfile.path.split('/').last,
+                    builder: (_, _) => const UserProfileScreen(),
+                  ),
+                ],
               ),
             ],
           ),
