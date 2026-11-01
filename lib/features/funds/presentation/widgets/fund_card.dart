@@ -4,6 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/shared/widgets/base/app_card.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
@@ -20,15 +21,7 @@ class FundCard extends StatelessWidget {
     return InkWell(
       onTap: () => onTap(fund),
       customBorder: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s12,
-          horizontal: AppSpacing.s16,
-        ),
-        decoration: BoxDecoration(
-          color: context.colors.surfaceDefault,
-          borderRadius: AppRadii.mdAll,
-        ),
+      child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

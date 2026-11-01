@@ -1,5 +1,4 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
@@ -9,6 +8,7 @@ import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_data_builder.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_sync_status.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
+import 'package:fintuck/shared/widgets/base/app_card.dart';
 import 'package:fintuck/shared/widgets/base/app_dialog_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_alert_dialog.dart';
@@ -26,12 +26,7 @@ class UserProfileScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: context.colors.surfaceDefault,
-                borderRadius: AppRadii.mdAll,
-              ),
-              padding: const EdgeInsets.all(AppSpacing.s16),
+            AppCard(
               child: Column(
                 spacing: AppSpacing.s8,
                 children: [
@@ -44,12 +39,7 @@ class UserProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.s8),
-            Container(
-              decoration: BoxDecoration(
-                color: context.colors.surfaceDefault,
-                borderRadius: AppRadii.mdAll,
-              ),
-              padding: const EdgeInsets.all(AppSpacing.s16),
+            AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

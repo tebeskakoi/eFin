@@ -6,6 +6,7 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_avatar.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_sync_status.dart';
+import 'package:fintuck/shared/widgets/base/app_card.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
@@ -26,12 +27,7 @@ class UserCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       customBorder: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        decoration: BoxDecoration(
-          color: context.colors.surfaceDefault,
-          borderRadius: AppRadii.mdAll,
-        ),
+      child: AppCard(
         child: Row(
           spacing: AppSpacing.s16,
           children: [

@@ -1,9 +1,8 @@
 import 'package:fintuck/core/enums/transaction_type.dart';
-import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
-import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/shared/widgets/base/app_card.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
@@ -23,15 +22,7 @@ class FundInfluenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.s8,
-        horizontal: AppSpacing.s16,
-      ),
-      decoration: BoxDecoration(
-        color: context.colors.surfaceDefault,
-        borderRadius: AppRadii.smAll,
-      ),
+    return AppCard(
       child: Row(
         spacing: AppSpacing.s16,
         children: [
