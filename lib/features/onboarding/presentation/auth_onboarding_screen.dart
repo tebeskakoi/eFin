@@ -14,14 +14,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key});
+class AuthOnboardingScreen extends ConsumerStatefulWidget {
+  const AuthOnboardingScreen({super.key});
 
   @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<AuthOnboardingScreen> createState() => _AuthOnboardingScreenState();
 }
 
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
   bool _isPending = false;
 
   Future<void> _onContinueOffline() async {
