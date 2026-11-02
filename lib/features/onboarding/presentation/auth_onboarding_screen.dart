@@ -2,14 +2,11 @@ import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/tokens/app_images.dart';
-import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
-import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/features/auth/presentation/sheets/auth_sheet_content.dart';
 import 'package:fintuck/features/funds/domain/fund_seeds.dart';
-import 'package:fintuck/shared/widgets/base/app_chip.dart';
-import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/features/onboarding/presentation/widgets/onboarding_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,67 +39,14 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.colors.primary,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: AppSpacing.s24,
-                right: AppSpacing.s16,
-                left: AppSpacing.s16,
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AppText(
-                    context.l10n.appTitle,
-                    style: AppTypography.textBodyLargeBold,
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: AppChip(
-                      context.l10n.onboardingAuthSkipButton,
-                      onSelected: _isPending
-                          ? (_) {}
-                          : (_) => _onContinueOffline(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
-                child: Image.asset(
-                  AppImages.onboardingAuth,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSpacing.s32,
-                horizontal: AppSpacing.s16,
-              ),
-              decoration: BoxDecoration(
-                color: context.colors.background,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadii.lg),
-                ),
-              ),
-              child: AuthSheetContent(
-                onSignInSuccess: () => context.go(AppRoute.home.path),
-              ),
-            ),
-          ],
-        ),
+    return OnboardingLayout(
+      onSkip: _isPending ? null : _onContinueOffline,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
+        child: Image.asset(AppImages.onboardingAuth, fit: BoxFit.contain),
+      ),
+      bottomContent: AuthSheetContent(
+        onSignInSuccess: () => context.go(AppRoute.home.path),
       ),
     );
   }
