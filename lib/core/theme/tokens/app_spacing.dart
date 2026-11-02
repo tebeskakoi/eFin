@@ -6,5 +6,7 @@ class AppSpacing {
   static const double s24 = 24;
   static const double s32 = 32;
   static const double s64 = 64;
+  static const double s96 = 96;
+  static const double s128 = 128;
   static const double s192 = 192;
 }
