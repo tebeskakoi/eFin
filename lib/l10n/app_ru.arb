@@ -337,10 +337,11 @@
     "description": "Текст на кнопке во время загрузки"
   },
 
-  "onboardingAuthSkipButton": "Пропустить",
-  "@onboardingAuthSkipButton": {
-    "description": "Кнопка пропустить в онбординге авторизации"
+  "onboardingSkipButton": "Пропустить",
+  "@onboardingSkipButton": {
+    "description": "Кнопка пропустить в онбординге"
   },
+
   "onboardingAuthTitle": "Авторизация",
   "@onboardingAuthTitle": {
     "description": "Заголовок в онбординге авторизации"
@@ -348,6 +349,51 @@
   "onboardingAuthDescription": "Войди в аккаунт, чтобы синхронизировать данные между устройствами",
   "@onboardingAuthDescription": {
     "description": "Описание в онбординге авторизации"
+  },
+
+  "onboardingFundsExampleIncomeLabel": "Например, твой доход",
+  "@onboardingFundsExampleIncomeLabel": {
+    "description": "Подпись над суммой дохода в визуальной части онбординга фондов"
+  },
+  "onboardingFundsExampleFundHousing": "Жильё",
+  "@onboardingFundsExampleFundHousing": {
+    "description": "Название первого фонда (Жильё) в примере на онбординге"
+  },
+  "onboardingFundsExampleFundFood": "Еда",
+  "@onboardingFundsExampleFundFood": {
+    "description": "Название второго фонда (Еда) в примере на онбординге"
+  },
+  "onboardingFundsSumRule": "Сумма долей всегда должна равняться 100,00%",
+  "@onboardingFundsSumRule": {
+    "description": "Правило о сумме долей под карточками фондов в онбординге"
+  },
+  "onboardingFundsTitle": "Деньги по фондам",
+  "@onboardingFundsTitle": {
+    "description": "Заголовок нижней белой панели на онбординге фондов"
+  },
+  "onboardingFundsDescription": "Доход автоматически делится по фондам в заданных долях.",
+  "@onboardingFundsDescription": {
+    "description": "Описание под заголовком на онбординге фондов"
+  },
+  "onboardingFundsContinueButton": "Продолжить",
+  "@onboardingFundsContinueButton": {
+    "description": "Кнопка на онбординге фондов, ведущая на вкладку фондов (первый запуск)"
+  },
+  "onboardingFundsFeatureCreate": "Создавай фонды, меняй названия и доли",
+  "@onboardingFundsFeatureCreate": {
+    "description": "Первый пункт с фичами на экране онбординга фондов"
+  },
+  "onboardingFundsFeatureSpend": "При расходе выбирай фонд, с которого спишутся деньги",
+  "@onboardingFundsFeatureSpend": {
+    "description": "Второй пункт с фичами на экране онбординга фондов"
+  },
+  "onboardingFundsFeatureDistribute": "Для любой транзакции можно отдельно менять распределение",
+  "@onboardingFundsFeatureDistribute": {
+    "description": "Третий пункт с фичами на экране онбординга фондов"
+  },
+  "onboardingFundsGotItButton": "Понятно",
+  "@onboardingFundsGotItButton": {
+    "description": "Кнопка закрытия экрана онбординга фондов, если он открыт из раздела Помощь"
   },
 
   "userProfileHeader": "Аккаунт",
