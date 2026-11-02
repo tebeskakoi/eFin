@@ -45,6 +45,10 @@ class UserCard extends StatelessWidget {
                 ],
               ),
             ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: context.colors.textSecondary,
+            ),
           ],
         ),
       ),
