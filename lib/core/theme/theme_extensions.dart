@@ -54,7 +54,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     tabActive: AppColors.white30,
     scrim: AppColors.black50,
     overlayBlack50: AppColors.black50,
-    divider: AppColors.nerolacRockslide,
+    divider: AppColors.gainsborough,
     sheetDragHandle: AppColors.black,
   );
 

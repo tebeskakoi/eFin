@@ -11,4 +11,5 @@ class AppColors {
   static const Color ghostWhite = Color(0xFFF8F8F8);
   static const Color white = Color(0xFFFFFFFF);
   static const Color white30 = Color(0x4DFFFFFF);
+  static const Color gainsborough = Color(0xFFE0E0E0);
 }

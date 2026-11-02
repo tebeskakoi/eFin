@@ -23,7 +23,7 @@ class DateDivider extends StatelessWidget {
             style: AppTypography.textCaption,
             color: context.colors.textSecondary,
           ),
-          const AppDivider(),
+          const Expanded(child: AppDivider()),
         ],
       ),
     );

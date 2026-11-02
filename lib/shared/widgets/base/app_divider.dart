@@ -7,11 +7,10 @@ class AppDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Divider(
-        thickness: AppSizes.dividerHeight,
-        color: context.colors.divider,
-      ),
+    return Divider(
+      height: AppSizes.dividerHeight,
+      thickness: AppSizes.dividerHeight,
+      color: context.colors.divider,
     );
   }
 }
