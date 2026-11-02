@@ -55,10 +55,7 @@ class AppShell extends StatelessWidget {
     }
 
     if (location == AppRoute.userProfile.path) {
-      return ShellConfig(
-        title: l10n.userProfileHeader,
-        activeTab: null,
-      );
+      return ShellConfig(title: l10n.userProfileHeader, activeTab: null);
     }
 
     return ShellConfig(title: defaultTitle, activeTab: defaultTab);
@@ -93,10 +90,10 @@ class AppShell extends StatelessWidget {
               ),
         floatingActionButton: config.onFabPressed != null
             ? AppFab(
-              icon: Icons.add_rounded,
-              onTap: config.onFabPressed!,
-              semanticLabel: context.l10n.transactionFabCreateSemantic,
-            )
+                icon: Icons.add_rounded,
+                onTap: config.onFabPressed!,
+                semanticLabel: context.l10n.transactionFabCreateSemantic,
+              )
             : null,
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
