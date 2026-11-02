@@ -3,12 +3,9 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/features/funds/data/funds_list_provider.dart';
 import 'package:fintuck/features/funds/presentation/sheets/fund_sheet.dart';
 import 'package:fintuck/features/funds/presentation/widgets/funds_grid.dart';
-import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/layout/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'sheets/create_fund_sheet.dart';
 
 class FundsScreen extends ConsumerWidget {
   const FundsScreen({super.key});
@@ -20,16 +17,7 @@ class FundsScreen extends ConsumerWidget {
     return Column(
       spacing: AppSpacing.s8,
       children: [
-        AppSectionHeader(
-          title: context.l10n.fundsActiveListTitle,
-          actions: [
-            AppIconButton(
-              onTap: () =>
-                  context.showAppBottomSheet((_) => const CreateFundSheet()),
-              icon: Icons.add_rounded,
-            ),
-          ],
-        ),
+        AppSectionHeader(title: context.l10n.fundsActiveListTitle),
         fundsListAsync.when(
           data: (fundsResult) {
             if (fundsResult.isFailure) {
