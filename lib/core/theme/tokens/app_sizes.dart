@@ -5,6 +5,7 @@ class AppSizes {
   static const double outlinedBorderWidth = 1;
   static const double dividerHeight = 0.5;
   static const double calendarCellSize = 30;
+  static const double percentageBarHeight = 32;
   static const double iconButtonTapSize = 48;
   static const double appBarHeight = 56;
   static const double appFabSize = 64;
