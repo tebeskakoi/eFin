@@ -4,8 +4,8 @@ import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/nav_tab.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/features/funds/presentation/sheets/create_fund_sheet.dart';
 import 'package:fintuck/features/transactions/presentation/sheets/create_transaction_sheet.dart';
-import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_fab.dart';
 import 'package:fintuck/shared/widgets/navigation/app_bottom_nav.dart';
@@ -18,24 +18,50 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell _navigationShell;
 
   ShellConfig _getConfig(
+    BuildContext context,
     String location,
     NavTab defaultTab,
-    AppLocalizations l10n,
   ) {
+    final l10n = context.l10n;
+    final defaultTitle = defaultTab.label(l10n);
+
     if (location == AppRoute.home.path) {
       return ShellConfig(
+        title: defaultTitle,
+        activeTab: defaultTab,
         extendBodyBehindAppBar: true,
         screenHandlesInsets: true,
-        title: defaultTab.label(l10n),
+        onFabPressed: () =>
+            context.showAppBottomSheet((_) => const CreateTransactionSheet()),
+      );
+    }
+
+    if (location == AppRoute.transactions.path) {
+      return ShellConfig(
+        title: defaultTitle,
         activeTab: defaultTab,
+        onFabPressed: () =>
+            context.showAppBottomSheet((_) => const CreateTransactionSheet()),
+      );
+    }
+
+    if (location == AppRoute.funds.path) {
+      return ShellConfig(
+        title: defaultTitle,
+        activeTab: defaultTab,
+        onFabPressed: () =>
+            context.showAppBottomSheet((_) => const CreateFundSheet()),
       );
     }
 
     if (location == AppRoute.userProfile.path) {
-      return ShellConfig(title: l10n.userProfileHeader, activeTab: null);
+      return ShellConfig(
+        title: l10n.userProfileHeader,
+        activeTab: null,
+      );
     }
 
-    return ShellConfig(title: defaultTab.label(l10n), activeTab: defaultTab);
+    return ShellConfig(title: defaultTitle, activeTab: defaultTab);
   }
 
   @override
@@ -43,7 +69,7 @@ class AppShell extends StatelessWidget {
     final location = GoRouterState.of(context).uri.path;
     final defaultTab = NavTab.values[_navigationShell.currentIndex];
 
-    final config = _getConfig(location, defaultTab, context.l10n);
+    final config = _getConfig(context, location, defaultTab);
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -65,12 +91,13 @@ class AppShell extends StatelessWidget {
                 ),
                 child: _navigationShell,
               ),
-        floatingActionButton: AppFab(
-          icon: Icons.add_rounded,
-          onTap: () =>
-              context.showAppBottomSheet((_) => const CreateTransactionSheet()),
-          semanticLabel: context.l10n.transactionFabCreateSemantic,
-        ),
+        floatingActionButton: config.onFabPressed != null
+            ? AppFab(
+              icon: Icons.add_rounded,
+              onTap: config.onFabPressed!,
+              semanticLabel: context.l10n.transactionFabCreateSemantic,
+            )
+            : null,
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.only(
             bottom: AppSpacing.s32,
@@ -90,13 +117,15 @@ class AppShell extends StatelessWidget {
 class ShellConfig {
   const ShellConfig({
     required this.title,
-    this.activeTab,
+    required this.activeTab,
     this.extendBodyBehindAppBar = false,
     this.screenHandlesInsets = false,
+    this.onFabPressed,
   });
 
-  final bool extendBodyBehindAppBar;
   final String title;
   final NavTab? activeTab;
+  final bool extendBodyBehindAppBar;
   final bool screenHandlesInsets;
+  final VoidCallback? onFabPressed;
 }
