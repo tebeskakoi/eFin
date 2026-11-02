@@ -13,6 +13,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color surfaceDefault;
   final Color surfaceAuthButton;
   final Color background;
+  final Color backgroundInverse;
   final Color tabActive;
   final Color scrim;
   final Color overlayBlack50;
@@ -30,6 +31,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     required this.surfaceDefault,
     required this.surfaceAuthButton,
     required this.background,
+    required this.backgroundInverse,
     required this.tabActive,
     required this.scrim,
     required this.overlayBlack50,
@@ -48,6 +50,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     surfaceDefault: AppColors.ghostWhite,
     surfaceAuthButton: AppColors.black,
     background: AppColors.white,
+    backgroundInverse: AppColors.black,
     tabActive: AppColors.white30,
     scrim: AppColors.black50,
     overlayBlack50: AppColors.black50,
@@ -67,6 +70,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? surfaceDefault,
     Color? surfaceAuthButton,
     Color? background,
+    Color? backgroundInverse,
     Color? tabActive,
     Color? scrim,
     Color? overlayBlack50,
@@ -84,6 +88,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       surfaceDefault: surfaceDefault ?? this.surfaceDefault,
       surfaceAuthButton: surfaceAuthButton ?? this.surfaceAuthButton,
       background: background ?? this.background,
+      backgroundInverse: backgroundInverse ?? this.backgroundInverse,
       tabActive: tabActive ?? this.tabActive,
       scrim: scrim ?? this.scrim,
       overlayBlack50: overlayBlack50 ?? this.overlayBlack50,
@@ -110,6 +115,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
         t,
       )!,
       background: Color.lerp(background, other.background, t)!,
+      backgroundInverse: Color.lerp(backgroundInverse, other.backgroundInverse, t)!,
       tabActive: Color.lerp(tabActive, other.tabActive, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       overlayBlack50: Color.lerp(overlayBlack50, other.overlayBlack50, t)!,
