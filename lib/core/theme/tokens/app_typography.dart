@@ -74,6 +74,13 @@ class AppTypography {
     fontFeatures: _textFeatures,
   );
 
+  static const TextStyle textBodySmallBold = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w700,
+    fontFeatures: _textFeatures,
+  );
+
   static const TextStyle textCaption = TextStyle(
     fontSize: 12,
     height: 16 / 12,
