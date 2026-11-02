@@ -9,17 +9,17 @@ import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class FundCard extends StatelessWidget {
-  const FundCard(this.fund, {super.key, required this.onTap});
+  const FundCard(this.fund, {super.key, this.onTap});
 
   final EnrichedFund fund;
-  final void Function(EnrichedFund) onTap;
+  final void Function(EnrichedFund)? onTap;
 
   @override
   Widget build(BuildContext context) {
     final balance = fund.balance ?? 0;
 
     return InkWell(
-      onTap: () => onTap(fund),
+      onTap: onTap != null ? () => onTap!(fund) : null,
       customBorder: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
       child: AppCard(
         child: Column(
