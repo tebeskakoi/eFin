@@ -3,6 +3,7 @@ import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:fintuck/features/funds/presentation/funds_screen.dart';
 import 'package:fintuck/features/home/presentation/home_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/auth_onboarding_screen.dart';
+import 'package:fintuck/features/onboarding/presentation/funds_onboarding_screen.dart';
 import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/splash/presentation/splash_screen.dart';
 import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
@@ -52,6 +53,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.onboarding.path,
         builder: (_, _) => const AuthOnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.onboardingFunds.path,
+        builder: (_, _) => const FundsOnboardingScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
