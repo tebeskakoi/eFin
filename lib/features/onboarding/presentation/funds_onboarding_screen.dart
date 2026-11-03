@@ -1,3 +1,4 @@
+import 'package:fintuck/core/enums/onboarding_step.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
@@ -9,9 +10,11 @@ import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_card.dart';
 import 'package:fintuck/features/onboarding/presentation/widgets/onboarding_layout.dart';
+import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class FundsOnboardingScreen extends StatelessWidget {
@@ -167,13 +170,13 @@ class _BarSegment extends StatelessWidget {
   }
 }
 
-class _FeaturesBottomContent extends StatelessWidget {
+class _FeaturesBottomContent extends ConsumerWidget {
   const _FeaturesBottomContent({required this.isFromOnboarding});
 
   final bool isFromOnboarding;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final features = [
       (Icons.create_rounded, l10n.onboardingFundsFeatureCreate),
@@ -200,9 +203,12 @@ class _FeaturesBottomContent extends StatelessWidget {
           isFromOnboarding
               ? l10n.onboardingFundsContinueButton
               : l10n.onboardingFundsGotItButton,
-          () {
+          () async {
             if (isFromOnboarding) {
-              context.go(AppRoute.funds.path);
+              await ref
+                  .read(userRepositoryProvider)
+                  .completeOnboarding(OnboardingStep.funds);
+              if (context.mounted) context.go(AppRoute.funds.path);
             } else {
               context.pop();
             }

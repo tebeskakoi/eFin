@@ -44,7 +44,10 @@ class ProfileScreen extends ConsumerWidget {
                       icon: Icons.help_outline_rounded,
                       title: context.l10n.profileHelpFundsTitle,
                       subtitle: context.l10n.profileHelpFundsSubtitle,
-                      onTap: () => context.push(AppRoute.onboardingFunds.path),
+                      onTap: () => context.push(
+                        AppRoute.onboardingFunds.path,
+                        extra: 'help',
+                      ),
                     ),
                   ],
                 ),
