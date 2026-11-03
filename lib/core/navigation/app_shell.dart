@@ -80,11 +80,11 @@ class AppShell extends StatelessWidget {
         body: config.screenHandlesInsets
             ? _navigationShell
             : SingleChildScrollView(
-                padding: const EdgeInsets.only(
+                padding: EdgeInsets.only(
                   left: AppSpacing.s16,
                   right: AppSpacing.s16,
                   top: AppSpacing.s16,
-                  bottom: AppSpacing.s192,
+                  bottom: config.onFabPressed == null ? AppSpacing.s128 : AppSpacing.s192,
                 ),
                 child: _navigationShell,
               ),

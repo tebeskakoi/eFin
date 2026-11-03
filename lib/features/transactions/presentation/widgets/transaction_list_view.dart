@@ -25,8 +25,9 @@ class TransactionListView extends StatelessWidget {
 
     return ListView.builder(
       shrinkWrap: true,
-      physics: showDateDividers ? null : const NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: transactions.length,
+      padding: EdgeInsets.zero,
       itemBuilder: (context, index) {
         final current = transactions[index];
         final isLast = index == transactions.length - 1;
