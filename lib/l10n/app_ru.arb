@@ -327,6 +327,14 @@
   "@profileAuthButton": {
     "description": "Кнопка авторизации в разделе профиль"
   },
+  "profileHelpFundsTitle": "Как работают фонды?",
+  "@profileHelpFundsTitle": {
+    "description": "Заголовок пункта меню в профиле, открывающего справку о фондах"
+  },
+  "profileHelpFundsSubtitle": "Просто о том, как копить деньги",
+  "@profileHelpFundsSubtitle": {
+    "description": "Подзаголовок (описание) пункта меню справки о фондах в профиле"
+  },
 
   "authGoogleSignInButton": "Войти с Google",
   "@authGoogleSignInButton": {

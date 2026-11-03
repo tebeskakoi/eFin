@@ -5,6 +5,8 @@ import 'package:fintuck/features/auth/presentation/sheets/auth_sheet.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_card.dart';
 import 'package:fintuck/features/user/presentation/widgets/user_data_builder.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
+import 'package:fintuck/shared/widgets/base/app_settings_tile.dart';
+import 'package:fintuck/shared/widgets/layout/app_settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +37,17 @@ class ProfileScreen extends ConsumerWidget {
                     context.l10n.profileAuthButton,
                     () => context.showAppBottomSheet((_) => const AuthSheet()),
                   ),
+                const SizedBox(height: AppSpacing.s8),
+                AppSettingsGroup(
+                  children: [
+                    AppSettingsTile(
+                      icon: Icons.help_outline_rounded,
+                      title: context.l10n.profileHelpFundsTitle,
+                      subtitle: context.l10n.profileHelpFundsSubtitle,
+                      onTap: () => context.push(AppRoute.onboardingFunds.path),
+                    ),
+                  ],
+                ),
               ],
             );
           },
