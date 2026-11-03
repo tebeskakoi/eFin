@@ -14,7 +14,8 @@ class Users extends Table {
       text().withDefault(const Constant(UserConstants.defaultDateFormat))();
   TextColumn get timeFormat => textEnum<UserTimeFormat>()();
   TextColumn get firstDayOfWeek => textEnum<UserFirstDayOfWeek>()();
-  TextColumn get completedOnboardings => text().withDefault(const Constant(''))();
+  TextColumn get completedOnboardings =>
+      text().withDefault(const Constant(''))();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
