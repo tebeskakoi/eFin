@@ -53,10 +53,7 @@ class OnboardingLayout extends StatelessWidget {
             ),
 
             Expanded(
-              child: Align(
-                alignment: Alignment.center,
-                child: body,
-              ),
+              child: Align(alignment: Alignment.center, child: body),
             ),
 
             Container(

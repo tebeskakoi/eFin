@@ -84,7 +84,9 @@ class AppShell extends StatelessWidget {
                   left: AppSpacing.s16,
                   right: AppSpacing.s16,
                   top: AppSpacing.s16,
-                  bottom: config.onFabPressed == null ? AppSpacing.s128 : AppSpacing.s192,
+                  bottom: config.onFabPressed == null
+                      ? AppSpacing.s128
+                      : AppSpacing.s192,
                 ),
                 child: _navigationShell,
               ),

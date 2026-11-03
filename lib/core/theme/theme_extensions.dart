@@ -115,7 +115,11 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
         t,
       )!,
       background: Color.lerp(background, other.background, t)!,
-      backgroundInverse: Color.lerp(backgroundInverse, other.backgroundInverse, t)!,
+      backgroundInverse: Color.lerp(
+        backgroundInverse,
+        other.backgroundInverse,
+        t,
+      )!,
       tabActive: Color.lerp(tabActive, other.tabActive, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       overlayBlack50: Color.lerp(overlayBlack50, other.overlayBlack50, t)!,

@@ -51,10 +51,7 @@ class AppSettingsTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppText(
-                    title,
-                    style: AppTypography.textBodySmallBold,
-                  ),
+                  AppText(title, style: AppTypography.textBodySmallBold),
                   AppText(
                     subtitle,
                     style: AppTypography.textCaption,

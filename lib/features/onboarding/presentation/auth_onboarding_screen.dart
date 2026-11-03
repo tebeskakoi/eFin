@@ -15,7 +15,8 @@ class AuthOnboardingScreen extends ConsumerStatefulWidget {
   const AuthOnboardingScreen({super.key});
 
   @override
-  ConsumerState<AuthOnboardingScreen> createState() => _AuthOnboardingScreenState();
+  ConsumerState<AuthOnboardingScreen> createState() =>
+      _AuthOnboardingScreenState();
 }
 
 class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {

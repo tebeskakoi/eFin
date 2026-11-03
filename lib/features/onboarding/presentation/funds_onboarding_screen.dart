@@ -187,18 +187,19 @@ class _FeaturesBottomContent extends StatelessWidget {
       children: [
         AppText(l10n.onboardingFundsTitle, style: AppTypography.textH1),
         const SizedBox(height: AppSpacing.s4),
-        AppText(
-          l10n.onboardingFundsDescription,
-          overflow: TextOverflow.fade,
-        ),
+        AppText(l10n.onboardingFundsDescription, overflow: TextOverflow.fade),
         const SizedBox(height: AppSpacing.s16),
         Column(
           spacing: AppSpacing.s16,
-          children: features.map((f) => _FeatureRow(icon: f.$1, text: f.$2)).toList(),
+          children: features
+              .map((f) => _FeatureRow(icon: f.$1, text: f.$2))
+              .toList(),
         ),
         const SizedBox(height: AppSpacing.s32),
         AppButton(
-          isFromOnboarding ? l10n.onboardingFundsContinueButton : l10n.onboardingFundsGotItButton,
+          isFromOnboarding
+              ? l10n.onboardingFundsContinueButton
+              : l10n.onboardingFundsGotItButton,
           () {
             if (isFromOnboarding) {
               context.go(AppRoute.funds.path);
