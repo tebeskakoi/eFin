@@ -1,3 +1,4 @@
+import 'package:fintuck/core/enums/onboarding_step.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:fintuck/features/funds/presentation/funds_screen.dart';
@@ -8,12 +9,16 @@ import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/splash/presentation/splash_screen.dart';
 import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
 import 'package:fintuck/features/user/data/active_user_provider.dart';
+import 'package:fintuck/features/user/domain/user_extensions.dart';
 import 'package:fintuck/features/user/presentation/user_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+String? _redirectTo(GoRouterState state, String targetPath) =>
+    state.matchedLocation == targetPath ? null : targetPath;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = ValueNotifier<AsyncValue>(const AsyncLoading());
@@ -28,21 +33,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refreshListenable,
 
     redirect: (context, state) {
-      final isGoingToOnboarding =
-          state.matchedLocation == AppRoute.onboarding.path;
-      final isGoingToSplash = state.matchedLocation == AppRoute.splash.path;
-
       final activeUserAsync = ref.read(activeUserProvider);
       if (activeUserAsync.isLoading) {
-        return isGoingToSplash ? null : AppRoute.splash.path;
+        return _redirectTo(state, AppRoute.splash.path);
       }
 
       final user = activeUserAsync.value?.valueOrNull;
+      if (user == null) return _redirectTo(state, AppRoute.onboarding.path);
 
-      if (user == null && !isGoingToOnboarding) return AppRoute.onboarding.path;
-      if (user != null && isGoingToSplash) return AppRoute.home.path;
+      final isFundsOnboardingDone = user.hasCompletedOnboarding(
+        OnboardingStep.funds,
+      );
 
-      return null;
+      if (!isFundsOnboardingDone) {
+        return _redirectTo(state, AppRoute.onboardingFunds.path);
+      }
+
+      return state.matchedLocation == AppRoute.splash.path
+          ? AppRoute.home.path
+          : null;
     },
 
     routes: [
@@ -56,7 +65,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoute.onboardingFunds.path,
-        builder: (_, _) => const FundsOnboardingScreen(),
+        builder: (_, state) {
+          final isFromOnboarding = state.extra != 'help';
+          return FundsOnboardingScreen(isFromOnboarding: isFromOnboarding);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
