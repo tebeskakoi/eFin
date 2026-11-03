@@ -8,6 +8,7 @@ import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/user_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/user/domain/user_constants.dart';
 import 'package:fintuck/features/user/domain/user_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,8 +17,9 @@ import 'package:uuid/uuid.dart';
 class UserRepository extends BaseRepository {
   static final _random = Random.secure();
 
-  UserRepository(super._appStateDao, this._userDao);
+  UserRepository(super._appStateDao, this._syncService, this._userDao);
 
+  final SyncService _syncService;
   final UserDao _userDao;
 
   Future<Result<User>> create({String? firebaseUid}) async {
@@ -64,7 +66,10 @@ class UserRepository extends BaseRepository {
   Future<Result<bool>> hasActiveUser() =>
       safeRead(() async => await appStateDao.getActiveUser() != null);
 
-  Future<Result<void>> completeOnboarding(OnboardingStep step) async {
+  Future<Result<void>> completeOnboarding(
+    OnboardingStep step, {
+    bool enqueue = true,
+  }) async {
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
@@ -73,7 +78,7 @@ class UserRepository extends BaseRepository {
     final updatedSet = {...user.completedOnboardingSet, step};
     final stringValue = updatedSet.map((e) => e.name).join(',');
 
-    return safeWrite(() async {
+    final result = await safeWrite(() async {
       await _userDao.updateByUuid(
         user.uuid,
         UsersCompanion(
@@ -82,6 +87,13 @@ class UserRepository extends BaseRepository {
         ),
       );
     });
+    if (result.isFailure) return result;
+
+    if (enqueue) {
+      await _syncService.enqueue(entityType: 'users', action: 'edit');
+    }
+
+    return const Success(null);
   }
 
   String _randomTag() {
@@ -102,6 +114,7 @@ class UserRepository extends BaseRepository {
 final userRepositoryProvider = Provider<UserRepository>((ref) {
   return UserRepository(
     ref.read(appStateDaoProvider),
+    ref.read(syncServiceProvider),
     ref.read(userDaoProvider),
   );
 });
