@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:drift/drift.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -7,6 +8,7 @@ import 'package:fintuck/data/local/daos/user_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/features/user/domain/user_constants.dart';
+import 'package:fintuck/features/user/domain/user_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -60,6 +62,25 @@ class UserRepository extends BaseRepository {
 
   Future<Result<bool>> hasActiveUser() =>
       safeRead(() async => await appStateDao.getActiveUser() != null);
+
+  Future<Result<void>> completeOnboarding(String key) async {
+    final userResult = await safeRead(() => appStateDao.getActiveUser());
+    if (userResult.isFailure) return Failure(userResult.errorOrNull!);
+    final user = userResult.valueOrNull;
+    if (user == null) return Failure(ActiveUserNotFound());
+
+    final updatedSet = {...user.completedOnboardingSet, key};
+
+    return safeWrite(() async {
+      await _userDao.updateByUuid(
+        user.uuid,
+        UsersCompanion(
+          completedOnboardings: Value(updatedSet.join(',')),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
 
   String _randomTag() {
     const letters = UserConstants.letters;
