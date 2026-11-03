@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:fintuck/core/enums/onboarding_step.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -63,19 +64,20 @@ class UserRepository extends BaseRepository {
   Future<Result<bool>> hasActiveUser() =>
       safeRead(() async => await appStateDao.getActiveUser() != null);
 
-  Future<Result<void>> completeOnboarding(String key) async {
+  Future<Result<void>> completeOnboarding(OnboardingStep step) async {
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
     if (user == null) return Failure(ActiveUserNotFound());
 
-    final updatedSet = {...user.completedOnboardingSet, key};
+    final updatedSet = {...user.completedOnboardingSet, step};
+    final stringValue = updatedSet.map((e) => e.name).join(',');
 
     return safeWrite(() async {
       await _userDao.updateByUuid(
         user.uuid,
         UsersCompanion(
-          completedOnboardings: Value(updatedSet.join(',')),
+          completedOnboardings: Value(stringValue),
           updatedAt: Value(DateTime.now()),
         ),
       );
