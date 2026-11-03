@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'fintuck_db'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -99,6 +99,9 @@ class AppDatabase extends _$AppDatabase {
           )
           WHERE workspace_uuid = ''
         ''');
+      }
+      if (from < 3) {
+        await m.addColumn(users, users.completedOnboardings);
       }
     },
     beforeOpen: (details) async {

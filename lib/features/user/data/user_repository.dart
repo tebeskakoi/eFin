@@ -38,6 +38,7 @@ class UserRepository extends BaseRepository {
       dateFormat: UserConstants.defaultDateFormat,
       timeFormat: UserConstants.defaultTimeFormat,
       firstDayOfWeek: UserConstants.defaultFirstDayOfWeek,
+      completedOnboardings: '',
       createdAt: now,
       updatedAt: now,
     );

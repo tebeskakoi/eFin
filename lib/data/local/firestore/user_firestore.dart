@@ -16,6 +16,7 @@ extension UserFirestore on User {
       firstDayOfWeek: UserFirstDayOfWeek.values.byName(
         data['first_day_of_week'] as String,
       ),
+      completedOnboardings: data['completed_onboardings'] as String? ?? '',
       deletedAt: (data['deleted_at'] as Timestamp?)?.toDate(),
       createdAt: (data['created_at'] as Timestamp).toDate(),
       updatedAt: (data['updated_at'] as Timestamp).toDate(),
@@ -32,6 +33,7 @@ extension UserFirestore on User {
       'date_format': u.dateFormat,
       'time_format': u.timeFormat.name,
       'first_day_of_week': u.firstDayOfWeek.name,
+      'completed_onboardings': u.completedOnboardings,
       'deleted_at': u.deletedAt != null
           ? Timestamp.fromDate(u.deletedAt!)
           : null,
