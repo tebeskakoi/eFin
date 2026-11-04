@@ -56,13 +56,14 @@ class DefaultFirebaseOptions {
     projectId: 'fintuck-dev',
     storageBucket: 'fintuck-dev.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyA0rhmt_BIXB0nTFDjunMkrK32j2E3KINk',
     appId: '1:171748026256:ios:043efdf1ea4be28368b515',
     messagingSenderId: '171748026256',
     projectId: 'fintuck-dev',
     storageBucket: 'fintuck-dev.firebasestorage.app',
+    androidClientId: '171748026256-7hdh2pcmsf2r86rdqqp47vi277nio74f.apps.googleusercontent.com',
+    iosClientId: '171748026256-osbo41850d104e4nmn1581msrsfpqns0.apps.googleusercontent.com',
     iosBundleId: 'com.example.fintuck',
   );
 }

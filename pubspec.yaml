@@ -31,6 +31,8 @@ dependencies:
   flutter_slidable: ^4.0.3
   flutter_svg: ^2.3.0
   uuid: ^4.6.0
+  firebase_crashlytics: ^4.3.10
+  firebase_analytics: ^11.6.0
 
 dev_dependencies:
   flutter_test:
