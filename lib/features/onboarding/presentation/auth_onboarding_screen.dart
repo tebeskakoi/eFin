@@ -1,3 +1,4 @@
+import 'package:fintuck/core/analytics/app_analytics.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
@@ -21,6 +22,12 @@ class AuthOnboardingScreen extends ConsumerStatefulWidget {
 
 class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
   bool _isPending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(analyticsProvider).logOnboardingStarted();
+  }
 
   Future<void> _onContinueOffline() async {
     if (_isPending) return;

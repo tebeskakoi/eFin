@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:fintuck/core/analytics/app_analytics.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -24,6 +25,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 class AuthRepository extends BaseRepository {
   AuthRepository(
     super._appStateDao,
+    this._analytics,
     this._cloudDao,
     this._syncService,
     this._pendingOperationDao,
@@ -34,6 +36,7 @@ class AuthRepository extends BaseRepository {
     this._onboardingRepo,
   );
 
+  final AppAnalytics _analytics;
   final CloudDao _cloudDao;
   final SyncService _syncService;
   final PendingOperationDao _pendingOperationDao;
@@ -111,6 +114,7 @@ class AuthRepository extends BaseRepository {
 
       FirebaseCrashlytics.instance.setUserIdentifier(uid);
       FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
+      _analytics.logAuthMethodChosen('google');
 
       return const Success(null);
     } on GoogleSignInException catch (e) {
@@ -161,6 +165,7 @@ class AuthRepository extends BaseRepository {
 
       FirebaseCrashlytics.instance.setUserIdentifier('offline_user');
       FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
+      _analytics.logAuthMethodChosen('offline');
 
       return const Success(null);
     }
@@ -224,6 +229,7 @@ class AuthRepository extends BaseRepository {
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
     ref.read(appStateDaoProvider),
+    ref.read(analyticsProvider),
     ref.read(cloudDaoProvider),
     ref.read(syncServiceProvider),
     ref.read(pendingOperationDaoProvider),

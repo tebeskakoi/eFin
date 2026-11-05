@@ -1,3 +1,4 @@
+import 'package:fintuck/core/analytics/app_analytics.dart';
 import 'package:fintuck/core/enums/onboarding_step.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
@@ -205,6 +206,7 @@ class _FeaturesBottomContent extends ConsumerWidget {
               : l10n.onboardingFundsGotItButton,
           () async {
             if (isFromOnboarding) {
+              ref.read(analyticsProvider).logOnboardingCompleted();
               await ref
                   .read(userRepositoryProvider)
                   .completeOnboarding(OnboardingStep.funds);

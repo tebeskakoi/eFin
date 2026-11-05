@@ -1,3 +1,4 @@
+import 'package:fintuck/core/analytics/app_analytics.dart';
 import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
@@ -23,6 +24,7 @@ enum TransactionField { categoryName, fundsName }
 class TransactionRepository extends BaseRepository {
   TransactionRepository(
     super._appStateDao,
+    this._analytics,
     this._syncService,
     this._accountDao,
     this._fundDao,
@@ -32,6 +34,7 @@ class TransactionRepository extends BaseRepository {
     this._transactionFundDao,
   );
 
+  final AppAnalytics _analytics;
   final SyncService _syncService;
   final AccountDao _accountDao;
   final FundDao _fundDao;
@@ -168,6 +171,11 @@ class TransactionRepository extends BaseRepository {
     if (result.isFailure) return Failure(result.valueOrNull!);
 
     if (enqueue) await _enqueue('create', tx.uuid, transactionFunds);
+
+    _analytics.logTransactionCreated(
+      type: transactionType.name,
+      fundsCount: nonZeroDivisions.length,
+    );
 
     return Success(tx);
   }
@@ -325,6 +333,8 @@ class TransactionRepository extends BaseRepository {
 
     if (enqueue) await _enqueue('delete', uuid, tfs);
 
+    _analytics.logTransactionDeleted();
+
     return result;
   }
 
@@ -352,6 +362,7 @@ class TransactionRepository extends BaseRepository {
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   return TransactionRepository(
     ref.read(appStateDaoProvider),
+    ref.read(analyticsProvider),
     ref.read(syncServiceProvider),
     ref.read(accountDaoProvider),
     ref.read(fundDaoProvider),

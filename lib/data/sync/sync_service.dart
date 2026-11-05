@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drift/drift.dart';
+import 'package:fintuck/core/analytics/app_analytics.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -35,6 +36,7 @@ class SyncService extends BaseRepository {
 
   SyncService(
     super._appStateDao,
+    this._analytics,
     this._cloudDao,
     this._pendingOperationDao,
     this._userDao,
@@ -46,6 +48,7 @@ class SyncService extends BaseRepository {
     this._transactionFundDao,
   );
 
+  final AppAnalytics _analytics;
   final CloudDao _cloudDao;
   final PendingOperationDao _pendingOperationDao;
   final UserDao _userDao;
@@ -141,9 +144,11 @@ class SyncService extends BaseRepository {
 
       try {
         await _cloudDao.writeBatch(pending);
-      } on FirebaseException catch (_) {
+      } on FirebaseException catch (e) {
+        _analytics.logSyncFailed(e.code);
         return Failure(DatabaseError());
       } catch (e, st) {
+        _analytics.logSyncFailed(e.toString());
         debugPrint('syncNow err: $e\n$st');
         return Failure(DatabaseError());
       }
@@ -403,6 +408,7 @@ class SyncService extends BaseRepository {
 final syncServiceProvider = Provider<SyncService>((ref) {
   final service = SyncService(
     ref.read(appStateDaoProvider),
+    ref.read(analyticsProvider),
     ref.read(cloudDaoProvider),
     ref.read(pendingOperationDaoProvider),
     ref.read(userDaoProvider),
