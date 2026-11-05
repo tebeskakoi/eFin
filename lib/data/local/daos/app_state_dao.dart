@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/tables/app_state_table.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 part 'app_state_dao.g.dart';
 
@@ -19,13 +20,19 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
   Stream<String?> watchActiveWorkspaceUuid() =>
       select(appState).watchSingleOrNull().map((a) => a?.activeWorkspaceUuid);
 
-  Future<void> setActiveWorkspaceUuid(String workspaceUuid) =>
-      into(appState).insertOnConflictUpdate(
-        AppStateCompanion.insert(
-          id: const Value(1),
-          activeWorkspaceUuid: Value(workspaceUuid),
-        ),
-      );
+  Future<void> setActiveWorkspaceUuid(String workspaceUuid) {
+    FirebaseCrashlytics.instance.setCustomKey(
+      'active_workspace_uuid',
+      workspaceUuid,
+    );
+
+    return into(appState).insertOnConflictUpdate(
+      AppStateCompanion.insert(
+        id: const Value(1),
+        activeWorkspaceUuid: Value(workspaceUuid),
+      ),
+    );
+  }
 
   Future<User?> getActiveUser() async {
     final result = await managers.appState

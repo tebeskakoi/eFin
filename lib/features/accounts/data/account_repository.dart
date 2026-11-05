@@ -16,6 +16,8 @@ class AccountRepository extends BaseRepository {
   final AccountDao _accountDao;
 
   Future<Result<Account>> create({bool enqueue = true}) async {
+    logAction('Create account');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;

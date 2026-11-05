@@ -33,6 +33,8 @@ class FundRepository extends BaseRepository {
     Map<String, int>? allFundPercents,
     bool enqueue = true,
   }) async {
+    logAction('Create fund');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -83,6 +85,8 @@ class FundRepository extends BaseRepository {
     Map<String, int>? allFundPercents,
     bool enqueue = true,
   }) async {
+    logAction('Edit fund');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -201,6 +205,8 @@ class FundRepository extends BaseRepository {
   Future<Result<AppError?>> createSeed({
     required List<({String name, int percent})> initialFunds,
   }) async {
+    logAction('Create funds seed');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;

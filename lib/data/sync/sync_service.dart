@@ -24,6 +24,7 @@ import 'package:fintuck/data/local/firestore/user_firestore.dart';
 import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -130,6 +131,14 @@ class SyncService extends BaseRepository {
       final pending = pendingResult.valueOrNull!;
       if (pending.isEmpty) return const Success(null);
 
+      FirebaseCrashlytics.instance.log(
+        'Sync: Started push, ops count: ${pending.length}',
+      );
+      FirebaseCrashlytics.instance.setCustomKey(
+        'pending_ops_count',
+        pending.length,
+      );
+
       try {
         await _cloudDao.writeBatch(pending);
       } on FirebaseException catch (_) {
@@ -204,6 +213,11 @@ class SyncService extends BaseRepository {
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
 
+    final lastSync = await appStateDao.getLastSyncAt();
+    FirebaseCrashlytics.instance.log(
+      'Sync: Started pull, lastSyncAt: $lastSync',
+    );
+
     return safeRead(() async {
       final remoteUser = await _cloudDao.getUser(uid);
       if (remoteUser != null) {
@@ -222,7 +236,6 @@ class SyncService extends BaseRepository {
         );
       }
 
-      final lastSync = await appStateDao.getLastSyncAt();
       for (final entry in _pullHandlers.entries) {
         final docs = await _cloudDao.query(
           workspaceUuid: ws.uuid,

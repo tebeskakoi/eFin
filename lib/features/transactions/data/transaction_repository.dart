@@ -49,6 +49,8 @@ class TransactionRepository extends BaseRepository {
     DateTime? date,
     bool enqueue = true,
   }) async {
+    logAction('Create transaction');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;
@@ -298,6 +300,8 @@ class TransactionRepository extends BaseRepository {
   }
 
   Future<Result<AppError?>> delete(String uuid, {bool enqueue = true}) async {
+    logAction('Delete transaction');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;

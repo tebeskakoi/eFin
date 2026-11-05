@@ -17,6 +17,8 @@ class CategoryRepository extends BaseRepository {
   final CategoryDao _categoryDao;
 
   Future<Result<Category>> create(String name, {bool enqueue = true}) async {
+    logAction('Create category');
+
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
     final ws = wsResult.valueOrNull!;

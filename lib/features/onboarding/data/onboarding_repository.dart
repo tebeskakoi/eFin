@@ -26,6 +26,8 @@ class OnboardingRepository extends BaseRepository {
     String? firebaseUid,
     required List<({String name, int percent})> initialFunds,
   }) async {
+    logAction('Initialize new user');
+
     final existing = await safeRead(() => appStateDao.getActiveUser());
     if (existing.isSuccess && existing.valueOrNull != null) {
       return const Success(null);

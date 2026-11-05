@@ -23,6 +23,8 @@ class UserRepository extends BaseRepository {
   final UserDao _userDao;
 
   Future<Result<User>> create({String? firebaseUid}) async {
+    logAction('Create user');
+
     final usersResult = await safeRead(() => _userDao.getAll());
     if (usersResult.isFailure) return Failure(usersResult.errorOrNull!);
     final users = usersResult.valueOrNull!;

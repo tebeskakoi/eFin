@@ -16,6 +16,7 @@ import 'package:fintuck/features/onboarding/data/onboarding_repository.dart';
 import 'package:fintuck/features/sessions/data/session_lifecycle_notifier.dart';
 import 'package:fintuck/features/sessions/data/session_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -108,6 +109,9 @@ class AuthRepository extends BaseRepository {
       await _sessionRepo.registerSession();
       _sessionLifecycleNotifier.watch();
 
+      FirebaseCrashlytics.instance.setUserIdentifier(uid);
+      FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
+
       return const Success(null);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
@@ -154,6 +158,9 @@ class AuthRepository extends BaseRepository {
         await appStateDao.setActiveUserUuid(offlineUser.uuid);
         await appStateDao.setActiveWorkspaceUuid(ws.first.uuid);
       });
+
+      FirebaseCrashlytics.instance.setUserIdentifier('offline_user');
+      FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
 
       return const Success(null);
     }
@@ -203,6 +210,9 @@ class AuthRepository extends BaseRepository {
 
       await _auth.signOut();
       _syncService.dispose();
+
+      FirebaseCrashlytics.instance.setUserIdentifier('offline_user');
+      FirebaseCrashlytics.instance.setCustomKey('is_authenticated', false);
 
       return const Success(null);
     } finally {

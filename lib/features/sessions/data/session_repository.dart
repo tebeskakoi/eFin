@@ -60,6 +60,8 @@ class SessionRepository extends BaseRepository {
   }
 
   Future<Result<AppError?>> registerSession() async {
+    logAction('Register session');
+
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
@@ -126,6 +128,8 @@ class SessionRepository extends BaseRepository {
   }
 
   Future<Result<AppError?>> refreshSessionMeta() async {
+    logAction('Refresh session');
+
     final userResult = await safeRead(() => appStateDao.getActiveUser());
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
     final user = userResult.valueOrNull;
