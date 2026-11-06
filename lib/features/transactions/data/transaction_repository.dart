@@ -16,6 +16,7 @@ import 'package:fintuck/features/categories/data/category_repository.dart';
 import 'package:fintuck/features/categories/domain/category_constants.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
+import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -54,130 +55,139 @@ class TransactionRepository extends BaseRepository {
   }) async {
     logAction('Create transaction');
 
-    final wsResult = await requireWorkspace();
-    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
-    final ws = wsResult.valueOrNull!;
+    final trace = FirebasePerformance.instance.newTrace('transaction_create');
+    await trace.start();
 
-    final now = DateTime.now();
-    final nonZeroDivisions = Map.fromEntries(
-      divisionByFunds.entries.where((entry) => entry.value != 0),
-    );
-    final trimmedCounterparty = counterparty?.trim();
-    final trimmedCategory = category?.trim();
+    try {
+      final wsResult = await requireWorkspace();
+      if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+      final ws = wsResult.valueOrNull!;
 
-    if (amount <= TransactionConstants.minAmount) {
-      return Failure(InvalidTransactionAmount());
-    }
-    if (amount > TransactionConstants.maxAmount) {
-      return Failure(TransactionAmountTooLarge());
-    }
-    if (nonZeroDivisions.isEmpty) return Failure(EmptyFundDivision());
-    if (trimmedCounterparty != null && trimmedCounterparty.isEmpty) {
-      return Failure(EmptyTransactionCounterparty());
-    }
-    if (trimmedCounterparty != null &&
-        trimmedCounterparty.length >
-            TransactionConstants.maxCounterpartyLength) {
-      return Failure(TransactionCounterpartyTooLong());
-    }
-    if (trimmedCategory != null && trimmedCategory.isEmpty) {
-      return Failure(EmptyTransactionCategory());
-    }
-    if (trimmedCategory != null &&
-        trimmedCategory.length > CategoryConstants.maxNameLength) {
-      return Failure(CategoryNameTooLong());
-    }
-    for (final divisionByFund in nonZeroDivisions.entries) {
-      if (divisionByFund.value < FundConstants.minPercent ||
-          divisionByFund.value > FundConstants.maxPercent) {
-        return Failure(PercentageOutOfRange());
+      final now = DateTime.now();
+      final nonZeroDivisions = Map.fromEntries(
+        divisionByFunds.entries.where((entry) => entry.value != 0),
+      );
+      final trimmedCounterparty = counterparty?.trim();
+      final trimmedCategory = category?.trim();
+
+      if (amount <= TransactionConstants.minAmount) {
+        return Failure(InvalidTransactionAmount());
       }
-    }
-    if (nonZeroDivisions.values.fold(0, (a, b) => a + b) !=
-        FundConstants.totalPercent) {
-      return Failure(InvalidTotalPercentage());
-    }
+      if (amount > TransactionConstants.maxAmount) {
+        return Failure(TransactionAmountTooLarge());
+      }
+      if (nonZeroDivisions.isEmpty) return Failure(EmptyFundDivision());
+      if (trimmedCounterparty != null && trimmedCounterparty.isEmpty) {
+        return Failure(EmptyTransactionCounterparty());
+      }
+      if (trimmedCounterparty != null &&
+          trimmedCounterparty.length >
+              TransactionConstants.maxCounterpartyLength) {
+        return Failure(TransactionCounterpartyTooLong());
+      }
+      if (trimmedCategory != null && trimmedCategory.isEmpty) {
+        return Failure(EmptyTransactionCategory());
+      }
+      if (trimmedCategory != null &&
+          trimmedCategory.length > CategoryConstants.maxNameLength) {
+        return Failure(CategoryNameTooLong());
+      }
+      for (final divisionByFund in nonZeroDivisions.entries) {
+        if (divisionByFund.value < FundConstants.minPercent ||
+            divisionByFund.value > FundConstants.maxPercent) {
+          return Failure(PercentageOutOfRange());
+        }
+      }
+      if (nonZeroDivisions.values.fold(0, (a, b) => a + b) !=
+          FundConstants.totalPercent) {
+        return Failure(InvalidTotalPercentage());
+      }
 
-    final fundsCheck = await safeRead(
-      () =>
-          _fundDao.allExistInWorkspace(ws.uuid, nonZeroDivisions.keys.toList()),
-    );
-    if (fundsCheck.isFailure) return Failure(fundsCheck.errorOrNull!);
-    if (fundsCheck.valueOrNull != true) return Failure(FundNotFound());
+      final fundsCheck = await safeRead(
+        () => _fundDao.allExistInWorkspace(
+          ws.uuid,
+          nonZeroDivisions.keys.toList(),
+        ),
+      );
+      if (fundsCheck.isFailure) return Failure(fundsCheck.errorOrNull!);
+      if (fundsCheck.valueOrNull != true) return Failure(FundNotFound());
 
-    final accountsFetch = await safeRead(
-      () => _accountDao.getByWorkspaceUuid(ws.uuid),
-    );
-    if (accountsFetch.isFailure) return Failure(accountsFetch.errorOrNull!);
-    final accounts = accountsFetch.valueOrNull!;
-    if (accounts.isEmpty) return Failure(AccountNotFound());
-    final account = accounts.first;
+      final accountsFetch = await safeRead(
+        () => _accountDao.getByWorkspaceUuid(ws.uuid),
+      );
+      if (accountsFetch.isFailure) return Failure(accountsFetch.errorOrNull!);
+      final accounts = accountsFetch.valueOrNull!;
+      if (accounts.isEmpty) return Failure(AccountNotFound());
+      final account = accounts.first;
 
-    final catResult = category != null
-        ? await _categoryRepo.create(category)
-        : null;
-    if (catResult != null && catResult.isFailure) {
-      return Failure(catResult.errorOrNull!);
-    }
-    final cat = catResult?.valueOrNull!;
+      final catResult = category != null
+          ? await _categoryRepo.create(category)
+          : null;
+      if (catResult != null && catResult.isFailure) {
+        return Failure(catResult.errorOrNull!);
+      }
+      final cat = catResult?.valueOrNull!;
 
-    final tx = Transaction(
-      uuid: const Uuid().v4(),
-      workspaceUuid: ws.uuid,
-      type: transactionType,
-      amount: amount,
-      currencyCode: account.currencyCode,
-      categoryUuid: cat?.uuid,
-      date: date ?? now,
-      accountUuid: account.uuid,
-      counterparty: trimmedCounterparty,
-      isExcludedFromStats: TransactionConstants.defaultIsExcludedFromStats,
-      createdAt: now,
-      updatedAt: now,
-    );
-
-    final transactionFundsCompanions = <TransactionFundsCompanion>[];
-    final transactionFunds = <TransactionFund>[];
-    var distributed = 0;
-
-    for (final d in nonZeroDivisions.entries) {
-      final fundAmount = d == nonZeroDivisions.entries.last
-          ? amount - distributed
-          : amount * d.value ~/ FundConstants.totalPercent;
-
-      if (fundAmount == 0) continue;
-
-      final transactionFund = TransactionFund(
+      final tx = Transaction(
         uuid: const Uuid().v4(),
         workspaceUuid: ws.uuid,
-        transactionUuid: tx.uuid,
-        fundUuid: d.key,
-        amount: transactionType.sign * fundAmount,
+        type: transactionType,
+        amount: amount,
+        currencyCode: account.currencyCode,
+        categoryUuid: cat?.uuid,
+        date: date ?? now,
+        accountUuid: account.uuid,
+        counterparty: trimmedCounterparty,
+        isExcludedFromStats: TransactionConstants.defaultIsExcludedFromStats,
         createdAt: now,
         updatedAt: now,
       );
 
-      transactionFunds.add(transactionFund);
-      transactionFundsCompanions.add(transactionFund.toCompanion(true));
-      distributed += fundAmount;
-    }
+      final transactionFundsCompanions = <TransactionFundsCompanion>[];
+      final transactionFunds = <TransactionFund>[];
+      var distributed = 0;
 
-    final result = await safeWrite(() {
-      return _transactionDao.createWithFunds(
-        tx.toCompanion(true),
-        transactionFundsCompanions,
+      for (final d in nonZeroDivisions.entries) {
+        final fundAmount = d == nonZeroDivisions.entries.last
+            ? amount - distributed
+            : amount * d.value ~/ FundConstants.totalPercent;
+
+        if (fundAmount == 0) continue;
+
+        final transactionFund = TransactionFund(
+          uuid: const Uuid().v4(),
+          workspaceUuid: ws.uuid,
+          transactionUuid: tx.uuid,
+          fundUuid: d.key,
+          amount: transactionType.sign * fundAmount,
+          createdAt: now,
+          updatedAt: now,
+        );
+
+        transactionFunds.add(transactionFund);
+        transactionFundsCompanions.add(transactionFund.toCompanion(true));
+        distributed += fundAmount;
+      }
+
+      final result = await safeWrite(() {
+        return _transactionDao.createWithFunds(
+          tx.toCompanion(true),
+          transactionFundsCompanions,
+        );
+      });
+      if (result.isFailure) return Failure(result.valueOrNull!);
+
+      if (enqueue) await _enqueue('create', tx.uuid, transactionFunds);
+
+      _analytics.logTransactionCreated(
+        type: transactionType.name,
+        fundsCount: nonZeroDivisions.length,
       );
-    });
-    if (result.isFailure) return Failure(result.valueOrNull!);
 
-    if (enqueue) await _enqueue('create', tx.uuid, transactionFunds);
-
-    _analytics.logTransactionCreated(
-      type: transactionType.name,
-      fundsCount: nonZeroDivisions.length,
-    );
-
-    return Success(tx);
+      return Success(tx);
+    } finally {
+      await trace.stop();
+    }
   }
 
   Stream<Result<List<EnrichedTransaction>>> watchAll({
@@ -290,7 +300,13 @@ class TransactionRepository extends BaseRepository {
   }
 
   Stream<Result<int>> watchTotalBalance() async* {
+    final trace = FirebasePerformance.instance.newTrace(
+      'home_balance_calculation',
+    );
+    await trace.start();
+
     final wsResult = await requireWorkspace();
+    await trace.stop();
     if (wsResult.isFailure) {
       yield Failure(wsResult.errorOrNull!);
       return;

@@ -26,6 +26,7 @@ import 'package:fintuck/data/local/firestore/workspace_firestore.dart';
 import 'package:fintuck/data/sync/cloud_dao.dart';
 import 'package:fintuck/data/sync/firestore_cloud_dao.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -260,12 +261,17 @@ class SyncService extends BaseRepository {
   Future<Result<AppError?>> fullSync() async {
     if (_isSyncing) return const Success(null);
     _isSyncing = true;
+
+    final trace = FirebasePerformance.instance.newTrace('sync_full');
+    await trace.start();
+
     try {
       final push = await syncNow();
       final pull = await pullChanges();
       return push.isFailure ? push : pull;
     } finally {
       _isSyncing = false;
+      await trace.stop();
     }
   }
 
@@ -310,54 +316,61 @@ class SyncService extends BaseRepository {
   }
 
   Future<Result<AppError?>> pushAllLocalData() async {
-    final wsResult = await requireWorkspace();
-    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
-    final ws = wsResult.valueOrNull!;
+    final trace = FirebasePerformance.instance.newTrace('sync_push_all');
+    await trace.start();
 
-    final onlineUserResult = await _getActiveOnlineUser();
-    if (onlineUserResult.isFailure) {
-      return Failure(onlineUserResult.errorOrNull!);
+    try {
+      final wsResult = await requireWorkspace();
+      if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+      final ws = wsResult.valueOrNull!;
+
+      final onlineUserResult = await _getActiveOnlineUser();
+      if (onlineUserResult.isFailure) {
+        return Failure(onlineUserResult.errorOrNull!);
+      }
+      final user = onlineUserResult.valueOrNull;
+      if (user == null) return const Success(null);
+      final uid = user.firebaseUid!;
+
+      return await safeRead(() async {
+        final accounts = await _accountDao.getByWorkspaceUuid(ws.uuid);
+        final categories = await _categoryDao.getByWorkspaceUuid(ws.uuid);
+        final transactions = await _transactionDao.getByWorkspaceUuid(ws.uuid);
+        final tfs = await _transactionFundDao.getByWorkspaceUuid(ws.uuid);
+
+        final operations = <PendingOperation>[];
+
+        operations.add(_createOp(uid, ws.uuid, 'users', uid));
+        operations.add(_createOp(uid, ws.uuid, 'workspaces', ws.uuid));
+
+        for (final a in accounts) {
+          operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid));
+        }
+        operations.add(_createOp(uid, ws.uuid, 'funds', null));
+        for (final c in categories) {
+          operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid));
+        }
+        for (final t in transactions) {
+          operations.add(_createOp(uid, ws.uuid, 'transactions', t.uuid));
+        }
+        for (final tf in tfs) {
+          operations.add(_createOp(uid, ws.uuid, 'transactionFunds', tf.uuid));
+        }
+
+        const batchSize = 400;
+        for (var i = 0; i < operations.length; i += batchSize) {
+          final end = (i + batchSize < operations.length)
+              ? i + batchSize
+              : operations.length;
+          final chunk = operations.sublist(i, end);
+          await _cloudDao.writeBatch(chunk);
+        }
+
+        return null;
+      });
+    } finally {
+      await trace.stop();
     }
-    final user = onlineUserResult.valueOrNull;
-    if (user == null) return const Success(null);
-    final uid = user.firebaseUid!;
-
-    return safeRead(() async {
-      final accounts = await _accountDao.getByWorkspaceUuid(ws.uuid);
-      final categories = await _categoryDao.getByWorkspaceUuid(ws.uuid);
-      final transactions = await _transactionDao.getByWorkspaceUuid(ws.uuid);
-      final tfs = await _transactionFundDao.getByWorkspaceUuid(ws.uuid);
-
-      final operations = <PendingOperation>[];
-
-      operations.add(_createOp(uid, ws.uuid, 'users', uid));
-      operations.add(_createOp(uid, ws.uuid, 'workspaces', ws.uuid));
-
-      for (final a in accounts) {
-        operations.add(_createOp(uid, ws.uuid, 'accounts', a.uuid));
-      }
-      operations.add(_createOp(uid, ws.uuid, 'funds', null));
-      for (final c in categories) {
-        operations.add(_createOp(uid, ws.uuid, 'categories', c.uuid));
-      }
-      for (final t in transactions) {
-        operations.add(_createOp(uid, ws.uuid, 'transactions', t.uuid));
-      }
-      for (final tf in tfs) {
-        operations.add(_createOp(uid, ws.uuid, 'transactionFunds', tf.uuid));
-      }
-
-      const batchSize = 400;
-      for (var i = 0; i < operations.length; i += batchSize) {
-        final end = (i + batchSize < operations.length)
-            ? i + batchSize
-            : operations.length;
-        final chunk = operations.sublist(i, end);
-        await _cloudDao.writeBatch(chunk);
-      }
-
-      return null;
-    });
   }
 
   Stream<Result<int>> watchCount() =>

@@ -18,6 +18,7 @@ import 'package:fintuck/features/sessions/data/session_lifecycle_notifier.dart';
 import 'package:fintuck/features/sessions/data/session_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -57,6 +58,9 @@ class AuthRepository extends BaseRepository {
   }) async {
     if (_isSigningIn) return const Success(null);
     _isSigningIn = true;
+
+    final trace = FirebasePerformance.instance.newTrace('auth_google_sign_in');
+    await trace.start();
 
     try {
       await GoogleSignIn.instance.initialize();
@@ -128,6 +132,7 @@ class AuthRepository extends BaseRepository {
       return Failure(AuthError());
     } finally {
       _isSigningIn = false;
+      await trace.stop();
     }
   }
 
