@@ -65,12 +65,12 @@ class UserProfileScreen extends ConsumerWidget {
                   context,
                   title: context.l10n.userProfileSignOutAlertDialogTitle,
                   content: context.l10n.userProfileSignOutAlertDialogContent,
-                  firstButton: AppDialogButton(
+                  firstButtonBuilder: (_) => AppDialogButton(
                     context.l10n.userProfileSignOutAlertDialogConfirm,
                     type: AppDialogButtonType.destructive,
                     action: () => ref.read(authRepositoryProvider).signOut(),
                   ),
-                  secondButton: AppDialogButton(
+                  secondButtonBuilder: (_) => AppDialogButton(
                     context.l10n.userProfileSignOutAlertDialogCancel,
                     type: AppDialogButtonType.cancel,
                   ),

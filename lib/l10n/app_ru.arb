@@ -452,5 +452,10 @@
   "securityDeleteTransactionTitle": "Удаление операции",
   "@securityDeleteTransactionTitle": {
     "description": "Заголовок тумблера подтверждения удаления операции"
+  },
+
+  "commonDontAskAgain": "Больше не спрашивать",
+  "@commonDontAskAgain": {
+    "description": "Чекбокс в диалоговых окнах, который отключает повторный показ этого диалога"
   }
 }
