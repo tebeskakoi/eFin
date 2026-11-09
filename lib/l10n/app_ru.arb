@@ -431,5 +431,22 @@
   "userProfileSignOutAlertDialogCancel": "Отмена",
   "@userProfileSignOutAlertDialogCancel": {
     "description": "Кнопка отмены выхода из аккаунта"
+  },
+
+  "securityHeader": "Защита",
+  "@securityHeader": {
+    "description": "Заголовок страницы Защита"
+  },
+  "securityActionsTitle": "Защита от случайных действий",
+  "@securityActionsTitle": {
+    "description": "Заголовок раздела настроек безопасности (только подтверждения)"
+  },
+  "securityActionsDescription": "Спрашивать подтверждение перед важными действиями",
+  "@securityActionsDescription": {
+    "description": "Описание раздела подтверждений. Общее для всех тумблеров удаления"
+  },
+  "securityDeleteTransactionTitle": "Удаление операции",
+  "@securityDeleteTransactionTitle": {
+    "description": "Заголовок тумблера подтверждения удаления операции"
   }
 }

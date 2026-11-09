@@ -6,7 +6,8 @@ enum AppRoute {
   transactions('/transactions'),
   funds('/funds'),
   profile('/profile'),
-  userProfile('/profile/user-profile');
+  userProfile('/profile/user-profile'),
+  security('/profile/security');
 
   const AppRoute(this.path);
   final String path;

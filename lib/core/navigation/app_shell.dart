@@ -55,7 +55,11 @@ class AppShell extends StatelessWidget {
     }
 
     if (location == AppRoute.userProfile.path) {
-      return ShellConfig(title: l10n.userProfileHeader, activeTab: null);
+      return ShellConfig(title: l10n.userProfileHeader);
+    }
+
+    if (location == AppRoute.security.path) {
+      return ShellConfig(title: l10n.securityHeader);
     }
 
     return ShellConfig(title: defaultTitle, activeTab: defaultTab);
@@ -116,7 +120,7 @@ class AppShell extends StatelessWidget {
 class ShellConfig {
   const ShellConfig({
     required this.title,
-    required this.activeTab,
+    this.activeTab,
     this.extendBodyBehindAppBar = false,
     this.screenHandlesInsets = false,
     this.onFabPressed,
