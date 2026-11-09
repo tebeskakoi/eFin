@@ -10,6 +10,9 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
     with _$AppStateDaoMixin {
   AppStateDao(super.db);
 
+  Stream<AppStateData?> watchAppState() =>
+      select(appState).watchSingleOrNull();
+
   Future<Workspace?> getActiveWorkspace() async {
     final result = await managers.appState
         .withReferences((p) => p(activeWorkspaceUuid: true))

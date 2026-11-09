@@ -30,6 +30,10 @@ final appStateDaoProvider = Provider(
   (ref) => ref.read(databaseProvider).appStateDao,
 );
 
+final appStateProvider = StreamProvider<AppStateData?>(
+  (ref) => ref.watch(appStateDaoProvider).watchAppState(),
+);
+
 final pendingOperationDaoProvider = Provider(
   (ref) => ref.read(databaseProvider).pendingOperationDao,
 );
