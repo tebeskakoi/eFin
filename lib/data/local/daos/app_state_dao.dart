@@ -82,6 +82,14 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
         ),
       );
 
+  Future<void> updateRatingStatus({DateTime? lastPrompt, bool? isRated}) => into(appState)
+      .insertOnConflictUpdate(
+        AppStateCompanion(
+          lastRatingPromptDate: Value(lastPrompt),
+          isRatedInStore: Value.absentIfNull(isRated),
+        ),
+      );
+
   Future<bool> getAskBeforeDeleteTransaction() async =>
       (await select(appState).getSingleOrNull())?.askBeforeDeleteTransaction ??
       true;
