@@ -1,4 +1,5 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
+import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
@@ -6,22 +7,51 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
+enum AppTileIconStyle {
+  yellow,
+  black,
+  white;
+
+  const AppTileIconStyle();
+
+  ({Color background, Color foreground}) colors(AppCustomColors c) {
+    return switch (this) {
+      AppTileIconStyle.yellow => (
+        background: c.primary,
+        foreground: c.textPrimary,
+      ),
+      AppTileIconStyle.black => (
+        background: c.backgroundInverse,
+        foreground: c.textInverse,
+      ),
+      AppTileIconStyle.white => (
+        background: c.background,
+        foreground: c.textPrimary,
+      ),
+    };
+  }
+}
+
 class AppSettingsTile extends StatelessWidget {
   const AppSettingsTile({
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
+    this.subtitle,
+    this.iconStyle = AppTileIconStyle.black,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
+  final AppTileIconStyle iconStyle;
 
   @override
   Widget build(BuildContext context) {
+    final iconColors = iconStyle.colors(context.colors);
+
     return InkWell(
       onTap: onTap,
       highlightColor: Colors.transparent,
@@ -36,13 +66,13 @@ class AppSettingsTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.s4),
               decoration: BoxDecoration(
-                color: context.colors.primary,
+                color: iconColors.background,
                 borderRadius: AppRadii.smAll,
               ),
               child: Icon(
                 icon,
                 size: AppSizes.xsIconSize,
-                color: context.colors.textPrimary,
+                color: iconColors.foreground,
               ),
             ),
 
@@ -52,11 +82,12 @@ class AppSettingsTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppText(title, style: AppTypography.textBodySmallBold),
-                  AppText(
-                    subtitle,
-                    style: AppTypography.textCaption,
-                    color: context.colors.textSecondary,
-                  ),
+                  if (subtitle != null)
+                    AppText(
+                      subtitle!,
+                      style: AppTypography.textCaption,
+                      color: context.colors.textSecondary,
+                    ),
                 ],
               ),
             ),
