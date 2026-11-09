@@ -6,7 +6,7 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/transactions/data/total_balance_provider.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
-import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
+import 'package:fintuck/features/transactions/presentation/widgets/transaction_list_view.dart';
 import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_section_header.dart';
@@ -72,34 +72,33 @@ class HomeScreen extends ConsumerWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppSectionHeader(
-                  title: context.l10n.homeLastTransactionsTitle,
-                  actions: [
-                    AppIconButton(
-                      onTap: () => context.go(AppRoute.transactions.path),
-                      icon: Icons.east_rounded,
-                      hasBackground: false,
+              spacing: AppSpacing.s8,
+              children: transactionsListAsync.when(
+                loading: () => [const CircularProgressIndicator()],
+                error: (_, _) => [AppText(context.l10n.commonLoadError)],
+                data: (transactionsResult) {
+                  if (transactionsResult.isFailure) {
+                    debugPrint(transactionsResult.errorOrNull.toString());
+                    return [AppText(context.l10n.commonLoadError)];
+                  }
+                  final txs = transactionsResult.valueOrNull!;
+                  if (txs.isEmpty) return [const SizedBox.shrink()];
+
+                  return [
+                    AppSectionHeader(
+                      title: context.l10n.homeLastTransactionsTitle,
+                      actions: [
+                        AppIconButton(
+                          onTap: () => context.go(AppRoute.transactions.path),
+                          icon: Icons.east_rounded,
+                          hasBackground: false,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                transactionsListAsync.when(
-                  data: (transactionsResult) {
-                    if (transactionsResult.isFailure) {
-                      debugPrint(transactionsResult.errorOrNull.toString());
-                      return Text(context.l10n.commonLoadError);
-                    }
-                    final items = transactionsResult.valueOrNull!
-                        .take(5)
-                        .map(TransactionRow.new)
-                        .toList();
-                    return Column(spacing: AppSpacing.s8, children: items);
-                  },
-                  error: (_, _) => Text(context.l10n.commonLoadError),
-                  loading: () => const CircularProgressIndicator(),
-                ),
-              ],
+                    TransactionListView(transactions: txs.take(5).toList()),
+                  ];
+                },
+              ),
             ),
           ),
         ],
