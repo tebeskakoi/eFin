@@ -32,6 +32,8 @@ enum AppTileIconStyle {
   }
 }
 
+enum AppTileTrailing { navigate, externalLink }
+
 class AppSettingsTile extends StatelessWidget {
   const AppSettingsTile({
     super.key,
@@ -40,6 +42,7 @@ class AppSettingsTile extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.iconStyle = AppTileIconStyle.black,
+    this.trailingType = AppTileTrailing.navigate,
   });
 
   final IconData icon;
@@ -47,6 +50,7 @@ class AppSettingsTile extends StatelessWidget {
   final String? subtitle;
   final VoidCallback onTap;
   final AppTileIconStyle iconStyle;
+  final AppTileTrailing trailingType;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +98,9 @@ class AppSettingsTile extends StatelessWidget {
             ),
 
             Icon(
-              Icons.chevron_right_rounded,
+              trailingType == AppTileTrailing.navigate
+                  ? Icons.chevron_right_rounded
+                  : Icons.call_made_rounded,
               color: context.colors.textSecondary,
             ),
           ],
