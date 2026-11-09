@@ -2,10 +2,12 @@ import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/extensions/nav_tab_extension.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/nav_tab.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/funds/presentation/sheets/create_fund_sheet.dart';
 import 'package:fintuck/features/transactions/presentation/sheets/create_transaction_sheet.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_fab.dart';
 import 'package:fintuck/shared/widgets/navigation/app_bottom_nav.dart';
@@ -55,11 +57,11 @@ class AppShell extends StatelessWidget {
     }
 
     if (location == AppRoute.userProfile.path) {
-      return ShellConfig(title: l10n.userProfileHeader);
+      return ShellConfig(title: l10n.userProfileHeader, showBackButton: true);
     }
 
     if (location == AppRoute.security.path) {
-      return ShellConfig(title: l10n.securityHeader);
+      return ShellConfig(title: l10n.securityHeader, showBackButton: true);
     }
 
     return ShellConfig(title: defaultTitle, activeTab: defaultTab);
@@ -79,6 +81,11 @@ class AppShell extends StatelessWidget {
         extendBody: true,
         extendBodyBehindAppBar: config.extendBodyBehindAppBar,
         appBar: AppBar(
+          titleSpacing: config.showBackButton ? AppSpacing.s4 : AppSpacing.s32,
+          leadingWidth: AppSizes.appBarLeadingWidth,
+          leading: config.showBackButton
+              ? AppIconButton(onTap: context.pop, icon: Icons.chevron_left)
+              : null,
           title: AppText(config.title, style: AppTypography.textH1),
         ),
         body: config.screenHandlesInsets
@@ -124,6 +131,7 @@ class ShellConfig {
     this.extendBodyBehindAppBar = false,
     this.screenHandlesInsets = false,
     this.onFabPressed,
+    this.showBackButton = false,
   });
 
   final String title;
@@ -131,4 +139,5 @@ class ShellConfig {
   final bool extendBodyBehindAppBar;
   final bool screenHandlesInsets;
   final VoidCallback? onFabPressed;
+  final bool showBackButton;
 }

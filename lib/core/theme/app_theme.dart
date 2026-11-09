@@ -29,7 +29,6 @@ class AppTheme {
       scrolledUnderElevation: AppSizes.elevationDefault,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.bottomLgAll),
       centerTitle: false,
-      titleSpacing: AppSpacing.s32,
       toolbarHeight: AppSizes.appBarHeight,
       titleTextStyle: AppTypography.textH1.copyWith(color: AppColors.black),
     ),

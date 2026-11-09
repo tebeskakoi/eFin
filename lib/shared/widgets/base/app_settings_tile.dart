@@ -55,6 +55,7 @@ class AppSettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       highlightColor: Colors.transparent,
+      splashColor: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s16,
