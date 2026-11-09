@@ -102,6 +102,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(users, users.completedOnboardings);
+        await m.addColumn(appState, appState.askBeforeDeleteTransaction);
       }
     },
     beforeOpen: (details) async {

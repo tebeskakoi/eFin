@@ -13,6 +13,8 @@ class AppState extends Table {
       text().nullable().references(Users, #uuid, onDelete: KeyAction.setNull)();
   TextColumn get currentSessionUuid => text().nullable()();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
+  BoolColumn get askBeforeDeleteTransaction =>
+    boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

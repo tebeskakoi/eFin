@@ -79,4 +79,15 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
           lastSyncAt: Value(lastSyncAt),
         ),
       );
+
+  Future<bool> getAskBeforeDeleteTransaction() async =>
+      (await select(appState).getSingleOrNull())?.askBeforeDeleteTransaction ?? true;
+
+  Future<void> setAskBeforeDeleteTransaction(bool value) => into(appState)
+      .insertOnConflictUpdate(
+        AppStateCompanion.insert(
+          id: const Value(1),
+          askBeforeDeleteTransaction: Value(value),
+        ),
+      );
 }
