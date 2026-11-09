@@ -327,6 +327,10 @@
   "@profileAuthButton": {
     "description": "Кнопка авторизации в разделе профиль"
   },
+  "profileProtectionTitle": "Защита",
+  "@profileProtectionTitle": {
+    "description": "Заголовок пункта меню в профиле, открывающего страницу настроек защиты"
+  },
   "profileHelpFundsTitle": "Как работают фонды?",
   "@profileHelpFundsTitle": {
     "description": "Заголовок пункта меню в профиле, открывающего справку о фондах"

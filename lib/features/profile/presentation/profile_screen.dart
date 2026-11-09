@@ -19,7 +19,6 @@ class ProfileScreen extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.s16,
       children: [
         UserDataBuilder(
           builder: (_, user, pendingCount) {
@@ -37,6 +36,16 @@ class ProfileScreen extends ConsumerWidget {
                     context.l10n.profileAuthButton,
                     () => context.showAppBottomSheet((_) => const AuthSheet()),
                   ),
+                const SizedBox(height: AppSpacing.s8),
+                AppSettingsGroup(
+                  children: [
+                    AppSettingsTile(
+                      icon: Icons.fingerprint_rounded,
+                      title: context.l10n.profileProtectionTitle,
+                      onTap: () => context.push(AppRoute.security.path),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.s8),
                 AppSettingsGroup(
                   children: [
