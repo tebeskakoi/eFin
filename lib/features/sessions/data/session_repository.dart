@@ -49,10 +49,9 @@ class SessionRepository extends BaseRepository {
 
     yield* _cloudDao.watchSession(user.firebaseUid!, sessionUuid).map((data) {
       if (data == null) return const Success(SessionStatus.revoked);
-      if (data['revoked_at'] != null) {
-        return const Success(SessionStatus.revoked);
-      }
-      if ((data['expires_at'] as Timestamp).toDate().isBefore(DateTime.now())) {
+      if (data['revoked_at'] != null ||
+          (data['expires_at'] as Timestamp).toDate().isBefore(DateTime.now()) ||
+          data['build_number'] == null) {
         return const Success(SessionStatus.revoked);
       }
       return const Success(SessionStatus.active);
@@ -107,6 +106,7 @@ class SessionRepository extends BaseRepository {
       'platform': Platform.operatingSystem,
       'os_version': osVersion,
       'app_version': '${AppInfo.version}+${AppInfo.buildNumber}',
+      'build_number': AppInfo.buildNumber,
       'ip_address': await _tryGetIp(),
       'user_agent': [
         deviceName,
