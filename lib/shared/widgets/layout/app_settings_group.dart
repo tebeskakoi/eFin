@@ -20,7 +20,7 @@ class AppSettingsGroup extends StatelessWidget {
         children: [
           for (int i = 0; i < children.length; i++) ...[
             children[i],
-            if (i < children.length - 1) 
+            if (i < children.length - 1)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.s12),
                 child: AppDivider(),

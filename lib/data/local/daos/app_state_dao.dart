@@ -10,8 +10,7 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
     with _$AppStateDaoMixin {
   AppStateDao(super.db);
 
-  Stream<AppStateData?> watchAppState() =>
-      select(appState).watchSingleOrNull();
+  Stream<AppStateData?> watchAppState() => select(appState).watchSingleOrNull();
 
   Future<Workspace?> getActiveWorkspace() async {
     final result = await managers.appState
@@ -84,10 +83,11 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
       );
 
   Future<bool> getAskBeforeDeleteTransaction() async =>
-      (await select(appState).getSingleOrNull())?.askBeforeDeleteTransaction ?? true;
+      (await select(appState).getSingleOrNull())?.askBeforeDeleteTransaction ??
+      true;
 
-  Future<void> setAskBeforeDeleteTransaction(bool value) => into(appState)
-      .insertOnConflictUpdate(
+  Future<void> setAskBeforeDeleteTransaction(bool value) =>
+      into(appState).insertOnConflictUpdate(
         AppStateCompanion.insert(
           id: const Value(1),
           askBeforeDeleteTransaction: Value(value),

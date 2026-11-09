@@ -89,7 +89,8 @@ class _AppAlertDialogState extends State<AppAlertDialog> {
                         width: AppSizes.xsIconSize,
                         child: Checkbox(
                           value: _dontAskAgain,
-                          onChanged: (val) => setState(() => _dontAskAgain = val ?? false),
+                          onChanged: (val) =>
+                              setState(() => _dontAskAgain = val ?? false),
                           activeColor: context.colors.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadii.xsm),

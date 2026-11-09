@@ -32,7 +32,11 @@ class TransactionsScreen extends ConsumerWidget {
         );
   }
 
-  Future<void> _deleteTransaction(BuildContext context, WidgetRef ref, Transaction tx) async {
+  Future<void> _deleteTransaction(
+    BuildContext context,
+    WidgetRef ref,
+    Transaction tx,
+  ) async {
     final l10n = context.l10n;
     final appStateDao = ref.read(appStateDaoProvider);
     final askBeforeDelete = await appStateDao.getAskBeforeDeleteTransaction();
@@ -52,7 +56,9 @@ class TransactionsScreen extends ConsumerWidget {
           l10n.transactionDeleteDialogConfirm,
           type: AppDialogButtonType.destructive,
           action: () async {
-            if (dontAskAgain) await appStateDao.setAskBeforeDeleteTransaction(false);
+            if (dontAskAgain) {
+              await appStateDao.setAskBeforeDeleteTransaction(false);
+            }
             await _performDelete(ref, tx);
           },
         ),
@@ -63,7 +69,9 @@ class TransactionsScreen extends ConsumerWidget {
   }
 
   Future<void> _performDelete(WidgetRef ref, Transaction tx) async {
-    final result = await ref.read(transactionRepositoryProvider).delete(tx.uuid);
+    final result = await ref
+        .read(transactionRepositoryProvider)
+        .delete(tx.uuid);
     if (result.isFailure) debugPrint(result.errorOrNull.toString());
   }
 }

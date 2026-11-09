@@ -14,7 +14,7 @@ class AppState extends Table {
   TextColumn get currentSessionUuid => text().nullable()();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
   BoolColumn get askBeforeDeleteTransaction =>
-    boolean().withDefault(const Constant(true))();
+      boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
