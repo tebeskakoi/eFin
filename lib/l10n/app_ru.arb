@@ -281,6 +281,23 @@
     "description": "Значение по умолчанию в строке операции, если категория не указана"
   },
 
+  "transactionDeleteDialogTitle": "Удаление операции",
+  "@transactionDeleteDialogTitle": {
+    "description": "Заголовок диалога подтверждения удаления транзакции"
+  },
+  "transactionDeleteDialogContent": "Операция исчезнет из истории, а баланс фондов автоматически обновится. Это действие нельзя отменить.",
+  "@transactionDeleteDialogContent": {
+    "description": "Описание в диалоге удаления транзакции"
+  },
+  "transactionDeleteDialogConfirm": "Удалить",
+  "@transactionDeleteDialogConfirm": {
+    "description": "Кнопка подтверждения удаления транзакции"
+  },
+  "transactionDeleteDialogCancel": "Отмена",
+  "@transactionDeleteDialogCancel": {
+    "description": "Кнопка отмены удаления транзакции"
+  },
+
   "categoryNameTooLongError": "Слишком длинное имя — не больше {count} символов",
   "@categoryNameTooLongError": {
     "description": "Ошибка под полем названия категории, когда превышена максимальная длина",
