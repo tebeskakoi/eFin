@@ -6,6 +6,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
   final Color primary;
   final Color negative;
   final Color positive;
+  final Color positiveLight;
   final Color textPrimary;
   final Color textSecondary;
   final Color textInverse;
@@ -24,6 +25,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     required this.primary,
     required this.negative,
     required this.positive,
+    required this.positiveLight,
     required this.textPrimary,
     required this.textSecondary,
     required this.textInverse,
@@ -43,6 +45,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     primary: AppColors.primary,
     negative: AppColors.negative,
     positive: AppColors.positive,
+    positiveLight: AppColors.positiveLight,
     textPrimary: AppColors.black,
     textSecondary: AppColors.nerolacRockslide,
     textInverse: AppColors.white,
@@ -63,6 +66,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
     Color? primary,
     Color? negative,
     Color? positive,
+    Color? positiveLight,
     Color? textPrimary,
     Color? textSecondary,
     Color? textInverse,
@@ -81,6 +85,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       primary: primary ?? this.primary,
       negative: negative ?? this.negative,
       positive: positive ?? this.positive,
+      positiveLight: positiveLight ?? this.positiveLight,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textInverse: textInverse ?? this.textInverse,
@@ -104,6 +109,7 @@ class AppCustomColors extends ThemeExtension<AppCustomColors> {
       primary: Color.lerp(primary, other.primary, t)!,
       negative: Color.lerp(negative, other.negative, t)!,
       positive: Color.lerp(positive, other.positive, t)!,
+      positiveLight: Color.lerp(positiveLight, other.positiveLight, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textInverse: Color.lerp(textInverse, other.textInverse, t)!,
