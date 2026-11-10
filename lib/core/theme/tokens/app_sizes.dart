@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AppSizes {
+  static const double carouselViewportFraction = 0.85;
+
   static const double elevationDefault = 0;
   static const double outlinedBorderWidth = 1;
   static const double dividerHeight = 1;
@@ -13,7 +15,12 @@ class AppSizes {
   static const double appBarLeadingWidth = 64;
   static const double appLogoSize = 64;
   static const double fundShareInputWidth = 120;
+  static const double accountCardHeight = 144;
   static const double splashScreenAppIconSize = 256;
+
+  static const double indicatorDotHeight = 6;
+  static const double indicatorDotWidth = 6;
+  static const double indicatorActiveWidth = 16;
 
   static const double mUserAvatarSize = 48;
   static const double lUserAvatarSize = 96;
