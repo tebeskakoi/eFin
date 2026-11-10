@@ -4,7 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
-enum AppDialogButtonType { destructive, cancel }
+enum AppDialogButtonType { primary, destructive, cancel }
 
 class AppDialogButton extends StatelessWidget {
   const AppDialogButton(
@@ -20,18 +20,19 @@ class AppDialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isPrimary = type == AppDialogButtonType.primary;
     final isDestructive = type == AppDialogButtonType.destructive;
 
     return Expanded(
       child: ElevatedButton(
         onPressed: () {
-          Navigator.of(context).pop(false);
           if (action != null) action!();
+          Navigator.of(context).pop(false);
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: isDestructive
               ? context.colors.negative
-              : context.colors.surfaceAction,
+              : isPrimary ? context.colors.primary : context.colors.surfaceAction,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s16,
             vertical: AppSpacing.s12,
