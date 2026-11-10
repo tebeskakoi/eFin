@@ -64,6 +64,10 @@ class AppShell extends StatelessWidget {
       return ShellConfig(title: l10n.securityHeader, showBackButton: true);
     }
 
+    if (location == AppRoute.aboutApp.path) {
+      return ShellConfig(title: l10n.aboutAppHeader, showBackButton: true);
+    }
+
     return ShellConfig(title: defaultTitle, activeTab: defaultTab);
   }
 

@@ -496,5 +496,10 @@
   "legalConsentAccept": "Принять",
   "@legalConsentAccept": {
     "description": "Кнопка принятия правил"
+  },
+
+  "aboutAppHeader": "О приложении",
+  "@aboutAppHeader": {
+    "description": "Заголовок раздела О приложении"
   }
 }
