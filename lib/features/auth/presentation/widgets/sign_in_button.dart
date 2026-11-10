@@ -4,6 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
+import 'package:fintuck/features/auth/presentation/widgets/legal_consent_dialog.dart';
 import 'package:fintuck/features/funds/domain/fund_seeds.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
@@ -24,13 +25,16 @@ class _SignInButtonState extends ConsumerState<SignInButton> {
   Future<void> _onPressed() async {
     setState(() => _loading = true);
 
-    final authRepo = ref.read(authRepositoryProvider);
-    final result = await authRepo.signInWithGoogle(
-      initialFunds: FundSeeds.all(context.l10n),
-    );
+    await LegalConsentDialog.show(context, () async {
+      final authRepo = ref.read(authRepositoryProvider);
+      final result = await authRepo.signInWithGoogle(
+        initialFunds: FundSeeds.all(context.l10n),
+      );
 
-    if (!mounted) return;
-    if (result.isSuccess) widget.onSuccess?.call();
+      if (!mounted) return;
+      if (result.isSuccess) widget.onSuccess?.call();
+    });
+
     setState(() => _loading = false);
   }
 

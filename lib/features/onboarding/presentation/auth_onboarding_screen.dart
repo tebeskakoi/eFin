@@ -6,6 +6,7 @@ import 'package:fintuck/core/theme/tokens/app_images.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/features/auth/data/auth_repository.dart';
 import 'package:fintuck/features/auth/presentation/sheets/auth_sheet_content.dart';
+import 'package:fintuck/features/auth/presentation/widgets/legal_consent_dialog.dart';
 import 'package:fintuck/features/funds/domain/fund_seeds.dart';
 import 'package:fintuck/features/onboarding/presentation/widgets/onboarding_layout.dart';
 import 'package:flutter/material.dart';
@@ -33,13 +34,15 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
     if (_isPending) return;
     setState(() => _isPending = true);
     try {
-      final result = await ref
-          .read(authRepositoryProvider)
-          .continueOffline(initialFunds: FundSeeds.all(context.l10n));
-      if (!mounted) return;
-      if (result.isSuccess || result.errorOrNull is ActiveUserAlreadyExists) {
-        context.go(AppRoute.home.path);
-      }
+      await LegalConsentDialog.show(context, () async {
+        final result = await ref
+            .read(authRepositoryProvider)
+            .continueOffline(initialFunds: FundSeeds.all(context.l10n));
+        if (!mounted) return;
+        if (result.isSuccess || result.errorOrNull is ActiveUserAlreadyExists) {
+          context.go(AppRoute.home.path);
+        }
+      });
     } finally {
       if (mounted) setState(() => _isPending = false);
     }
@@ -48,7 +51,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return OnboardingLayout(
-      onSkip: _isPending ? null : _onContinueOffline,
+      onSkip: _isPending ? () {} : _onContinueOffline,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s32),
         child: Image.asset(AppImages.onboardingAuth, fit: BoxFit.contain),
