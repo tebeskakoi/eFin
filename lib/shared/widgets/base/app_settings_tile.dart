@@ -9,8 +9,7 @@ import 'package:flutter/material.dart';
 
 enum AppTileIconStyle {
   yellow,
-  black,
-  white;
+  black;
 
   const AppTileIconStyle();
 
@@ -23,10 +22,6 @@ enum AppTileIconStyle {
       AppTileIconStyle.black => (
         background: c.backgroundInverse,
         foreground: c.textInverse,
-      ),
-      AppTileIconStyle.white => (
-        background: c.background,
-        foreground: c.textPrimary,
       ),
     };
   }
