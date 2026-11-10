@@ -501,5 +501,55 @@
   "aboutAppHeader": "О приложении",
   "@aboutAppHeader": {
     "description": "Заголовок раздела О приложении"
+  },
+  "aboutVersion": "Версия {version} ({build})",
+  "@aboutVersion": {
+    "description": "Отображение версии и номера сборки приложения на экране 'О приложении'. Например: Версия 0.3.0 (5)",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.3.0"
+      },
+      "build": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "aboutContactHeader": "Связь с разработчиком",
+  "@aboutContactHeader": {
+    "description": "Заголовок секции с контактами разработчика (почта, телеграм)"
+  },
+  "aboutTelegramName": "Telegram",
+  "@aboutTelegramName": {
+    "description": "Название мессенджера Telegram в списке контактов"
+  },
+  "aboutDocumentsHeader": "Документы",
+  "@aboutDocumentsHeader": {
+    "description": "Заголовок секции с юридическими документами и лицензиями"
+  },
+  "aboutPrivacyPolicy": "Политика конфиденциальности",
+  "@aboutPrivacyPolicy": {
+    "description": "Название документа 'Политика конфиденциальности' в списке файлов"
+  },
+  "aboutTermsOfUse": "Пользовательское соглашение",
+  "@aboutTermsOfUse": {
+    "description": "Название документа 'Пользовательское соглашение' в списке файлов"
+  },
+  "aboutDataConsent": "Согласие на обработку персональных данных",
+  "@aboutDataConsent": {
+    "description": "Название документа 'Согласие на обработку персональных данных' в списке файлов"
+  },
+  "aboutOpenSourceLicenses": "Лицензия Open Source",
+  "@aboutOpenSourceLicenses": {
+    "description": "Пункт меню, открывающий стандартный экран лицензий используемых пакетов (Flutter)"
+  },
+  "aboutCopySupportData": "Скопировать данные для поддержки",
+  "@aboutCopySupportData": {
+    "description": "Текст кнопки, которая копирует техническую информацию (версия, ОС, UUID) в буфер обмена"
+  },
+  "aboutCopied": "Скопировано!",
+  "@aboutCopied": {
+    "description": "Временный текст на кнопке копирования, который показывается на 2 секунды после успешного копирования"
   }
 }

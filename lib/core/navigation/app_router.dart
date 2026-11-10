@@ -5,6 +5,7 @@ import 'package:fintuck/features/funds/presentation/funds_screen.dart';
 import 'package:fintuck/features/home/presentation/home_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/auth_onboarding_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/funds_onboarding_screen.dart';
+import 'package:fintuck/features/profile/presentation/about_app_screen.dart';
 import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/profile/presentation/security_settings_screen.dart';
 import 'package:fintuck/features/splash/presentation/splash_screen.dart';
@@ -112,6 +113,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoute.security.path.split('/').last,
                     builder: (_, _) => const SecuritySettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoute.aboutApp.path.split('/').last,
+                    builder: (_, _) => const AboutAppScreen(),
                   ),
                 ],
               ),
