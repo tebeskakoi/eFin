@@ -13,8 +13,6 @@ class AppState extends Table {
       text().nullable().references(Users, #uuid, onDelete: KeyAction.setNull)();
   TextColumn get currentSessionUuid => text().nullable()();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
-  DateTimeColumn get lastRatingPromptDate => dateTime().nullable()();
-  BoolColumn get isRatedInStore => boolean().withDefault(const Constant(false))();
   BoolColumn get askBeforeDeleteTransaction =>
       boolean().withDefault(const Constant(true))();
 

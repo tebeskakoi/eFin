@@ -5,11 +5,7 @@ import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class AppFileTile extends StatelessWidget {
-  const AppFileTile({
-    super.key,
-    required this.title,
-    required this.onTap,
-  });
+  const AppFileTile({super.key, required this.title, required this.onTap});
 
   final String title;
   final VoidCallback onTap;
@@ -30,10 +26,7 @@ class AppFileTile extends StatelessWidget {
                 overflow: TextOverflow.fade,
               ),
             ),
-            Icon(
-              Icons.call_made_rounded,
-              color: context.colors.textSecondary,
-            ),
+            Icon(Icons.call_made_rounded, color: context.colors.textSecondary),
           ],
         ),
       ),

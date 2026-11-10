@@ -32,7 +32,9 @@ class AppDialogButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: isDestructive
               ? context.colors.negative
-              : isPrimary ? context.colors.primary : context.colors.surfaceAction,
+              : isPrimary
+              ? context.colors.primary
+              : context.colors.surfaceAction,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s16,
             vertical: AppSpacing.s12,

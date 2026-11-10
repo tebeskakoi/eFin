@@ -20,10 +20,7 @@ class SecuritySettingsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(
-          context.l10n.securityActionsTitle,
-          style: AppTypography.textH3,
-        ),
+        AppText(context.l10n.securityActionsTitle, style: AppTypography.textH3),
         AppText(
           context.l10n.securityActionsDescription,
           style: AppTypography.textBodySmall,

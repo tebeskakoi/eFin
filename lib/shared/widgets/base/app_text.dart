@@ -65,9 +65,9 @@ class _AppTextState extends State<AppText> {
 
     for (final match in regex.allMatches(widget.text)) {
       if (match.start > lastMatchEnd) {
-        spans.add(TextSpan(
-          text: widget.text.substring(lastMatchEnd, match.start),
-        ));
+        spans.add(
+          TextSpan(text: widget.text.substring(lastMatchEnd, match.start)),
+        );
       }
 
       final linkText = match.group(1) ?? '';
@@ -77,13 +77,13 @@ class _AppTextState extends State<AppText> {
         ..onTap = () => context.launchUrlSafe(url);
       _recognizers.add(recognizer);
 
-      spans.add(TextSpan(
-        text: linkText,
-        style: baseStyle.copyWith(
-          decoration: TextDecoration.underline,
+      spans.add(
+        TextSpan(
+          text: linkText,
+          style: baseStyle.copyWith(decoration: TextDecoration.underline),
+          recognizer: recognizer,
         ),
-        recognizer: recognizer,
-      ));
+      );
 
       lastMatchEnd = match.end;
     }

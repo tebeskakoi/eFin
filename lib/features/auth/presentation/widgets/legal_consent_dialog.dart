@@ -11,7 +11,11 @@ class LegalConsentDialog {
     await AppAlertDialog.show(
       context,
       title: l10n.legalConsentTitle,
-      content: l10n.legalConsentContent(LegalUrls.privacyPolicy, LegalUrls.termsOfUse, LegalUrls.dataConsent),
+      content: l10n.legalConsentContent(
+        LegalUrls.privacyPolicy,
+        LegalUrls.termsOfUse,
+        LegalUrls.dataConsent,
+      ),
       firstButtonBuilder: (_) => AppDialogButton(
         l10n.legalConsentCancel,
         type: AppDialogButtonType.cancel,

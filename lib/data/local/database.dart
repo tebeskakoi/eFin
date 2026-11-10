@@ -103,8 +103,6 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.addColumn(users, users.completedOnboardings);
         await m.addColumn(appState, appState.askBeforeDeleteTransaction);
-        await m.addColumn(appState, appState.lastRatingPromptDate);
-        await m.addColumn(appState, appState.isRatedInStore);
       }
     },
     beforeOpen: (details) async {

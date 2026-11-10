@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:fintuck/core/constants/app_info.dart';
 import 'package:fintuck/core/constants/legal_urls.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
@@ -35,7 +36,8 @@ class _AboutAppScreenState extends ConsumerState<AboutAppScreen> {
     final ws = await appStateDao.getActiveWorkspace();
     final sessionUuid = await appStateDao.getCurrentSessionUuid();
 
-    final report = '''
+    final report =
+        '''
 === Fintuck Support ===
 Version: ${AppInfo.version} (${AppInfo.buildNumber})
 OS: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}
@@ -79,7 +81,10 @@ Session UUID: $sessionUuid
                 children: [
                   AppText(l10n.appTitle, style: AppTypography.textH2),
                   AppText(
-                    l10n.aboutVersion(AppInfo.version, AppInfo.buildNumber.toString()),
+                    l10n.aboutVersion(
+                      AppInfo.version,
+                      AppInfo.buildNumber.toString(),
+                    ),
                     style: AppTypography.textCaption,
                     color: context.colors.textSecondary,
                   ),
@@ -132,7 +137,8 @@ Session UUID: $sessionUuid
             ),
             AppFileTile(
               title: l10n.aboutOpenSourceLicenses,
-              onTap: () => showLicensePage(context: context, useRootNavigator: true),
+              onTap: () =>
+                  showLicensePage(context: context, useRootNavigator: true),
             ),
           ],
         ),
