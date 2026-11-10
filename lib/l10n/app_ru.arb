@@ -572,5 +572,9 @@
   "accountTypeCash": "Наличный",
   "@accountTypeCash": {
     "description": "Название типа счета (Наличный) по умолчанию, если не указан банк"
+  },
+  "accountSelectedLabel": "Выбран",
+  "@accountSelectedLabel": {
+    "description": "Метка на выбранной карточке счета"
   }
 }

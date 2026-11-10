@@ -42,7 +42,7 @@ class AccountOverviewCard extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.all(AppSpacing.s8),
                 child: Icon(
-                  Icons.credit_card_rounded,
+                  isDebit ? Icons.credit_card_rounded : Icons.account_balance_wallet_rounded,
                   color: isDebit ? colors.textInverse : colors.textPrimary,
                 ),
               ),
