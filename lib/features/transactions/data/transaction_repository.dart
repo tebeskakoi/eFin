@@ -313,7 +313,7 @@ class TransactionRepository extends BaseRepository {
     }
     final ws = wsResult.valueOrNull!;
 
-    yield* _transactionDao.watchAllByWorkspaceUuid(ws.uuid).map((transactions) {
+    yield* _transactionDao.watchByWorkspaceUuid(ws.uuid).map((transactions) {
       final int totalBalance = transactions.fold(
         0,
         (a, t) => a + t.type.sign * t.amount,
