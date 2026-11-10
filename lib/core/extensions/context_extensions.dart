@@ -1,6 +1,7 @@
 import 'package:fintuck/core/theme/theme_extensions.dart';
 import 'package:fintuck/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 extension AppContextX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
@@ -14,5 +15,14 @@ extension AppContextX on BuildContext {
       useRootNavigator: true,
       builder: builder,
     );
+  }
+
+  Future<void> launchUrlSafe(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    } else {
+      debugPrint('Не удалось открыть ссылку: $url');
+    }
   }
 }
