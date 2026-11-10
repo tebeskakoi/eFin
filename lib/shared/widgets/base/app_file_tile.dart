@@ -18,16 +18,20 @@ class AppFileTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      highlightColor: Colors.transparent,
-      splashColor: Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
         child: Row(
           spacing: AppSpacing.s32,
           children: [
-            Expanded(child: AppText(title, style: AppTypography.textBodySmall)),
+            Expanded(
+              child: AppText(
+                title,
+                style: AppTypography.textBodySmall,
+                overflow: TextOverflow.fade,
+              ),
+            ),
             Icon(
-              Icons.chevron_right_rounded,
+              Icons.call_made_rounded,
               color: context.colors.textSecondary,
             ),
           ],
