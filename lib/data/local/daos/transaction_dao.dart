@@ -54,6 +54,13 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  Stream<List<Transaction>> watchByAccountUuid(String accountUuid) {
+    return (select(transactions)..where(
+          (t) => t.accountUuid.equals(accountUuid) & t.deletedAt.isNull(),
+        ))
+        .watch();
+  }
+
   Future<bool> existsByWorkspaceAndUuid(
     String workspaceUuid,
     String uuid,

@@ -18,6 +18,10 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     accounts,
   )..where((t) => t.workspaceUuid.equals(workspaceUuid))).get();
 
+  Stream<List<Account>> watchByWorkspaceUuid(String workspaceUuid) => (select(
+    accounts,
+  )..where((f) => f.workspaceUuid.equals(workspaceUuid))).watch();
+
   Future<void> applySyncChange(AccountsCompanion remote) async {
     final uuid = remote.uuid.value;
 
