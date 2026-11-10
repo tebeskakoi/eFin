@@ -474,5 +474,27 @@
   "commonDontAskAgain": "Больше не спрашивать",
   "@commonDontAskAgain": {
     "description": "Чекбокс в диалоговых окнах, который отключает повторный показ этого диалога"
+  },
+
+  "legalConsentTitle": "Добро пожаловать!",
+  "@legalConsentTitle": {
+    "description": "Заголовок диалога согласия с правилами"
+  },
+  "legalConsentContent": "Для продолжения работы нужно принять [политику конфиденциальности]({privacyUrl}), [пользовательское соглашение]({termsUrl}) и [согласие на обработку персональных данных]({consentUrl}).",
+  "@legalConsentContent": {
+    "description": "Текст диалога согласия с правилами. Ссылки в формате Markdown: [текст](url)",
+    "placeholders": {
+      "privacyUrl": { "type": "String" },
+      "termsUrl": { "type": "String" },
+      "consentUrl": { "type": "String" }
+    }
+  },
+  "legalConsentCancel": "Отмена",
+  "@legalConsentCancel": {
+    "description": "Кнопка отмены в диалоге согласия"
+  },
+  "legalConsentAccept": "Принять",
+  "@legalConsentAccept": {
+    "description": "Кнопка принятия правил"
   }
 }

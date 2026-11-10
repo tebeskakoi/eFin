@@ -70,6 +70,7 @@ class _AppAlertDialogState extends State<AppAlertDialog> {
               widget.content,
               style: AppTypography.textBodySmall,
               overflow: TextOverflow.fade,
+              parseLinks: true,
             ),
             const SizedBox(height: AppSpacing.s16),
 
