@@ -356,6 +356,14 @@
   "@profileHelpFundsSubtitle": {
     "description": "Подзаголовок (описание) пункта меню справки о фондах в профиле"
   },
+  "profileAboutAppTitle": "О приложении",
+  "@profileAboutAppTitle": {
+    "description": "Заголовок пункта меню в профиле, открывающего справку о приложении"
+  },
+  "profileAboutAppSubtitle": "Версия и справка",
+  "@profileAboutAppSubtitle": {
+    "description": "Подзаголовок (описание) пункта меню справки о приложении"
+  },
 
   "authGoogleSignInButton": "Войти с Google",
   "@authGoogleSignInButton": {

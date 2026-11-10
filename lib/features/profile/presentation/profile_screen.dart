@@ -16,6 +16,8 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 if (user.firebaseUid == null)
                   AppButton(
-                    context.l10n.profileAuthButton,
+                    l10n.profileAuthButton,
                     () => context.showAppBottomSheet((_) => const AuthSheet()),
                   ),
                 const SizedBox(height: AppSpacing.s8),
@@ -41,7 +43,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     AppSettingsTile(
                       icon: Icons.fingerprint_rounded,
-                      title: context.l10n.profileProtectionTitle,
+                      title: l10n.profileProtectionTitle,
                       onTap: () => context.push(AppRoute.security.path),
                     ),
                   ],
@@ -51,13 +53,19 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     AppSettingsTile(
                       icon: Icons.help_outline_rounded,
-                      title: context.l10n.profileHelpFundsTitle,
-                      subtitle: context.l10n.profileHelpFundsSubtitle,
+                      title: l10n.profileHelpFundsTitle,
+                      subtitle: l10n.profileHelpFundsSubtitle,
                       iconStyle: AppTileIconStyle.yellow,
                       onTap: () => context.push(
                         AppRoute.onboardingFunds.path,
                         extra: 'help',
                       ),
+                    ),
+                    AppSettingsTile(
+                      icon: Icons.info_outline_rounded,
+                      title: l10n.profileAboutAppTitle,
+                      subtitle: l10n.profileAboutAppSubtitle,
+                      onTap: () => context.push(AppRoute.aboutApp.path),
                     ),
                   ],
                 ),
