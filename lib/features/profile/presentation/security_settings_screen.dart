@@ -13,42 +13,38 @@ class SecuritySettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref
-        .watch(appStateProvider)
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => Center(child: Text(context.l10n.commonLoadError)),
-          data: (appState) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppText(
-                  context.l10n.securityActionsTitle,
-                  style: AppTypography.textH3,
-                ),
-                AppText(
-                  context.l10n.securityActionsDescription,
-                  style: AppTypography.textBodySmall,
-                  color: context.colors.textSecondary,
-                  overflow: TextOverflow.fade,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                AppSettingsGroup(
-                  children: [
-                    AppSettingsSwitchTile(
-                      title: context.l10n.securityDeleteTransactionTitle,
-                      value: appState?.askBeforeDeleteTransaction ?? true,
-                      onChanged: (newValue) async {
-                        await ref
-                            .read(appStateDaoProvider)
-                            .setAskBeforeDeleteTransaction(newValue);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        );
+    final appState = ref.watch(appStateProvider).value;
+
+    final askBeforeDelete = appState?.askBeforeDeleteTransaction ?? true;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(
+          context.l10n.securityActionsTitle,
+          style: AppTypography.textH3,
+        ),
+        AppText(
+          context.l10n.securityActionsDescription,
+          style: AppTypography.textBodySmall,
+          color: context.colors.textSecondary,
+          overflow: TextOverflow.fade,
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        AppSettingsGroup(
+          children: [
+            AppSettingsSwitchTile(
+              title: context.l10n.securityDeleteTransactionTitle,
+              value: askBeforeDelete,
+              onChanged: (newValue) async {
+                await ref
+                    .read(appStateDaoProvider)
+                    .setAskBeforeDeleteTransaction(newValue);
+              },
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
