@@ -17,10 +17,13 @@ extension AppContextX on BuildContext {
     );
   }
 
-  Future<void> launchUrlSafe(String url) async {
+  Future<void> launchUrlSafe(
+    String url, {
+    LaunchMode mode = LaunchMode.inAppBrowserView,
+  }) async {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      await launchUrl(uri, mode: mode);
     } else {
       debugPrint('Не удалось открыть ссылку: $url');
     }
