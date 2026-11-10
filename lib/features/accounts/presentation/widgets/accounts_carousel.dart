@@ -76,10 +76,7 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
 }
 
 class _CustomPageIndicator extends StatelessWidget {
-  const _CustomPageIndicator({
-    required this.count,
-    required this.currentIndex,
-  });
+  const _CustomPageIndicator({required this.count, required this.currentIndex});
 
   final int count;
   final int currentIndex;
@@ -95,9 +92,11 @@ class _CustomPageIndicator extends StatelessWidget {
           duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
           height: AppSizes.indicatorDotHeight,
-          width: isActive ? AppSizes.indicatorActiveWidth : AppSizes.indicatorDotWidth, 
+          width: isActive
+              ? AppSizes.indicatorActiveWidth
+              : AppSizes.indicatorDotWidth,
           decoration: BoxDecoration(
-            color: isActive 
+            color: isActive
                 ? context.colors.textPrimary
                 : context.colors.textPrimary.withValues(alpha: 0.3),
             borderRadius: AppRadii.fullAll,

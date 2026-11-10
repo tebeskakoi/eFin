@@ -4,6 +4,7 @@ import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
+import 'package:fintuck/features/accounts/presentation/widgets/accounts_carousel.dart';
 import 'package:fintuck/features/transactions/data/total_balance_provider.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/transaction_list_view.dart';
@@ -63,6 +64,8 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.s16),
+          const AccountsCarousel(),
           Padding(
             padding: const EdgeInsets.only(
               left: AppSpacing.s16,

@@ -23,7 +23,8 @@ class AccountOverviewCard extends StatelessWidget {
 
     final name = account.name ?? l10n.accountDefaultName;
     final balance = account.balance ?? 0;
-    final bankName = account.bankName ??
+    final bankName =
+        account.bankName ??
         (isDebit ? l10n.accountTypeDebit : l10n.accountTypeCash);
 
     return AppCard(
@@ -46,7 +47,10 @@ class AccountOverviewCard extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: AppText(bankName, style: AppTypography.textBodySmallBold),
+                child: AppText(
+                  bankName,
+                  style: AppTypography.textBodySmallBold,
+                ),
               ),
             ],
           ),
