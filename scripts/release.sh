@@ -17,7 +17,7 @@ echo "🔍 Анализ..."
 dart analyze
 
 echo "🏗️  Сборка APK..."
-flutter build apk --release --split-per-abi
+flutter build apk --release
 
 echo ""
 echo "✅ Готово. Файлы:"
