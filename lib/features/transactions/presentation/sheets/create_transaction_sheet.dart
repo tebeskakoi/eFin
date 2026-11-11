@@ -7,7 +7,10 @@ import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
+import 'package:fintuck/features/accounts/data/accounts_list_provider.dart' show accountsListProvider;
+import 'package:fintuck/features/accounts/presentation/widgets/account_selector.dart';
 import 'package:fintuck/features/categories/data/category_repository.dart';
 import 'package:fintuck/features/categories/domain/category_constants.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
@@ -44,11 +47,13 @@ class _CreateTransactionSheetState
   final _percentControllers = <String, AppFormFieldController>{};
 
   TransactionType _type = TransactionType.expense;
+  String? _selectedAccountUuid;
   Fund? _selectedFund;
   DateTime? _date;
   _Step _step = _Step.main;
   bool _isSubmitting = false;
 
+  List<EnrichedAccount> _existingAccounts = [];
   List<EnrichedFund> _existingFunds = [];
   List<Category> _existingCategories = [];
   final Map<String, int> _distributionFunds = {};
@@ -56,7 +61,7 @@ class _CreateTransactionSheetState
   @override
   void initState() {
     super.initState();
-    unawaited(_getFundsAndCategories());
+    unawaited(_loadInitialData());
   }
 
   @override
@@ -68,9 +73,11 @@ class _CreateTransactionSheetState
     super.dispose();
   }
 
-  Future<void> _getFundsAndCategories() async {
+  Future<void> _loadInitialData() async {
     final fundRepo = ref.read(fundRepositoryProvider);
     final categoryRepo = ref.read(categoryRepositoryProvider);
+
+    final accountsResult = await ref.read(accountsListProvider.future);
 
     final fundsResult = await fundRepo.getAll(fields: [FundField.balance]);
     final categoriesResult = await categoryRepo.getAll(limit: 500);
@@ -80,9 +87,14 @@ class _CreateTransactionSheetState
       debugPrint(categoriesResult.errorOrNull.toString());
     }
 
+    _existingAccounts = accountsResult.getOrElse((_) => []);
     _existingFunds = fundsResult.getOrElse((_) => []);
     _existingCategories = categoriesResult.getOrElse((_) => [])
       ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+
+    if (_existingAccounts.isNotEmpty) {
+      _selectedAccountUuid ??= _existingAccounts.first.uuid;
+    }
 
     for (final fund in _existingFunds) {
       _percentControllers[fund.uuid] = AppFormFieldController();
@@ -96,6 +108,7 @@ class _CreateTransactionSheetState
     setState(() => _isSubmitting = true);
 
     final type = _type;
+    final accountUuid = _selectedAccountUuid;
     final amount = _amountController.text.toScaledInt() ?? 0;
     final counterparty = _counterpartyController.text;
     final category = _categoryController.text;
@@ -142,12 +155,13 @@ class _CreateTransactionSheetState
   }
 
   bool get _canCreate {
+    final hasAccount = _selectedAccountUuid != null;
     final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
     final hasDestination =
         _selectedFund != null ||
         _type == TransactionType.income ||
         _distributionFunds.isNotEmpty;
-    return hasAmount && hasDestination && !_isSubmitting;
+    return hasAccount && hasAmount && hasDestination && !_isSubmitting;
   }
 
   @override
@@ -186,6 +200,13 @@ class _CreateTransactionSheetState
           },
           activeSegment: _type,
           onSelectionChanged: (value) => setState(() => _type = value),
+        ),
+        AccountSelector(
+          accounts: _existingAccounts,
+          selectedUuid: _selectedAccountUuid,
+          onAccountSelected: (account) {
+            setState(() => _selectedAccountUuid = account.uuid);
+          },
         ),
         AppFormField(
           label: l10n.transactionFormAmountLabel,
