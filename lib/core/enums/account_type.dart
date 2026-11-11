@@ -1,1 +1,1 @@
-enum AccountType { debit }
+enum AccountType { debit, cash }
