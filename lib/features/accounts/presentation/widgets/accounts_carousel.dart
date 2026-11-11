@@ -3,7 +3,9 @@ import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/features/accounts/data/accounts_list_provider.dart';
+import 'package:fintuck/features/accounts/domain/account_constants.dart';
 import 'package:fintuck/features/accounts/presentation/widgets/account_overview_card.dart';
+import 'package:fintuck/shared/widgets/base/app_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +41,9 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
 
         if (accounts.isEmpty) return const SizedBox.shrink();
 
+        final canCreateAccount = accounts.length < AccountConstants.maxAccounts;
+        final totalPages = accounts.length + (canCreateAccount ? 1 : 0);
+
         return Column(
           children: [
             SizedBox(
@@ -47,27 +52,37 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
                 controller: _pageController,
                 padEnds: false,
                 physics: const BouncingScrollPhysics(),
-                itemCount: accounts.length,
+                itemCount: totalPages,
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemBuilder: (context, index) {
+                  final isLast = index == totalPages - 1;
+
+                  if (canCreateAccount && index == accounts.length) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+                      child: AppActionButton(
+                        icon: Icons.add_rounded,
+                        label: context.l10n.accountCreateButton,
+                        style: AppActionButtonStyle.outlined,
+                      ),
+                    );
+                  }
+
                   return Padding(
                     padding: EdgeInsets.only(
                       left: AppSpacing.s16,
-                      right: index == accounts.length - 1 ? AppSpacing.s16 : 0,
+                      right: isLast ? AppSpacing.s16 : 0,
                     ),
                     child: AccountOverviewCard(accounts[index]),
                   );
                 },
               ),
             ),
-
-            if (accounts.length > 1) ...[
-              const SizedBox(height: AppSpacing.s16),
-              _CustomPageIndicator(
-                count: accounts.length,
-                currentIndex: _currentPage,
-              ),
-            ],
+            const SizedBox(height: AppSpacing.s16),
+            _CustomPageIndicator(
+              count: totalPages,
+              currentIndex: _currentPage,
+            ),
           ],
         );
       },

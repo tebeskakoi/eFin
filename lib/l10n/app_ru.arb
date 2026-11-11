@@ -576,5 +576,10 @@
   "accountSelectedLabel": "Выбран",
   "@accountSelectedLabel": {
     "description": "Метка на выбранной карточке счета"
+  },
+
+  "accountCreateButton": "Создать счёт",
+  "@accountCreateButton": {
+    "description": "Текст на кнопке в конце карусели счетов, открывающей форму создания счета"
   }
 }

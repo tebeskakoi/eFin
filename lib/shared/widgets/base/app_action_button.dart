@@ -75,6 +75,7 @@ class AppActionButton extends StatelessWidget {
           borderRadius: AppRadii.smAll,
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: AppSizes.lIconSize, color: s.foreground),
             AppText(
