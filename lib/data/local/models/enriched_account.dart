@@ -11,7 +11,6 @@ class EnrichedAccount extends Account {
         name: acc.name,
         iconCode: acc.iconCode,
         currencyCode: acc.currencyCode,
-        initialBalance: acc.initialBalance,
         bankName: acc.bankName,
         last4Digits: acc.last4Digits,
         debtUuid: acc.debtUuid,

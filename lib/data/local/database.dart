@@ -22,7 +22,6 @@ import 'package:fintuck/data/local/tables/transaction_fund_table.dart';
 import 'package:fintuck/data/local/tables/transaction_table.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
-import 'package:fintuck/features/accounts/domain/account_constants.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/user/domain/user_constants.dart';
 import 'package:fintuck/features/workspaces/domain/workspace_constants.dart';
@@ -57,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'fintuck_db'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -102,6 +101,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.addColumn(users, users.completedOnboardings);
         await m.addColumn(appState, appState.askBeforeDeleteTransaction);
+      }
+      if (from < 4) {
+        await m.dropColumn(accounts, 'initial_balance');
       }
     },
     beforeOpen: (details) async {

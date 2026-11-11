@@ -39,7 +39,6 @@ class AccountRepository extends BaseRepository {
       workspaceUuid: ws.uuid,
       type: AccountConstants.defaultType,
       currencyCode: ws.currencyCode,
-      initialBalance: 0,
       createdAt: now,
       updatedAt: now,
     );
