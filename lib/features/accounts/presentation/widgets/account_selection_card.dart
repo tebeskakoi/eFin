@@ -14,12 +14,12 @@ class AccountSelectionCard extends StatelessWidget {
   const AccountSelectionCard(
     this.account, {
     super.key,
-    required this.onTap,
+    this.onTap,
     this.isSelected = false,
   });
 
   final EnrichedAccount account;
-  final Function(EnrichedAccount account) onTap;
+  final Function(EnrichedAccount account)? onTap;
   final bool isSelected;
 
   @override
@@ -43,66 +43,70 @@ class AccountSelectionCard extends StatelessWidget {
         : (isSelected ? colors.background : colors.backgroundInverse);
     final iconColor = isDebit && !isSelected ? colors.textInverse : colors.textPrimary;
 
-    return GestureDetector(
-      onTap: () => onTap(account),
-      child: AppCard(
-        color: isSelected ? colors.backgroundInverse : null,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              spacing: AppSpacing.s12,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: AppRadii.smdAll,
+    return SizedBox(
+      height: AppSizes.accountSelectionCardHeight,
+      child: GestureDetector(
+        onTap: onTap != null ? () => onTap!(account) : null,
+        child: AppCard(
+          color: isSelected ? colors.backgroundInverse : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: AppSpacing.s12,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius: AppRadii.smdAll,
+                    ),
+                    padding: const EdgeInsets.all(AppSpacing.s8),
+                    child: Icon(
+                      isDebit
+                          ? Icons.credit_card_rounded
+                          : Icons.account_balance_wallet_rounded,
+                      color: iconColor,
+                      size: AppSizes.sIconSize,
+                    ),
                   ),
-                  padding: const EdgeInsets.all(AppSpacing.s8),
-                  child: Icon(
-                    isDebit
-                        ? Icons.credit_card_rounded
-                        : Icons.account_balance_wallet_rounded,
-                    color: iconColor,
-                    size: AppSizes.sIconSize,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          name,
+                          style: AppTypography.textBodyBold,
+                          color: primaryColor,
+                        ),
+                        AppText(
+                          bankName,
+                          style: AppTypography.textCaption,
+                          color: secondaryColor,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        name,
-                        style: AppTypography.textBodyBold,
-                        color: primaryColor,
-                      ),
-                      AppText(
-                        bankName,
-                        style: AppTypography.textCaption,
-                        color: secondaryColor,
-                      ),
-                    ],
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AppText(
+                    '${NumberFormatting.format(balance)} ₽',
+                    style: AppTypography.numberMedium,
+                    color: balance < 0 ? colors.negative : primaryColor,
                   ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                AppText(
-                  '${NumberFormatting.format(balance)} ₽',
-                  style: AppTypography.numberMedium,
-                  color: balance < 0 ? colors.negative : primaryColor,
-                ),
-                AppText(
-                  l10n.accountSelectedLabel,
-                  style: AppTypography.textCaptionBold,
-                  color: secondaryColor,
-                ),
-              ],
-            ),
-          ],
+                  if (isSelected)
+                    AppText(
+                      l10n.accountSelectedLabel,
+                      style: AppTypography.textCaptionBold,
+                      color: secondaryColor,
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
