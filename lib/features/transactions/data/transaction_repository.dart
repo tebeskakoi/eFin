@@ -139,7 +139,7 @@ class TransactionRepository extends BaseRepository {
         date: date ?? now,
         accountUuid: acc.uuid,
         counterparty: trimmedCounterparty,
-        isExcludedFromStats: TransactionConstants.defaultIsExcludedFromStats,
+        isExcludedFromStats: !transactionType.affectsStats,
         createdAt: now,
         updatedAt: now,
       );
