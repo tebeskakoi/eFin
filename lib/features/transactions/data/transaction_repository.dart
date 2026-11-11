@@ -46,6 +46,7 @@ class TransactionRepository extends BaseRepository {
 
   Future<Result<Transaction>> create({
     required TransactionType transactionType,
+    required String accountUuid,
     required int amount,
     required Map<String, int> divisionByFunds,
     String? counterparty,
@@ -112,13 +113,13 @@ class TransactionRepository extends BaseRepository {
       if (fundsCheck.isFailure) return Failure(fundsCheck.errorOrNull!);
       if (fundsCheck.valueOrNull != true) return Failure(FundNotFound());
 
-      final accountsFetch = await safeRead(
-        () => _accountDao.getByWorkspaceUuid(ws.uuid),
+      final accountResult = await safeRead(
+        () => _accountDao.getByUuidAndWorkspaceUuid(ws.uuid, accountUuid),
       );
-      if (accountsFetch.isFailure) return Failure(accountsFetch.errorOrNull!);
-      final accounts = accountsFetch.valueOrNull!;
-      if (accounts.isEmpty) return Failure(AccountNotFound());
-      final account = accounts.first;
+      if (accountResult.isFailure) return Failure(accountResult.errorOrNull!);
+
+      final acc = accountResult.valueOrNull;
+      if (acc == null) return Failure(AccountNotFound());
 
       final catResult = category != null
           ? await _categoryRepo.create(category)
@@ -133,10 +134,10 @@ class TransactionRepository extends BaseRepository {
         workspaceUuid: ws.uuid,
         type: transactionType,
         amount: amount,
-        currencyCode: account.currencyCode,
+        currencyCode: acc.currencyCode,
         categoryUuid: cat?.uuid,
         date: date ?? now,
-        accountUuid: account.uuid,
+        accountUuid: acc.uuid,
         counterparty: trimmedCounterparty,
         isExcludedFromStats: TransactionConstants.defaultIsExcludedFromStats,
         createdAt: now,

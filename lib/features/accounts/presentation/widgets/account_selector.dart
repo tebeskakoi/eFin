@@ -22,13 +22,11 @@ class AccountSelector extends StatelessWidget {
 
     if (accounts.length == 1) {
       final acc = accounts[0];
-      return AccountSelectionCard(
-        acc,
-        isSelected: acc.uuid == selectedUuid,
-      );
+      return AccountSelectionCard(acc, isSelected: acc.uuid == selectedUuid);
     }
 
-    final cardWidth = MediaQuery.sizeOf(context).width * AppSizes.accountSelectionWidthFactor;
+    final cardWidth =
+        MediaQuery.sizeOf(context).width * AppSizes.accountSelectionWidthFactor;
 
     return SizedBox(
       height: AppSizes.accountSelectionCardHeight,

@@ -9,7 +9,8 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
-import 'package:fintuck/features/accounts/data/accounts_list_provider.dart' show accountsListProvider;
+import 'package:fintuck/features/accounts/data/accounts_list_provider.dart'
+    show accountsListProvider;
 import 'package:fintuck/features/accounts/presentation/widgets/account_selector.dart';
 import 'package:fintuck/features/categories/data/category_repository.dart';
 import 'package:fintuck/features/categories/domain/category_constants.dart';
@@ -104,11 +105,11 @@ class _CreateTransactionSheetState
   }
 
   Future<void> _onCreate() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || _selectedAccountUuid == null) return;
     setState(() => _isSubmitting = true);
 
     final type = _type;
-    final accountUuid = _selectedAccountUuid;
+    final accountUuid = _selectedAccountUuid!;
     final amount = _amountController.text.toScaledInt() ?? 0;
     final counterparty = _counterpartyController.text;
     final category = _categoryController.text;
@@ -128,6 +129,7 @@ class _CreateTransactionSheetState
     final repo = ref.read(transactionRepositoryProvider);
     final result = await repo.create(
       transactionType: type,
+      accountUuid: accountUuid,
       amount: amount,
       divisionByFunds: divisionByFunds,
       counterparty: counterparty,

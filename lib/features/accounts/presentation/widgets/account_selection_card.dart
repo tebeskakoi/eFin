@@ -36,12 +36,16 @@ class AccountSelectionCard extends StatelessWidget {
         (isDebit ? l10n.accountTypeDebit : l10n.accountTypeCash);
 
     final primaryColor = isSelected ? colors.textInverse : colors.textPrimary;
-    final secondaryColor = isSelected ? colors.textInverse.withValues(alpha: 0.7) : colors.textSecondary;
+    final secondaryColor = isSelected
+        ? colors.textInverse.withValues(alpha: 0.7)
+        : colors.textSecondary;
 
     final iconBg = !isDebit
         ? colors.primary
         : (isSelected ? colors.background : colors.backgroundInverse);
-    final iconColor = isDebit && !isSelected ? colors.textInverse : colors.textPrimary;
+    final iconColor = isDebit && !isSelected
+        ? colors.textInverse
+        : colors.textPrimary;
 
     return SizedBox(
       height: AppSizes.accountSelectionCardHeight,
