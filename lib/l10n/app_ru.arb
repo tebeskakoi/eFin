@@ -590,7 +590,7 @@
   "@accountCreateTitle": {
     "description": "Заголовок шторки создания нового счета"
   },
-  "accountEditTitle": "Новый счёт",
+  "accountEditTitle": "Редактирование счёта",
   "@accountEditTitle": {
     "description": "Заголовок шторки редактирования счета"
   },

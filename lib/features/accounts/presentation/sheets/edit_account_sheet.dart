@@ -1,6 +1,6 @@
 import 'package:fintuck/core/enums/account_type.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/data/local/database.dart';
+import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/features/accounts/data/account_repository.dart';
 import 'package:fintuck/features/accounts/domain/account_constants.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class EditAccountSheet extends ConsumerStatefulWidget {
   const EditAccountSheet(this.account, {super.key});
 
-  final Account account;
+  final EnrichedAccount account;
 
   @override
   ConsumerState<EditAccountSheet> createState() => _EditAccountSheetState();

@@ -5,6 +5,7 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/features/accounts/data/accounts_list_provider.dart';
 import 'package:fintuck/features/accounts/domain/account_constants.dart';
 import 'package:fintuck/features/accounts/presentation/sheets/create_account_sheet.dart';
+import 'package:fintuck/features/accounts/presentation/sheets/edit_account_sheet.dart';
 import 'package:fintuck/features/accounts/presentation/widgets/account_overview_card.dart';
 import 'package:fintuck/shared/widgets/base/app_action_button.dart';
 import 'package:flutter/material.dart';
@@ -79,7 +80,12 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
                       left: AppSpacing.s16,
                       right: isLast ? AppSpacing.s16 : 0,
                     ),
-                    child: AccountOverviewCard(accounts[index]),
+                    child: AccountOverviewCard(
+                      accounts[index],
+                      onEdit: () => context.showAppBottomSheet(
+                        (_) => EditAccountSheet(accounts[index]),
+                      ),
+                    ),
                   );
                 },
               ),
