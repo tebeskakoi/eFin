@@ -10,6 +10,10 @@ final transactionsListProvider =
       final repo = ref.watch(transactionRepositoryProvider);
       yield* repo.watchAll(
         limit: 9999999999999,
-        fields: [TransactionField.categoryName, TransactionField.fundsName],
+        fields: [
+          TransactionField.categoryName,
+          TransactionField.fundsName,
+          TransactionField.account,
+        ],
       );
     });
