@@ -88,10 +88,14 @@ class AccountRepository extends BaseRepository {
     final List<TransactionFundsCompanion> txFunds = [];
 
     if (initialBalance > 0) {
-      final fundsResult = await safeRead(() => _fundDao.getByWorkspaceUuid(ws.uuid));
+      final fundsResult = await safeRead(
+        () => _fundDao.getByWorkspaceUuid(ws.uuid),
+      );
       if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
 
-      final funds = fundsResult.valueOrNull!.where((f) => f.distributionPercent > 0).toList();
+      final funds = fundsResult.valueOrNull!
+          .where((f) => f.distributionPercent > 0)
+          .toList();
       if (funds.isEmpty) return Failure(EmptyFundDivision());
 
       initialTx = Transaction(
@@ -114,7 +118,9 @@ class AccountRepository extends BaseRepository {
 
         final fundAmount = isLast
             ? initialBalance - distributed
-            : initialBalance * f.distributionPercent ~/ FundConstants.totalPercent;
+            : initialBalance *
+                  f.distributionPercent ~/
+                  FundConstants.totalPercent;
 
         if (fundAmount == 0) continue;
 
@@ -136,7 +142,10 @@ class AccountRepository extends BaseRepository {
     final writeResult = await safeWrite(() async {
       await _accountDao.create(acc.toCompanion(true));
       if (initialTx != null) {
-        await _transactionDao.createWithFunds(initialTx.toCompanion(true), txFunds);
+        await _transactionDao.createWithFunds(
+          initialTx.toCompanion(true),
+          txFunds,
+        );
       }
     });
     if (writeResult.isFailure) return Failure(writeResult.errorOrNull!);

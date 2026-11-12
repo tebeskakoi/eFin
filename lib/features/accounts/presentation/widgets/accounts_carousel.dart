@@ -60,7 +60,9 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
 
                   if (canCreateAccount && index == accounts.length) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s16,
+                      ),
                       child: AppActionButton(
                         icon: Icons.add_rounded,
                         label: context.l10n.accountCreateButton,
@@ -83,10 +85,7 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
               ),
             ),
             const SizedBox(height: AppSpacing.s16),
-            _CustomPageIndicator(
-              count: totalPages,
-              currentIndex: _currentPage,
-            ),
+            _CustomPageIndicator(count: totalPages, currentIndex: _currentPage),
           ],
         );
       },

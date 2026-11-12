@@ -20,12 +20,10 @@ class CreateAccountSheet extends ConsumerStatefulWidget {
   const CreateAccountSheet({super.key});
 
   @override
-  ConsumerState<CreateAccountSheet> createState() =>
-      _CreateAccountSheetState();
+  ConsumerState<CreateAccountSheet> createState() => _CreateAccountSheetState();
 }
 
-class _CreateAccountSheetState
-    extends ConsumerState<CreateAccountSheet> {
+class _CreateAccountSheetState extends ConsumerState<CreateAccountSheet> {
   final _nameController = AppFormFieldController();
   final _bankNameController = AppFormFieldController();
   final _initialBalanceController = AppFormFieldController();
@@ -112,8 +110,10 @@ class _CreateAccountSheetState
             suffixText: '₽',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [AmountInputFormatter()],
-            lostFocusFormatter: (s) =>
-                NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
+            lostFocusFormatter: (s) => NumberFormatting.format(
+              s.toScaledInt() ?? 0,
+              useGrouping: false,
+            ),
           ),
         ],
       ),
