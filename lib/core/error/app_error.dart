@@ -72,3 +72,13 @@ final class TransactionCounterpartyTooLong extends ValidationError {}
 final class EmptyTransactionCategory extends ValidationError {}
 
 final class CategoryNameTooLong extends ValidationError {}
+
+final class EmptyAccountName extends ValidationError {}
+
+final class AccountNameTooLong extends ValidationError {}
+
+final class AccountBankNameTooLong extends ValidationError {}
+
+final class InvalidAccountInitialBalance extends ValidationError {}
+
+final class AccountInitialBalanceTooLarge extends ValidationError {}

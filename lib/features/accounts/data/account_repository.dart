@@ -1,13 +1,19 @@
+import 'package:drift/drift.dart';
+import 'package:fintuck/core/enums/account_type.dart';
+import 'package:fintuck/core/enums/transaction_type.dart';
+import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
 import 'package:fintuck/data/local/daos/account_dao.dart';
+import 'package:fintuck/data/local/daos/fund_dao.dart';
 import 'package:fintuck/data/local/daos/transaction_dao.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/data/sync/sync_service.dart';
 import 'package:fintuck/features/accounts/domain/account_constants.dart';
-import 'package:flutter/material.dart';
+import 'package:fintuck/features/funds/domain/fund_constants.dart';
+import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_transform/stream_transform.dart';
 import 'package:uuid/uuid.dart';
@@ -20,13 +26,21 @@ class AccountRepository extends BaseRepository {
     this._syncService,
     this._accountDao,
     this._transactionDao,
+    this._fundDao,
   );
 
   final SyncService _syncService;
   final AccountDao _accountDao;
+  final FundDao _fundDao;
   final TransactionDao _transactionDao;
 
-  Future<Result<Account>> create({bool enqueue = true}) async {
+  Future<Result<Account>> create({
+    AccountType accountType = AccountConstants.defaultType,
+    String? name,
+    String? bankName,
+    int initialBalance = 0,
+    bool enqueue = true,
+  }) async {
     logAction('Create account');
 
     final wsResult = await requireWorkspace();
@@ -34,21 +48,100 @@ class AccountRepository extends BaseRepository {
     final ws = wsResult.valueOrNull!;
 
     final now = DateTime.now();
+    final trimmedName = name?.trim();
+    String? finalBankName;
+
+    if (trimmedName != null) {
+      if (trimmedName.isEmpty) return Failure(EmptyAccountName());
+      if (trimmedName.length > AccountConstants.maxNameLength) {
+        return Failure(AccountNameTooLong());
+      }
+    }
+    if (accountType == AccountType.debit && bankName != null) {
+      final trimmedBankName = bankName.trim();
+      if (trimmedBankName.isNotEmpty) {
+        if (trimmedBankName.length > AccountConstants.maxBankNameLength) {
+          return Failure(AccountBankNameTooLong());
+        }
+        finalBankName = trimmedBankName;
+      }
+    }
+    if (initialBalance < TransactionConstants.minAmount) {
+      return Failure(InvalidAccountInitialBalance());
+    }
+    if (initialBalance > TransactionConstants.maxAmount) {
+      return Failure(AccountInitialBalanceTooLarge());
+    }
+
     final acc = Account(
       uuid: const Uuid().v4(),
       workspaceUuid: ws.uuid,
-      type: AccountConstants.defaultType,
+      type: accountType,
+      name: trimmedName,
       currencyCode: ws.currencyCode,
+      bankName: finalBankName,
       createdAt: now,
       updatedAt: now,
     );
 
-    final result = await safeWrite(
-      () => _accountDao.create(acc.toCompanion(true)),
-    );
-    if (result.isFailure) return Failure(result.errorOrNull!);
+    Transaction? initialTx;
+    final List<TransactionFundsCompanion> txFunds = [];
 
-    if (enqueue) await _enqueue('create', acc);
+    if (initialBalance > 0) {
+      final fundsResult = await safeRead(() => _fundDao.getByWorkspaceUuid(ws.uuid));
+      if (fundsResult.isFailure) return Failure(fundsResult.errorOrNull!);
+
+      final funds = fundsResult.valueOrNull!.where((f) => f.distributionPercent > 0).toList();
+      if (funds.isEmpty) return Failure(EmptyFundDivision());
+
+      initialTx = Transaction(
+        uuid: const Uuid().v4(),
+        workspaceUuid: ws.uuid,
+        type: TransactionType.initial,
+        amount: initialBalance,
+        currencyCode: acc.currencyCode,
+        accountUuid: acc.uuid,
+        date: now,
+        isExcludedFromStats: !TransactionType.initial.affectsStats,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      var distributed = 0;
+      for (var i = 0; i < funds.length; i++) {
+        final f = funds[i];
+        final isLast = i == funds.length - 1;
+
+        final fundAmount = isLast
+            ? initialBalance - distributed
+            : initialBalance * f.distributionPercent ~/ FundConstants.totalPercent;
+
+        if (fundAmount == 0) continue;
+
+        txFunds.add(
+          TransactionFundsCompanion.insert(
+            uuid: const Uuid().v4(),
+            workspaceUuid: ws.uuid,
+            transactionUuid: initialTx.uuid,
+            fundUuid: f.uuid,
+            amount: TransactionType.initial.sign * fundAmount,
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+        distributed += fundAmount;
+      }
+    }
+
+    final writeResult = await safeWrite(() async {
+      await _accountDao.create(acc.toCompanion(true));
+      if (initialTx != null) {
+        await _transactionDao.createWithFunds(initialTx.toCompanion(true), txFunds);
+      }
+    });
+    if (writeResult.isFailure) return Failure(writeResult.errorOrNull!);
+
+    if (enqueue) await _enqueueEntities(acc.uuid, initialTx?.uuid, txFunds);
 
     return Success(acc);
   }
@@ -92,14 +185,31 @@ class AccountRepository extends BaseRepository {
     });
   }
 
-  Future<void> _enqueue(String action, Account acc) async {
-    final result = await _syncService.enqueue(
+  Future<void> _enqueueEntities(
+    String accountUuid,
+    String? transactionUuid,
+    List<TransactionFundsCompanion> txFunds,
+  ) async {
+    await _syncService.enqueue(
       entityType: 'accounts',
-      entityUuid: acc.uuid,
-      action: action,
+      entityUuid: accountUuid,
+      action: 'create',
     );
-    if (result.isFailure) {
-      debugPrint('enqueue failed for accounts/$action: ${result.errorOrNull}');
+
+    if (transactionUuid != null) {
+      await _syncService.enqueue(
+        entityType: 'transactions',
+        entityUuid: transactionUuid,
+        action: 'create',
+      );
+    }
+
+    for (final tf in txFunds) {
+      await _syncService.enqueue(
+        entityType: 'transactionFunds',
+        entityUuid: tf.uuid.value,
+        action: 'create',
+      );
     }
   }
 }
@@ -110,5 +220,6 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
     ref.read(syncServiceProvider),
     ref.read(accountDaoProvider),
     ref.read(transactionDaoProvider),
+    ref.read(fundDaoProvider),
   );
 });
