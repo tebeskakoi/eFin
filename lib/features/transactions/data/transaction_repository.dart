@@ -219,8 +219,9 @@ class TransactionRepository extends BaseRepository {
 
           final needCategory = fields.contains(TransactionField.categoryName);
           final needFunds = fields.contains(TransactionField.fundsName);
+          final needAccount = fields.contains(TransactionField.account);
 
-          if (enriched.isEmpty || !needCategory && !needFunds) {
+          if (enriched.isEmpty || !needCategory && !needFunds && !needAccount) {
             return Success(enriched);
           }
 
@@ -248,6 +249,10 @@ class TransactionRepository extends BaseRepository {
                     _transactionFundDao.getByTransactionUuids(transactionUuids),
               ),
             );
+          }
+
+          if (needAccount) {
+            futures.add(safeRead(() => _accountDao.getByWorkspaceUuid(ws.uuid)));
           }
 
           final results = await Future.wait(futures);
@@ -293,6 +298,19 @@ class TransactionRepository extends BaseRepository {
 
             for (final t in enriched) {
               t.fundsName = namesByTransaction[t.uuid] ?? [];
+            }
+          }
+
+          if (needAccount) {
+            final accResult =
+                results[(needCategory ? 1 : 0) + (needFunds ? 1 : 0)] as Result<List<Account>>;
+            if (accResult.isFailure) return Failure(accResult.errorOrNull!);
+            final accounts = accResult.valueOrNull!;
+
+            final accountsByUuids = {for (final acc in accounts) acc.uuid: acc};
+
+            for (final t in enriched) {
+              t.account = accountsByUuids[t.accountUuid];
             }
           }
 
