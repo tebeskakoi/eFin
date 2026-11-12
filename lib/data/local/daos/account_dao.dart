@@ -11,6 +11,9 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Future<void> create(AccountsCompanion account) =>
       into(accounts).insert(account);
 
+  Future<void> updateByUuid(String uuid, AccountsCompanion account) =>
+      (update(accounts)..where((a) => a.uuid.equals(uuid))).write(account);
+
   Future<Account?> get(String uuid) =>
       (select(accounts)..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
 
@@ -30,6 +33,16 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Stream<List<Account>> watchByWorkspaceUuid(String workspaceUuid) => (select(
     accounts,
   )..where((f) => f.workspaceUuid.equals(workspaceUuid))).watch();
+
+  Future<bool> existInWorkspaceByUuid(
+    String workspaceUuid,
+    String uuid,
+  ) async =>
+      (await (select(accounts)..where(
+            (f) => f.workspaceUuid.equals(workspaceUuid) & f.uuid.equals(uuid),
+          ))
+          .getSingleOrNull()) !=
+      null;
 
   Future<void> applySyncChange(AccountsCompanion remote) async {
     final uuid = remote.uuid.value;

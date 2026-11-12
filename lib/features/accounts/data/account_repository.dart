@@ -155,6 +155,61 @@ class AccountRepository extends BaseRepository {
     return Success(acc);
   }
 
+  Future<Result<AppError?>> edit(
+    String uuid, {
+    String? name,
+    String? bankName,
+    bool enqueue = true,
+  }) async {
+    logAction('Edit account');
+
+    final wsResult = await requireWorkspace();
+    if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
+    final ws = wsResult.valueOrNull!;
+
+    final trimmedName = name?.trim();
+    final trimmedBankName = bankName?.trim();
+
+    final validationError = _validateInput(
+      name: trimmedName,
+      bankName: trimmedBankName,
+    );
+    if (validationError.isFailure) return validationError;
+
+    final existAccount = await safeRead(
+      () => _accountDao.existInWorkspaceByUuid(ws.uuid, uuid),
+    );
+    if (existAccount.isFailure) return Failure(existAccount.errorOrNull!);
+    if (existAccount.valueOrNull! == false) return Failure(AccountNotFound());
+
+    AccountsCompanion updatedAccount = AccountsCompanion(
+      uuid: Value(uuid),
+      updatedAt: Value(DateTime.now()),
+    );
+
+    if (trimmedName != null) {
+      updatedAccount = updatedAccount.copyWith(name: Value(trimmedName));
+    }
+
+    if (trimmedBankName != null) {
+      final finalBankName = trimmedBankName.isEmpty ? null : trimmedBankName;
+      updatedAccount = updatedAccount.copyWith(bankName: Value(finalBankName));
+    }
+
+    final result = await safeWrite(
+      () => _accountDao.updateByUuid(uuid, updatedAccount),
+    );
+    if (result.isFailure) return result;
+
+    return enqueue
+        ? _syncService.enqueue(
+            entityType: 'accounts',
+            entityUuid: uuid,
+            action: 'edit',
+          )
+        : const Success(null);
+  }
+
   Stream<Result<List<EnrichedAccount>>> watchAll({
     List<AccountField> fields = const [],
   }) async* {
@@ -192,6 +247,27 @@ class AccountRepository extends BaseRepository {
         return Success(enriched);
       });
     });
+  }
+
+  Result<AppError?> _validateInput({String? name, String? bankName}) {
+    if (name == null && bankName == null) {
+      return Failure(NothingToUpdate());
+    }
+
+    if (name != null) {
+      if (name.isEmpty) return Failure(EmptyAccountName());
+      if (name.length > AccountConstants.maxNameLength) {
+        return Failure(AccountNameTooLong());
+      }
+    }
+
+    if (bankName != null && bankName.isNotEmpty) {
+      if (bankName.length > AccountConstants.maxBankNameLength) {
+        return Failure(AccountBankNameTooLong());
+      }
+    }
+
+    return const Success(null);
   }
 
   Future<void> _enqueueEntities(
