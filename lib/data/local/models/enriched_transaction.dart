@@ -3,11 +3,13 @@ import 'package:fintuck/data/local/database.dart';
 class EnrichedTransaction extends Transaction {
   List<String> fundsName;
   String? categoryName;
+  Account? account;
 
   EnrichedTransaction(
     Transaction transaction, {
     this.fundsName = const [],
     this.categoryName,
+    this.account,
   }) : super(
          uuid: transaction.uuid,
          workspaceUuid: transaction.workspaceUuid,

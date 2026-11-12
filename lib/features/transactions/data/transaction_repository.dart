@@ -20,7 +20,7 @@ import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-enum TransactionField { categoryName, fundsName }
+enum TransactionField { categoryName, fundsName, account }
 
 class TransactionRepository extends BaseRepository {
   TransactionRepository(
