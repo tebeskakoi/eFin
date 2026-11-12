@@ -582,9 +582,17 @@
   "@accountCreateButton": {
     "description": "Текст на кнопке в конце карусели счетов, открывающей форму создания счета"
   },
+  "accountEditButton": "Сохранить",
+  "@accountEditButton": {
+    "description": "Текст на кнопке действия внутри шторки редактирования счета"
+  },
   "accountCreateTitle": "Новый счёт",
   "@accountCreateTitle": {
     "description": "Заголовок шторки создания нового счета"
+  },
+  "accountEditTitle": "Новый счёт",
+  "@accountEditTitle": {
+    "description": "Заголовок шторки редактирования счета"
   },
   "accountCreateLimit": "Можно создать до {count} счетов",
   "@accountCreateLimit": {
