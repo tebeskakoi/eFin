@@ -581,5 +581,44 @@
   "accountCreateButton": "Создать счёт",
   "@accountCreateButton": {
     "description": "Текст на кнопке в конце карусели счетов, открывающей форму создания счета"
+  },
+  "accountCreateTitle": "Новый счёт",
+  "@accountCreateTitle": {
+    "description": "Заголовок шторки создания нового счета"
+  },
+  "accountCreateLimit": "Можно создать до {count} счетов",
+  "@accountCreateLimit": {
+    "description": "Подзаголовок с информацией о лимите счетов",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "accountNameLabel": "Название счёта",
+  "@accountNameLabel": {
+    "description": "Заголовок поля ввода названия счета"
+  },
+  "accountNameHint": "Например, Основной счёт",
+  "@accountNameHint": {
+    "description": "Подсказка в поле названия счета"
+  },
+  "accountBankNameLabel": "Название банка",
+  "@accountBankNameLabel": {
+    "description": "Заголовок поля ввода названия банка"
+  },
+  "accountBankNameHint": "Например, Сбербанк",
+  "@accountBankNameHint": {
+    "description": "Подсказка в поле названия банка"
+  },
+  "accountInitialBalanceLabel": "Начальный баланс",
+  "@accountInitialBalanceLabel": {
+    "description": "Заголовок поля ввода начального баланса"
+  },
+  "accountInitialBalanceDescription": "Создам операцию на эту сумму и автоматически распределю её по твоим фондам.",
+  "@accountInitialBalanceDescription": {
+    "description": "Пояснение под полем начального баланса в стиле eFin"
+  },
+  "accountInitialBalanceHint": "0,00",
+  "@accountInitialBalanceHint": {
+    "description": "Подсказка в поле начального баланса"
   }
 }

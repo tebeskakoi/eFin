@@ -4,6 +4,7 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/features/accounts/data/accounts_list_provider.dart';
 import 'package:fintuck/features/accounts/domain/account_constants.dart';
+import 'package:fintuck/features/accounts/presentation/sheets/create_account_sheet.dart';
 import 'package:fintuck/features/accounts/presentation/widgets/account_overview_card.dart';
 import 'package:fintuck/shared/widgets/base/app_action_button.dart';
 import 'package:flutter/material.dart';
@@ -64,6 +65,9 @@ class _AccountsCarouselState extends ConsumerState<AccountsCarousel> {
                         icon: Icons.add_rounded,
                         label: context.l10n.accountCreateButton,
                         style: AppActionButtonStyle.outlined,
+                        onPressed: () => context.showAppBottomSheet(
+                          (_) => const CreateAccountSheet(),
+                        ),
                       ),
                     );
                   }
