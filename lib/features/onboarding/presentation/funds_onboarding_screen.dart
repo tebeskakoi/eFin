@@ -13,6 +13,7 @@ import 'package:fintuck/features/funds/presentation/widgets/fund_card.dart';
 import 'package:fintuck/features/onboarding/presentation/widgets/onboarding_layout.dart';
 import 'package:fintuck/features/user/data/user_repository.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_container.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,14 +233,7 @@ class _FeatureRow extends StatelessWidget {
     return Row(
       spacing: AppSpacing.s12,
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.s8),
-          decoration: BoxDecoration(
-            color: context.colors.surfaceDefault,
-            borderRadius: AppRadii.smAll,
-          ),
-          child: Icon(icon),
-        ),
+        AppIconContainer(icon: icon),
         Expanded(child: AppText(text, overflow: TextOverflow.fade)),
       ],
     );

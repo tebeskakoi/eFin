@@ -1,12 +1,12 @@
 import 'package:fintuck/core/enums/account_type.dart';
 import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
-import 'package:fintuck/core/theme/tokens/app_radii.dart';
 import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/shared/widgets/base/app_card.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_container.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
@@ -60,19 +60,12 @@ class AccountSelectionCard extends StatelessWidget {
               Row(
                 spacing: AppSpacing.s12,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: iconBg,
-                      borderRadius: AppRadii.smdAll,
-                    ),
-                    padding: const EdgeInsets.all(AppSpacing.s8),
-                    child: Icon(
-                      isDebit
-                          ? Icons.credit_card_rounded
-                          : Icons.account_balance_wallet_rounded,
-                      color: iconColor,
-                      size: AppSizes.sIconSize,
-                    ),
+                  AppIconContainer(
+                    icon: isDebit
+                        ? Icons.credit_card_rounded
+                        : Icons.account_balance_wallet_rounded,
+                    iconColor: iconColor,
+                    backgroundColor: iconBg,
                   ),
                   Expanded(
                     child: Column(
