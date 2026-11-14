@@ -280,6 +280,10 @@
   "@transactionRowCategoryDefault": {
     "description": "Значение по умолчанию в строке операции, если категория не указана"
   },
+  "transactionRowInitialBalance": "Начальный баланс",
+  "@transactionRowInitialBalance": {
+    "description": "Заголовок транзакции типа initial (создание счета)"
+  },
 
   "transactionDeleteDialogTitle": "Удаление операции",
   "@transactionDeleteDialogTitle": {
