@@ -83,18 +83,13 @@ class TransactionRow extends StatelessWidget {
   }
 
   String _buildSubtitle(AppLocalizations l10n, bool isInitial) {
-    if (isInitial) return transaction.fundsName.join(', ');
-
-    final fund = transaction.fundsName.isNotEmpty
-        ? transaction.fundsName.first
+    final funds = transaction.fundsName.isNotEmpty
+        ? transaction.fundsName.join(', ')
         : l10n.transactionRowFundDefault;
-    final suffix = transaction.fundsName.length > 1
-        ? '${l10n.transactionRowManyFundsSuffix} '
-        : '';
     final category =
         transaction.categoryName ?? l10n.transactionRowCategoryDefault;
 
-    return '$fund $suffix· $category';
+    return isInitial ? funds : '$category · $funds';
   }
 }
 

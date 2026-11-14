@@ -272,10 +272,6 @@
   "@transactionRowFundDefault": {
     "description": "Значение по умолчанию в строке операции, если фонд не указан"
   },
-  "transactionRowManyFundsSuffix": "и др.",
-  "@transactionRowManyFundsSuffix": {
-    "description": "Суффикс в строке операции, если фондов больше одного. Пример: «Продукты и др.»"
-  },
   "transactionRowCategoryDefault": "Без категории",
   "@transactionRowCategoryDefault": {
     "description": "Значение по умолчанию в строке операции, если категория не указана"
