@@ -3,6 +3,7 @@ import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/models/enriched_transaction.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/date_divider.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/transaction_row.dart';
+import 'package:fintuck/shared/widgets/base/app_divider.dart';
 import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -23,25 +24,34 @@ class TransactionListView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (transactions.isEmpty) return const SizedBox.shrink();
 
-    return ListView.builder(
+    return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: transactions.length,
       padding: EdgeInsets.zero,
-      itemBuilder: (context, index) {
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s8),
+      itemBuilder: (_, index) {
         final current = transactions[index];
-        final isLast = index == transactions.length - 1;
-        final showDivider = showDateDividers && _isNewDate(index, current);
+        final isFirst = index == 0;
+        final isNewDate = _isNewDate(index, current);
 
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.s8,
           children: [
-            if (showDivider) ...[
-              DateDivider(dateTime: current.date),
-              const SizedBox(height: AppSpacing.s8),
-            ],
-            _SlidableTransactionRow(transaction: current, onDelete: onDelete),
-            if (!isLast) const SizedBox(height: AppSpacing.s8),
+            if (showDateDividers && isNewDate)
+                DateDivider(dateTime: current.date),
+
+            if (!isFirst && (!showDateDividers || !isNewDate))
+                const Padding(
+                  padding: EdgeInsets.only(left: 48),
+                  child: AppDivider(),
+                ),
+
+            _SlidableTransactionRow(
+              transaction: current,
+              onDelete: onDelete,
+            ),
           ],
         );
       },
