@@ -252,7 +252,9 @@ class TransactionRepository extends BaseRepository {
           }
 
           if (needAccount) {
-            futures.add(safeRead(() => _accountDao.getByWorkspaceUuid(ws.uuid)));
+            futures.add(
+              safeRead(() => _accountDao.getByWorkspaceUuid(ws.uuid)),
+            );
           }
 
           final results = await Future.wait(futures);
@@ -303,7 +305,8 @@ class TransactionRepository extends BaseRepository {
 
           if (needAccount) {
             final accResult =
-                results[(needCategory ? 1 : 0) + (needFunds ? 1 : 0)] as Result<List<Account>>;
+                results[(needCategory ? 1 : 0) + (needFunds ? 1 : 0)]
+                    as Result<List<Account>>;
             if (accResult.isFailure) return Failure(accResult.errorOrNull!);
             final accounts = accResult.valueOrNull!;
 

@@ -40,18 +40,15 @@ class TransactionListView extends StatelessWidget {
           spacing: AppSpacing.s8,
           children: [
             if (showDateDividers && isNewDate)
-                DateDivider(dateTime: current.date),
+              DateDivider(dateTime: current.date),
 
             if (!isFirst && (!showDateDividers || !isNewDate))
-                const Padding(
-                  padding: EdgeInsets.only(left: 48),
-                  child: AppDivider(),
-                ),
+              const Padding(
+                padding: EdgeInsets.only(left: 48),
+                child: AppDivider(),
+              ),
 
-            _SlidableTransactionRow(
-              transaction: current,
-              onDelete: onDelete,
-            ),
+            _SlidableTransactionRow(transaction: current, onDelete: onDelete),
           ],
         );
       },

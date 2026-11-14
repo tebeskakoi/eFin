@@ -46,11 +46,7 @@ class AppIconContainer extends StatelessWidget {
         borderRadius: size.borderRadius,
       ),
       padding: EdgeInsets.all(size.padding),
-      child: Icon(
-        icon,
-        color: iconColor,
-        size: size.iconSize,
-      ),
+      child: Icon(icon, color: iconColor, size: size.iconSize),
     );
   }
 }

@@ -25,12 +25,20 @@ class TransactionRow extends StatelessWidget {
     final isInitial = transaction.type == TransactionType.initial;
 
     final (icon, typeColor, amountPrefix) = switch (transaction.type) {
-      TransactionType.income => (Icons.trending_up_rounded, colors.positive, '+'),
-      TransactionType.expense => (Icons.trending_down_rounded, colors.textPrimary, '-'),
+      TransactionType.income => (
+        Icons.trending_up_rounded,
+        colors.positive,
+        '+',
+      ),
+      TransactionType.expense => (
+        Icons.trending_down_rounded,
+        colors.textPrimary,
+        '-',
+      ),
       TransactionType.initial => (Icons.flag_rounded, colors.textSecondary, ''),
     };
 
-    final title = isInitial 
+    final title = isInitial
         ? l10n.transactionRowInitialBalance
         : (transaction.counterparty ?? l10n.transactionRowCounterpartyDefault);
 
@@ -83,7 +91,8 @@ class TransactionRow extends StatelessWidget {
     final suffix = transaction.fundsName.length > 1
         ? '${l10n.transactionRowManyFundsSuffix} '
         : '';
-    final category = transaction.categoryName ?? l10n.transactionRowCategoryDefault;
+    final category =
+        transaction.categoryName ?? l10n.transactionRowCategoryDefault;
 
     return '$fund $suffix· $category';
   }
