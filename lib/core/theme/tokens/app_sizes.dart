@@ -7,6 +7,7 @@ class AppSizes {
   static const double elevationDefault = 0;
   static const double outlinedBorderWidth = 1;
   static const double dividerHeight = 1;
+  static const double quickStatsTrackHeight = 6;
   static const double calendarCellSize = 30;
   static const double percentageBarHeight = 32;
   static const double iconButtonTapSize = 48;
