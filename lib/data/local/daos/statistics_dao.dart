@@ -17,7 +17,8 @@ class StatisticsDao extends DatabaseAccessor<AppDatabase> with _$StatisticsDaoMi
     final query = selectOnly(transactions)
       ..addColumns([transactions.type, transactions.amount.sum()])
       ..where(transactions.workspaceUuid.equals(workspaceUuid) &
-              transactions.date.isBetweenValues(start, end) &
+              transactions.date.isBiggerOrEqualValue(start) & 
+              transactions.date.isSmallerThanValue(end) &
               transactions.isExcludedFromStats.equals(false) &
               transactions.deletedAt.isNull())
       ..groupBy([transactions.type]);
