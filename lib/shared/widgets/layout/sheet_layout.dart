@@ -8,13 +8,13 @@ class SheetLayout extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    required this.action,
+    this.action,
     this.description,
   });
 
   final String title;
   final List<Widget> children;
-  final Widget action;
+  final Widget? action;
   final String? description;
 
   @override
@@ -38,8 +38,8 @@ class SheetLayout extends StatelessWidget {
             child: Column(spacing: AppSpacing.s16, children: children),
           ),
         ),
-        const SizedBox(height: AppSpacing.s16),
-        action,
+        if (action != null) const SizedBox(height: AppSpacing.s16),
+        ?action,
       ],
     );
   }
