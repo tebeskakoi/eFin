@@ -62,7 +62,10 @@ class OnboardingLayout extends StatelessWidget {
                       children: [
                         if (body != null)
                           Expanded(
-                            child: Align(alignment: Alignment.center, child: body),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: body,
+                            ),
                           ),
                         ConstrainedBox(
                           constraints: BoxConstraints(

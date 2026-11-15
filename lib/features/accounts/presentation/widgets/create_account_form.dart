@@ -16,11 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreateAccountForm extends ConsumerStatefulWidget {
-  const CreateAccountForm({
-    super.key,
-    this.title,
-    this.description,
-  });
+  const CreateAccountForm({super.key, this.title, this.description});
 
   final String? title;
   final String? description;
@@ -77,13 +73,13 @@ class _CreateAccountFormState extends ConsumerState<CreateAccountForm> {
 
     return SheetLayout(
       title: widget.title ?? l10n.accountCreateTitle,
-      description: widget.description ?? l10n.accountCreateLimit(AccountConstants.maxAccounts),
+      description:
+          widget.description ??
+          l10n.accountCreateLimit(AccountConstants.maxAccounts),
       action: ListenableBuilder(
         listenable: _nameController,
-        builder: (_, _) => AppButton(
-          l10n.accountCreateButton,
-          _canCreate ? _onCreate : null,
-        ),
+        builder: (_, _) =>
+            AppButton(l10n.accountCreateButton, _canCreate ? _onCreate : null),
       ),
       children: [
         AppSegmentedControl(
@@ -115,10 +111,8 @@ class _CreateAccountFormState extends ConsumerState<CreateAccountForm> {
           suffixText: '₽',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [AmountInputFormatter()],
-          lostFocusFormatter: (s) => NumberFormatting.format(
-            s.toScaledInt() ?? 0,
-            useGrouping: false,
-          ),
+          lostFocusFormatter: (s) =>
+              NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
         ),
       ],
     );
