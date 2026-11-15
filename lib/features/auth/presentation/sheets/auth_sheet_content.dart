@@ -1,8 +1,6 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
-import 'package:fintuck/core/theme/tokens/app_spacing.dart';
-import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/auth/presentation/widgets/sign_in_button.dart';
-import 'package:fintuck/shared/widgets/base/app_text.dart';
+import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
 import 'package:flutter/material.dart';
 
 class AuthSheetContent extends StatelessWidget {
@@ -11,20 +9,10 @@ class AuthSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(context.l10n.onboardingAuthTitle, style: AppTypography.textH1),
-        const SizedBox(height: AppSpacing.s4),
-        AppText(
-          context.l10n.onboardingAuthDescription,
-          style: AppTypography.textBody,
-          overflow: TextOverflow.fade,
-        ),
-        const SizedBox(height: AppSpacing.s24),
-        SignInButton(onSuccess: onSignInSuccess),
-      ],
+    return SheetLayout(
+      title: context.l10n.onboardingAuthTitle,
+      description: context.l10n.onboardingAuthDescription,
+      children: [SignInButton(onSuccess: onSignInSuccess)],
     );
   }
 }
