@@ -1,6 +1,7 @@
 enum AppRoute {
   splash('/splash'),
-  onboarding('/onboarding'),
+  onboardingAuth('/onboarding-auth'),
+  onboardingAccount('/onboarding-account'),
   onboardingFunds('/onboarding-funds'),
   home('/home'),
   transactions('/transactions'),

@@ -646,5 +646,14 @@
   "statsPreviousMonthTitle": "Прошлый месяц",
   "@statsPreviousMonthTitle": {
     "description": "Заголовок карточки статистики за прошлый месяц на экране операций"
+  },
+
+  "accountOnboardingTitle": "Первый счёт",
+  "@accountOnboardingTitle": {
+    "description": "Заголовок онбординга создания первого счета"
+  },
+  "accountOnboardingDescription": "Твои деньги должны где-то жить. Создай первый счёт, чтобы начать вести учёт.",
+  "@accountOnboardingDescription": {
+    "description": "Описание онбординга создания первого счета"
   }
 }
