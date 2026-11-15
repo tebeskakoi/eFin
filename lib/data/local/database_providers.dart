@@ -37,3 +37,7 @@ final appStateProvider = StreamProvider<AppStateData?>(
 final pendingOperationDaoProvider = Provider(
   (ref) => ref.read(databaseProvider).pendingOperationDao,
 );
+
+final statisticsDaoProvider = Provider(
+  (ref) => ref.read(databaseProvider).statisticsDao,
+);
