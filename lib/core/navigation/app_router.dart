@@ -1,6 +1,7 @@
 import 'package:fintuck/core/enums/onboarding_step.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/app_shell.dart';
+import 'package:fintuck/features/accounts/data/accounts_list_provider.dart';
 import 'package:fintuck/features/funds/presentation/funds_screen.dart';
 import 'package:fintuck/features/home/presentation/home_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/account_onboarding_screen.dart';
@@ -28,6 +29,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(activeUserProvider, (_, next) {
     refreshListenable.value = next;
   });
+  ref.listen(accountsListProvider, (_, next) {
+    refreshListenable.value = next;
+  });
   ref.onDispose(refreshListenable.dispose);
 
   return GoRouter(
@@ -37,12 +41,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
     redirect: (context, state) {
       final activeUserAsync = ref.read(activeUserProvider);
-      if (activeUserAsync.isLoading) {
+      final accountsListAsync = ref.read(accountsListProvider);
+      if (activeUserAsync.isLoading || accountsListAsync.isLoading) {
         return _redirectTo(state, AppRoute.splash.path);
       }
 
       final user = activeUserAsync.value?.valueOrNull;
       if (user == null) return _redirectTo(state, AppRoute.onboardingAuth.path);
+
+      final accountsResult = accountsListAsync.value;
+      if (accountsResult == null || accountsResult.isFailure) {
+        return _redirectTo(state, AppRoute.splash.path);
+      }
+      final hasAccounts = accountsResult.valueOrNull!.isNotEmpty;
+
+      if (!hasAccounts) {
+        return _redirectTo(state, AppRoute.onboardingAccount.path);
+      }
 
       final isFundsOnboardingDone = user.hasCompletedOnboarding(
         OnboardingStep.funds,
