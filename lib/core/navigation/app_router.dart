@@ -3,6 +3,7 @@ import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:fintuck/features/funds/presentation/funds_screen.dart';
 import 'package:fintuck/features/home/presentation/home_screen.dart';
+import 'package:fintuck/features/onboarding/presentation/account_onboarding_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/auth_onboarding_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/funds_onboarding_screen.dart';
 import 'package:fintuck/features/profile/presentation/about_app_screen.dart';
@@ -41,7 +42,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       final user = activeUserAsync.value?.valueOrNull;
-      if (user == null) return _redirectTo(state, AppRoute.onboarding.path);
+      if (user == null) return _redirectTo(state, AppRoute.onboardingAuth.path);
 
       final isFundsOnboardingDone = user.hasCompletedOnboarding(
         OnboardingStep.funds,
@@ -62,8 +63,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SplashScreen(),
       ),
       GoRoute(
-        path: AppRoute.onboarding.path,
+        path: AppRoute.onboardingAuth.path,
         builder: (_, _) => const AuthOnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.onboardingAccount.path,
+        builder: (_, _) => const AccountOnboardingScreen(),
       ),
       GoRoute(
         path: AppRoute.onboardingFunds.path,

@@ -68,7 +68,7 @@ class _CreateAccountFormState extends ConsumerState<CreateAccountForm> {
       return debugPrint(result.errorOrNull.toString());
     }
 
-    Navigator.of(context).pop();
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
   }
 
   @override
