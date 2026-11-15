@@ -64,7 +64,9 @@ class _StatsProgressBar extends StatelessWidget {
     final income = stats.income;
     final expense = stats.expense;
 
-    if (income == 0 && expense == 0) return _Track(color: colors.textSecondary);
+    if (income == 0 && expense == 0) {
+      return _Track(color: colors.textSecondary.withValues(alpha: 0.5));
+    }
 
     if (income == expense) return _Track(color: colors.positive);
 
@@ -85,11 +87,7 @@ class _StatsProgressBar extends StatelessWidget {
 }
 
 class _Track extends StatelessWidget {
-  const _Track({
-    required this.color,
-    this.overlayColor,
-    this.overlayFactor,
-  });
+  const _Track({required this.color, this.overlayColor, this.overlayFactor});
 
   final Color color;
   final Color? overlayColor;
@@ -103,7 +101,10 @@ class _Track extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(color: color, borderRadius: AppRadii.fullAll),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: AppRadii.fullAll,
+            ),
           ),
           if (overlayColor != null && overlayFactor != null)
             FractionallySizedBox(

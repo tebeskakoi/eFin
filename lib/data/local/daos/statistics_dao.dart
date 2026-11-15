@@ -6,7 +6,8 @@ import 'package:fintuck/data/local/tables/transaction_table.dart';
 part 'statistics_dao.g.dart';
 
 @DriftAccessor(tables: [Transactions])
-class StatisticsDao extends DatabaseAccessor<AppDatabase> with _$StatisticsDaoMixin {
+class StatisticsDao extends DatabaseAccessor<AppDatabase>
+    with _$StatisticsDaoMixin {
   StatisticsDao(super.db);
 
   Stream<({int income, int expense})> watchStatsForPeriod(
@@ -16,11 +17,13 @@ class StatisticsDao extends DatabaseAccessor<AppDatabase> with _$StatisticsDaoMi
   ) {
     final query = selectOnly(transactions)
       ..addColumns([transactions.type, transactions.amount.sum()])
-      ..where(transactions.workspaceUuid.equals(workspaceUuid) &
-              transactions.date.isBiggerOrEqualValue(start) & 
-              transactions.date.isSmallerThanValue(end) &
-              transactions.isExcludedFromStats.equals(false) &
-              transactions.deletedAt.isNull())
+      ..where(
+        transactions.workspaceUuid.equals(workspaceUuid) &
+            transactions.date.isBiggerOrEqualValue(start) &
+            transactions.date.isSmallerThanValue(end) &
+            transactions.isExcludedFromStats.equals(false) &
+            transactions.deletedAt.isNull(),
+      )
       ..groupBy([transactions.type]);
 
     return query.watch().map((rows) {

@@ -1,6 +1,8 @@
 import 'package:fintuck/core/extensions/context_extensions.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/features/statistics/presentation/widgets/quick_stats_card.dart';
 import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/data/transactions_list_provider.dart';
 import 'package:fintuck/features/transactions/presentation/widgets/transaction_list_view.dart';
@@ -14,22 +16,44 @@ class TransactionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref
-        .watch(transactionsListProvider)
-        .when(
-          data: (transactions) {
-            if (transactions.isFailure) {
-              debugPrint(transactions.errorOrNull.toString());
-            }
-            return TransactionListView(
-              transactions: transactions.valueOrNull ?? [],
-              onDelete: (tx) => _deleteTransaction(context, ref, tx),
-              showDateDividers: true,
-            );
-          },
-          error: (error, stackTrace) => const SizedBox.shrink(),
-          loading: () => const SizedBox.shrink(),
-        );
+    return Column(
+      spacing: AppSpacing.s8,
+      children: [
+        Row(
+          spacing: AppSpacing.s8,
+          children: [
+            Expanded(
+              child: QuickStatsCard(
+                title: context.l10n.statsCurrentMonthTitle,
+                month: DateTime.now(),
+              ),
+            ),
+            Expanded(
+              child: QuickStatsCard(
+                title: context.l10n.statsPreviousMonthTitle,
+                month: DateTime(DateTime.now().year, DateTime.now().month - 1),
+              ),
+            ),
+          ],
+        ),
+        ref
+            .watch(transactionsListProvider)
+            .when(
+              data: (transactions) {
+                if (transactions.isFailure) {
+                  debugPrint(transactions.errorOrNull.toString());
+                }
+                return TransactionListView(
+                  transactions: transactions.valueOrNull ?? [],
+                  onDelete: (tx) => _deleteTransaction(context, ref, tx),
+                  showDateDividers: true,
+                );
+              },
+              error: (error, stackTrace) => const SizedBox.shrink(),
+              loading: () => const SizedBox.shrink(),
+            ),
+      ],
+    );
   }
 
   Future<void> _deleteTransaction(

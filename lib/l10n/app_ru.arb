@@ -637,5 +637,14 @@
   "accountInitialBalanceHint": "0,00",
   "@accountInitialBalanceHint": {
     "description": "Подсказка в поле начального баланса"
+  },
+
+  "statsCurrentMonthTitle": "Этот месяц",
+  "@statsCurrentMonthTitle": {
+    "description": "Заголовок карточки статистики за текущий месяц на экране операций"
+  },
+  "statsPreviousMonthTitle": "Прошлый месяц",
+  "@statsPreviousMonthTitle": {
+    "description": "Заголовок карточки статистики за прошлый месяц на экране операций"
   }
 }
