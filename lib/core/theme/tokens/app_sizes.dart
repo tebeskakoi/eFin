@@ -32,6 +32,12 @@ class AppSizes {
   static const double sheetDragHandleHeight = 4;
   static const double sheetDragHandleWidth = 160;
 
+  static const double pinDotSizeFilled = 16;
+  static const double pinDotSizeEmpty = 14;
+  static const double pinDotBorderWidth = 1.5;
+  static const double pinDotShadowBlur = 14;
+  static const double pinDotShadowSpread = 1;
+
   static const double xxsIconSize = 12;
   static const double xsIconSize = 16;
   static const double sIconSize = 20;
