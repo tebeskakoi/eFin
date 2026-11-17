@@ -17,6 +17,7 @@ class AppSizes {
   static const double appBottomNavHeight = 64;
   static const double appBarLeadingWidth = 64;
   static const double appLogoSize = 64;
+  static const double pinHeaderIconContainerSize = 72;
   static const double fundShareInputWidth = 120;
   static const double splashScreenAppIconSize = 256;
 
