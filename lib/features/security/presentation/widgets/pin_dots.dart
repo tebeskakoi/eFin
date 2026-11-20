@@ -34,7 +34,7 @@ class PinDots extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
+            curve: Curves.easeOutCubic,
             width: isFilled ? AppSizes.pinDotSizeFilled : AppSizes.pinDotSizeEmpty,
             height: isFilled ? AppSizes.pinDotSizeFilled : AppSizes.pinDotSizeEmpty,
             decoration: BoxDecoration(

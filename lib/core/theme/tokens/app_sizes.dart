@@ -40,6 +40,14 @@ class AppSizes {
   static const double pinDotShadowBlur = 14;
   static const double pinDotShadowSpread = 1;
 
+  static const double pinDotsHeight = 48;
+  static const double pinMessageHeight = 24;
+  static const double pinSuccessCheckmarkSize = 40;
+  static const double pinSuccessCheckmarkBorder = 2;
+  static const double pinShakeOffsetL = 12.0;
+  static const double pinShakeOffsetM = 8.0;
+  static const double pinShakeOffsetS = 4.0;
+
   static const double xxsIconSize = 12;
   static const double xsIconSize = 16;
   static const double sIconSize = 20;
