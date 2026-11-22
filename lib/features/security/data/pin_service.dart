@@ -1,6 +1,4 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fintuck/features/security/domain/pin_hasher.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class PinService {
@@ -8,35 +6,50 @@ class PinService {
 
   final FlutterSecureStorage _storage;
 
-  static const _pinKey = 'user_pin_hash';
-
-  Future<void> setPin(String pin) =>
-      _storage.write(key: _pinKey, value: _hash(pin));
-
-  Future<bool> verifyPin(String inputPin) async {
-    final savedHash = await _storage.read(key: _pinKey);
-    return savedHash != null && savedHash == _hash(inputPin);
-  }
-
-  Future<void> removePin() =>
-      _storage.delete(key: _pinKey);
+  static const _pinHashKey = 'security_pin_hash';
+  static const _biometricKey = 'security_biometric_enabled';
 
   Future<bool> hasPin() async {
-    final savedHash = await _storage.read(key: _pinKey);
-    return savedHash != null;
+    try {
+      return await _storage.containsKey(key: _pinHashKey);
+    } catch (_) {
+      return false;
+    }
   }
 
-  String _hash(String pin) {
-    final saltedPin = 'fintuck_secure_salt_$pin';
-    final bytes = utf8.encode(saltedPin);
-    return sha256.convert(bytes).toString();
+  Future<void> setPin(String pin) async {
+    final hash = await PinHasher.hash(pin);
+    await _storage.write(key: _pinHashKey, value: hash);
   }
+
+  Future<bool> verifyPin(String pin) async {
+    try {
+      final savedHash = await _storage.read(key: _pinHashKey);
+      if (savedHash == null) return false;
+
+      final ok = await PinHasher.verify(pin, savedHash);
+      if (ok && PinHasher.needsRehash(savedHash)) await setPin(pin);
+
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> removePin() async {
+    await _storage.delete(key: _pinHashKey);
+    await _storage.delete(key: _biometricKey);
+  }
+
+  Future<bool> isBiometricEnabled() async {
+    try {
+      final value = await _storage.read(key: _biometricKey);
+      return value == 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setBiometricEnabled(bool enabled) =>
+      _storage.write(key: _biometricKey, value: enabled.toString());
 }
-
-final secureStorageProvider = Provider<FlutterSecureStorage>(
-  (ref) => const FlutterSecureStorage(),
-);
-
-final pinServiceProvider = Provider<PinService>((ref) {
-  return PinService(ref.watch(secureStorageProvider));
-});

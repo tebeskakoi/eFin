@@ -20,12 +20,9 @@ abstract final class PinHasher {
   static Future<String> hash(String pin) =>
       Isolate.run(() => _hashWorker(pin));
 
-  static Future<bool> verify({
-    required String pin,
-    required String encodedHash,
-  }) =>
+  static Future<bool> verify(String pin, String encodedHash) =>
       Isolate.run(
-        () => _verifyWorker(pin: pin, encodedHash: encodedHash),
+        () => _verifyWorker(pin, encodedHash),
       );
 
   static bool needsRehash(String encodedHash) {
@@ -56,10 +53,7 @@ abstract final class PinHasher {
     ].join(_separator);
   }
 
-  static Future<bool> _verifyWorker({
-    required String pin,
-    required String encodedHash,
-  }) async {
+  static Future<bool> _verifyWorker(String pin, String encodedHash) async {
     try {
       final parts = encodedHash.split(_separator);
       if (parts.length != _partCount) return false;
