@@ -1,45 +1,47 @@
 import 'package:fintuck/core/error/app_error.dart';
 
-sealed class Result<T> {
-  const Result();
+sealed class ResultOf<T, E extends Object> {
+  const ResultOf();
 
   T? get valueOrNull => switch (this) {
-    Success<T>(:final value) => value,
-    Failure<T>() => null,
+    ResultSuccess<T, E>(:final value) => value,
+    ResultFailure<T, E>() => null,
   };
 
-  AppError? get errorOrNull => switch (this) {
-    Success<T>() => null,
-    Failure<T>(:final error) => error,
+  E? get errorOrNull => switch (this) {
+    ResultSuccess<T, E>() => null,
+    ResultFailure<T, E>(:final error) => error,
   };
 
-  bool get isSuccess => this is Success<T>;
-  bool get isFailure => this is Failure<T>;
+  bool get isSuccess => this is ResultSuccess<T, E>;
+  bool get isFailure => this is ResultFailure<T, E>;
 
   R map<R>(R Function(T) f) => switch (this) {
-    Success<T>(:final value) => f(value),
-    Failure<T>(:final error) => throw error,
+    ResultSuccess<T, E>(:final value) => f(value),
+    ResultFailure<T, E>(:final error) => throw error,
   };
 
-  Result<R> flatMap<R>(Result<R> Function(T) f) => switch (this) {
-    Success<T>(:final value) => f(value),
-    Failure<T>(:final error) => Failure<R>(error),
+  ResultOf<R, E> flatMap<R>(ResultOf<R, E> Function(T) f) => switch (this) {
+    ResultSuccess<T, E>(:final value) => f(value),
+    ResultFailure<T, E>(:final error) => ResultFailure<R, E>(error),
   };
 
-  T getOrElse(T Function(Object) onError) => switch (this) {
-    Success<T>(:final value) => value,
-    Failure<T>(:final error) => onError(error),
+  T getOrElse(T Function(E) onError) => switch (this) {
+    ResultSuccess<T, E>(:final value) => value,
+    ResultFailure<T, E>(:final error) => onError(error),
   };
 }
 
-final class Success<T> extends Result<T> {
-  const Success(this.value);
-
+final class ResultSuccess<T, E extends Object> extends ResultOf<T, E> {
+  const ResultSuccess(this.value);
   final T value;
 }
 
-final class Failure<T> extends Result<T> {
-  const Failure(this.error);
-
-  final AppError error;
+final class ResultFailure<T, E extends Object> extends ResultOf<T, E> {
+  const ResultFailure(this.error);
+  final E error;
 }
+
+typedef Result<T> = ResultOf<T, AppError>;
+typedef Success<T> = ResultSuccess<T, AppError>;
+typedef Failure<T> = ResultFailure<T, AppError>;
