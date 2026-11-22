@@ -1,4 +1,4 @@
-class SecurityConstants {
+abstract final class SecurityConstants {
   static const int pinLength = 6;
 
   static const int maxAttemptsBeforeBlock = 5;
