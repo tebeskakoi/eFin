@@ -22,6 +22,8 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID используется для безопасного входа в приложение.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
