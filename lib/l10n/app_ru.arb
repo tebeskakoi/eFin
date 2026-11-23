@@ -655,5 +655,26 @@
   "accountOnboardingDescription": "Твои деньги должны где-то жить. Создай первый счёт, чтобы начать вести учёт.",
   "@accountOnboardingDescription": {
     "description": "Описание онбординга создания первого счета"
+  },
+
+  "pinSetupCreateTitle": "Придумай PIN-код",
+  "@pinSetupCreateTitle": {
+    "description": "Главный заголовок на экране создания PIN-кода (первый шаг)."
+  },
+  "pinSetupCreateSubtitle": "6 цифр для защиты приложения",
+  "@pinSetupCreateSubtitle": {
+    "description": "Подзаголовок на экране создания PIN-кода, объясняющий требования (длина)."
+  },
+  "pinSetupConfirmTitle": "Повтори PIN-код",
+  "@pinSetupConfirmTitle": {
+    "description": "Главный заголовок на экране создания PIN-кода (второй шаг - подтверждение)."
+  },
+  "pinSetupConfirmSubtitle": "Введи код ещё раз для подтверждения",
+  "@pinSetupConfirmSubtitle": {
+    "description": "Подзаголовок на экране подтверждения PIN-кода."
+  },
+  "pinSetupMismatch": "PIN-коды не совпадают",
+  "@pinSetupMismatch": {
+    "description": "Текст ошибки, который появляется под точками, если первый и второй введенный PIN не совпали."
   }
 }

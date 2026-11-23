@@ -186,7 +186,7 @@ class PinInputViewState extends State<PinInputView>
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.s32),
+        const SizedBox(height: AppSpacing.s96),
         PinKeyboard(
           onDigit: _onDigit,
           onBackspace: _pin.isEmpty ? null : _onBackspace,
