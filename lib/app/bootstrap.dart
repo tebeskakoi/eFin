@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:fintuck/core/constants/app_info.dart';
 import 'package:fintuck/data/local/database_providers.dart';
+import 'package:fintuck/features/security/data/security_lifecycle_provider.dart';
 import 'package:fintuck/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -30,6 +31,8 @@ Future<ProviderContainer> bootstrap() async {
   };
 
   final container = ProviderContainer();
+
+  container.read(securityLifecycleProvider);
 
   await container.read(databaseProvider).customSelect('SELECT 1').get();
 
