@@ -657,6 +657,10 @@
     "description": "Описание онбординга создания первого счета"
   },
 
+  "pinSetupHeader": "PIN-код",
+  "@pinSetupHeader": {
+    "description": "Заголовок экрана в AppBar при первичной настройке PIN-кода."
+  },
   "pinSetupCreateTitle": "Придумай PIN-код",
   "@pinSetupCreateTitle": {
     "description": "Главный заголовок на экране создания PIN-кода (первый шаг)."

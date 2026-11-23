@@ -9,6 +9,7 @@ enum AppRoute {
   profile('/profile'),
   userProfile('/profile/user-profile'),
   security('/profile/security'),
+  pinSetup('/profile/pin-setup'),
   aboutApp('/profile/about');
 
   const AppRoute(this.path);

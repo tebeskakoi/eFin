@@ -64,6 +64,15 @@ class AppShell extends StatelessWidget {
       return ShellConfig(title: l10n.securityHeader, showBackButton: true);
     }
 
+    if (location == AppRoute.pinSetup.path) {
+      return ShellConfig(
+        title: l10n.pinSetupHeader,
+        showBackButton: true,
+        showBottomNavigationBar: false,
+        screenHandlesInsets: true,
+      );
+    }
+
     if (location == AppRoute.aboutApp.path) {
       return ShellConfig(title: l10n.aboutAppHeader, showBackButton: true);
     }
@@ -112,17 +121,19 @@ class AppShell extends StatelessWidget {
                 semanticLabel: context.l10n.transactionFabCreateSemantic,
               )
             : null,
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.only(
-            bottom: AppSpacing.s32,
-            left: AppSpacing.s16,
-            right: AppSpacing.s16,
-          ),
-          child: AppBottomNav(
-            currentTab: config.activeTab,
-            onTabSelected: (tab) => context.go(tab.route.path),
-          ),
-        ),
+        bottomNavigationBar: config.showBottomNavigationBar
+            ? Padding(
+                padding: const EdgeInsets.only(
+                  bottom: AppSpacing.s32,
+                  left: AppSpacing.s16,
+                  right: AppSpacing.s16,
+                ),
+                child: AppBottomNav(
+                  currentTab: config.activeTab,
+                  onTabSelected: (tab) => context.go(tab.route.path),
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -136,6 +147,7 @@ class ShellConfig {
     this.screenHandlesInsets = false,
     this.onFabPressed,
     this.showBackButton = false,
+    this.showBottomNavigationBar = true,
   });
 
   final String title;
@@ -144,4 +156,5 @@ class ShellConfig {
   final bool screenHandlesInsets;
   final VoidCallback? onFabPressed;
   final bool showBackButton;
+  final bool showBottomNavigationBar;
 }
