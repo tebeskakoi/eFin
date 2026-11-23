@@ -1,6 +1,7 @@
 import 'package:fintuck/core/result/result.dart';
 
 enum AppLockError {
+  pinNotSet,
   wrongPin,
   blocked,
   verificationInProgress,
@@ -11,3 +12,5 @@ enum AppLockError {
 }
 
 typedef SecurityResult<T> = ResultOf<T, AppLockError>;
+typedef SecuritySuccess<T> = ResultSuccess<T, AppLockError>;
+typedef SecurityFailure<T> = ResultFailure<T, AppLockError>;
