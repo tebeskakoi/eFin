@@ -22,7 +22,8 @@ class MyApp extends ConsumerWidget {
         return Consumer(
           builder: (_, ref, _) {
             final lockState = ref.watch(appLockProvider).value;
-            final isLocked = lockState != null && lockState.hasPin && lockState.isLocked;
+            final isLocked =
+                lockState != null && lockState.hasPin && lockState.isLocked;
 
             return Stack(
               children: [

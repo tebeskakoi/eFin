@@ -17,13 +17,10 @@ abstract final class PinHasher {
   static const String _separator = r'$';
   static const int _partCount = 7;
 
-  static Future<String> hash(String pin) =>
-      Isolate.run(() => _hashWorker(pin));
+  static Future<String> hash(String pin) => Isolate.run(() => _hashWorker(pin));
 
   static Future<bool> verify(String pin, String encodedHash) =>
-      Isolate.run(
-        () => _verifyWorker(pin, encodedHash),
-      );
+      Isolate.run(() => _verifyWorker(pin, encodedHash));
 
   static bool needsRehash(String encodedHash) {
     final parts = encodedHash.split(_separator);

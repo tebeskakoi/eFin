@@ -26,7 +26,7 @@ class PinAttemptsService {
       final ms = int.tryParse(raw);
       if (ms == null) return null;
 
-      final dt = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);    
+      final dt = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
       if (dt.isBefore(DateTime.now().toUtc())) {
         await _storage.delete(key: _blockedUntilKey);
         return null;
@@ -57,7 +57,10 @@ class PinAttemptsService {
   }
 
   Duration _blockDurationFor(int attempts) {
-    final exp = (attempts - SecurityConstants.maxAttemptsBeforeBlock).clamp(0, 10);
+    final exp = (attempts - SecurityConstants.maxAttemptsBeforeBlock).clamp(
+      0,
+      10,
+    );
     final duration = SecurityConstants.baseBlockDuration * (1 << exp);
     return duration.compareTo(SecurityConstants.maxBlockDuration) > 0
         ? SecurityConstants.maxBlockDuration

@@ -86,9 +86,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
         type: AppDialogButtonType.cancel,
       ),
       secondButtonBuilder: (_) => AppDialogButton(
-        isOnline
-            ? l10n.pinForgotConfirmOnline
-            : l10n.pinForgotConfirmOffline,
+        isOnline ? l10n.pinForgotConfirmOnline : l10n.pinForgotConfirmOffline,
         type: isOnline
             ? AppDialogButtonType.destructive
             : AppDialogButtonType.primary,
@@ -107,7 +105,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     final m = left.inMinutes;
     final s = left.inSeconds % 60;
     if (m > 0) {
-      return context.l10n.pinBlockedCountdownInMinutes('$m:${s.toString().padLeft(2, '0')}');
+      return context.l10n.pinBlockedCountdownInMinutes(
+        '$m:${s.toString().padLeft(2, '0')}',
+      );
     }
     return context.l10n.pinBlockedCountdownInSeconds('$s');
   }

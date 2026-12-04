@@ -24,7 +24,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
 
     final appState = ref.watch(appStateProvider).value;
     final lockState = ref.watch(appLockProvider).value;
-    final biometricAvailability = ref.watch(biometricAvailabilityProvider).value;
+    final biometricAvailability = ref
+        .watch(biometricAvailabilityProvider)
+        .value;
 
     final hasPin = lockState?.hasPin ?? false;
     final biometricAvailable = biometricAvailability ?? false;
@@ -34,7 +36,10 @@ class SecuritySettingsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(l10n.securityAppAccessSectionTitle, style: AppTypography.textH3),
+        AppText(
+          l10n.securityAppAccessSectionTitle,
+          style: AppTypography.textH3,
+        ),
         const SizedBox(height: AppSpacing.s16),
         AppSettingsGroup(
           children: [
@@ -51,14 +56,16 @@ class SecuritySettingsScreen extends ConsumerWidget {
                   context,
                   title: l10n.securityDisablePinDialogTitle,
                   content: l10n.securityDisablePinDialogContent,
-                  firstButtonBuilder: (_) =>
-                      AppDialogButton(l10n.securityDisablePinCancel, type: AppDialogButtonType.cancel),
-                  secondButtonBuilder: (_) =>
-                      AppDialogButton(
-                        l10n.securityDisablePinConfirm,
-                        type: AppDialogButtonType.destructive,
-                        action: () => ref.read(appLockProvider.notifier).removePin(),
-                      ),
+                  firstButtonBuilder: (_) => AppDialogButton(
+                    l10n.securityDisablePinCancel,
+                    type: AppDialogButtonType.cancel,
+                  ),
+                  secondButtonBuilder: (_) => AppDialogButton(
+                    l10n.securityDisablePinConfirm,
+                    type: AppDialogButtonType.destructive,
+                    action: () =>
+                        ref.read(appLockProvider.notifier).removePin(),
+                  ),
                 );
               },
             ),
@@ -84,7 +91,9 @@ class SecuritySettingsScreen extends ConsumerWidget {
                         .read(appLockProvider.notifier)
                         .enableBiometrics(reason: l10n.biometricReason);
                   } else {
-                    await ref.read(appLockProvider.notifier).disableBiometrics();
+                    await ref
+                        .read(appLockProvider.notifier)
+                        .disableBiometrics();
                   }
                 },
               ),

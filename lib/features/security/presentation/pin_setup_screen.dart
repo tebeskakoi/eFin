@@ -50,9 +50,6 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
     Navigator.of(context).pop();
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;

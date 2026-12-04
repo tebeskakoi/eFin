@@ -59,16 +59,47 @@ class PinInputViewState extends State<PinInputView>
       duration: const Duration(milliseconds: 500),
     );
 
-    _shakeAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -AppSizes.pinShakeOffsetL), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: -AppSizes.pinShakeOffsetL, end: AppSizes.pinShakeOffsetL), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: AppSizes.pinShakeOffsetL, end: -AppSizes.pinShakeOffsetM), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -AppSizes.pinShakeOffsetM, end: AppSizes.pinShakeOffsetM), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: AppSizes.pinShakeOffsetM, end: -AppSizes.pinShakeOffsetS), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: -AppSizes.pinShakeOffsetS, end: 0.0), weight: 1),
-    ]).animate(
-      CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
-    );
+    _shakeAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(
+            tween: Tween(begin: 0.0, end: -AppSizes.pinShakeOffsetL),
+            weight: 1,
+          ),
+          TweenSequenceItem(
+            tween: Tween(
+              begin: -AppSizes.pinShakeOffsetL,
+              end: AppSizes.pinShakeOffsetL,
+            ),
+            weight: 2,
+          ),
+          TweenSequenceItem(
+            tween: Tween(
+              begin: AppSizes.pinShakeOffsetL,
+              end: -AppSizes.pinShakeOffsetM,
+            ),
+            weight: 2,
+          ),
+          TweenSequenceItem(
+            tween: Tween(
+              begin: -AppSizes.pinShakeOffsetM,
+              end: AppSizes.pinShakeOffsetM,
+            ),
+            weight: 2,
+          ),
+          TweenSequenceItem(
+            tween: Tween(
+              begin: AppSizes.pinShakeOffsetM,
+              end: -AppSizes.pinShakeOffsetS,
+            ),
+            weight: 1,
+          ),
+          TweenSequenceItem(
+            tween: Tween(begin: -AppSizes.pinShakeOffsetS, end: 0.0),
+            weight: 1,
+          ),
+        ]).animate(
+          CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
+        );
   }
 
   @override
@@ -167,11 +198,7 @@ class PinInputViewState extends State<PinInputView>
                 duration: const Duration(milliseconds: 250),
                 child: _isSuccess
                     ? const _SuccessCheckmark()
-                    : PinDots(
-                        total: 6,
-                        filled: _pin.length,
-                        isError: _isError,
-                      ),
+                    : PinDots(total: 6, filled: _pin.length, isError: _isError),
               ),
             ),
           ),
@@ -241,7 +268,10 @@ class _SuccessCheckmark extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: colors.primary.withValues(alpha: 0.15),
-          border: Border.all(color: colors.primary, width: AppSizes.pinSuccessCheckmarkBorder),
+          border: Border.all(
+            color: colors.primary,
+            width: AppSizes.pinSuccessCheckmarkBorder,
+          ),
         ),
         child: Icon(Icons.check_rounded, color: colors.primary),
       ),

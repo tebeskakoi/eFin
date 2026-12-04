@@ -41,7 +41,9 @@ class AppLockState {
       hasPin: hasPin ?? this.hasPin,
       isBiometricEnabled: isBiometricEnabled ?? this.isBiometricEnabled,
       failedAttempts: failedAttempts ?? this.failedAttempts,
-      blockedUntil: clearBlockedUntil ? null : (blockedUntil ?? this.blockedUntil),
+      blockedUntil: clearBlockedUntil
+          ? null
+          : (blockedUntil ?? this.blockedUntil),
     );
   }
 }
@@ -112,15 +114,19 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
     if (current == null) return;
 
     await ref.read(pinAttemptsServiceProvider).resetAttempts();
-    state = AsyncData(current.copyWith(
-      isLocked: false,
-      clearBlockedUntil: true,
-      failedAttempts: 0,
-    ));
+    state = AsyncData(
+      current.copyWith(
+        isLocked: false,
+        clearBlockedUntil: true,
+        failedAttempts: 0,
+      ),
+    );
   }
 
   Future<SecurityResult<bool>> verifyPin(String pin) async {
-    if (_verifying) return const SecurityFailure(AppLockError.verificationInProgress);
+    if (_verifying) {
+      return const SecurityFailure(AppLockError.verificationInProgress);
+    }
     final current = state.value;
     if (current == null || !current.hasPin) {
       return const SecurityFailure(AppLockError.pinNotSet);
@@ -142,11 +148,13 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
       final attempts = await pinAttemptsService.getFailedAttempts();
       final blockedUntil = await pinAttemptsService.getBlockedUntil();
 
-      state = AsyncData(current.copyWith(
-        failedAttempts: attempts,
-        blockedUntil: blockedUntil,
-        clearBlockedUntil: blockedUntil == null,
-      ));
+      state = AsyncData(
+        current.copyWith(
+          failedAttempts: attempts,
+          blockedUntil: blockedUntil,
+          clearBlockedUntil: blockedUntil == null,
+        ),
+      );
 
       return blockedUntil != null
           ? const SecurityFailure(AppLockError.blocked)
@@ -182,7 +190,9 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
     required String reason,
   }) async {
     final current = state.value;
-    if (current == null || !current.hasPin) return const SecurityFailure(AppLockError.pinNotSet);
+    if (current == null || !current.hasPin) {
+      return const SecurityFailure(AppLockError.pinNotSet);
+    }
 
     final biometric = ref.read(biometricServiceProvider);
     if (!await biometric.isAvailable()) {
@@ -209,21 +219,17 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
     await ref.read(pinServiceProvider).setPin(pin);
     await ref.read(pinAttemptsServiceProvider).resetAttempts();
     final bio = await ref.read(pinServiceProvider).isBiometricEnabled();
-    state = AsyncData(AppLockState(
-      isLocked: false,
-      hasPin: true,
-      isBiometricEnabled: bio,
-    ));
+    state = AsyncData(
+      AppLockState(isLocked: false, hasPin: true, isBiometricEnabled: bio),
+    );
   }
 
   Future<void> removePin() async {
     await ref.read(pinServiceProvider).removePin();
     await ref.read(pinAttemptsServiceProvider).resetAttempts();
-    state = const AsyncData(AppLockState(
-      isLocked: false,
-      hasPin: false,
-      isBiometricEnabled: false,
-    ));
+    state = const AsyncData(
+      AppLockState(isLocked: false, hasPin: false, isBiometricEnabled: false),
+    );
   }
 
   void refreshBlockout() {
@@ -237,5 +243,6 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
   }
 }
 
-final appLockProvider =
-    AsyncNotifierProvider<AppLockNotifier, AppLockState>(AppLockNotifier.new);
+final appLockProvider = AsyncNotifierProvider<AppLockNotifier, AppLockState>(
+  AppLockNotifier.new,
+);

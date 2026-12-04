@@ -6,11 +6,7 @@ import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:flutter/material.dart';
 
 class PinHeader extends StatelessWidget {
-  const PinHeader({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const PinHeader({super.key, required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;

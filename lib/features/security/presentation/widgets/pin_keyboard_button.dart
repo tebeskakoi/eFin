@@ -2,11 +2,7 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:flutter/material.dart';
 
 class PinKeyboardButton extends StatefulWidget {
-  const PinKeyboardButton({
-    super.key,
-    required this.child,
-    this.onPressed,
-  });
+  const PinKeyboardButton({super.key, required this.child, this.onPressed});
 
   final Widget child;
   final VoidCallback? onPressed;
@@ -29,9 +25,10 @@ class _PinKeyboardButtonState extends State<PinKeyboardButton>
       vsync: this,
       duration: const Duration(milliseconds: 90),
     );
-    _scale = Tween<double>(begin: 1.0, end: 0.85).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 0.85,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override

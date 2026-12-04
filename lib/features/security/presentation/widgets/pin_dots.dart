@@ -27,20 +27,27 @@ class PinDots extends StatelessWidget {
         final borderColor = isError
             ? colors.negative
             : isFilled
-                ? colors.primary
-                : colors.textSecondary.withValues(alpha: 0.3);
+            ? colors.primary
+            : colors.textSecondary.withValues(alpha: 0.3);
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            width: isFilled ? AppSizes.pinDotSizeFilled : AppSizes.pinDotSizeEmpty,
-            height: isFilled ? AppSizes.pinDotSizeFilled : AppSizes.pinDotSizeEmpty,
+            width: isFilled
+                ? AppSizes.pinDotSizeFilled
+                : AppSizes.pinDotSizeEmpty,
+            height: isFilled
+                ? AppSizes.pinDotSizeFilled
+                : AppSizes.pinDotSizeEmpty,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isFilled ? fillColor : Colors.transparent,
-              border: Border.all(color: borderColor, width: AppSizes.pinDotBorderWidth),
+              border: Border.all(
+                color: borderColor,
+                width: AppSizes.pinDotBorderWidth,
+              ),
               boxShadow: isFilled && !isError
                   ? [
                       BoxShadow(
