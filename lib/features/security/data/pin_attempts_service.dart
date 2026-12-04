@@ -46,7 +46,7 @@ class PinAttemptsService {
       final until = DateTime.now().toUtc().add(duration);
       await _storage.write(
         key: _blockedUntilKey,
-        value: until.microsecondsSinceEpoch.toString(),
+        value: until.millisecondsSinceEpoch.toString(),
       );
     }
   }

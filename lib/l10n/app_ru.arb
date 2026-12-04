@@ -680,5 +680,66 @@
   "pinSetupMismatch": "PIN-коды не совпадают",
   "@pinSetupMismatch": {
     "description": "Текст ошибки, который появляется под точками, если первый и второй введенный PIN не совпали."
+  },
+
+  "biometricReason": "Войти в приложение",
+  "@biometricReason": {
+    "description": "Причина биометрической аутентификации. Показывается в системном диалоге Face ID / Touch ID — не в UI приложения"
+  },
+
+  "pinBlockedCountdownInSeconds": "Заблокировано. Повторите через {time} секунд",
+  "@pinBlockedCountdownInSeconds": {
+    "description": "Ошибка под точками PIN, когда есть блокировка. В {time} подставляется обратный отсчёт в секундах — например, «42» или «15»",
+    "placeholders": {
+      "time": { "type": "String", "example": "1:30" }
+    }
+  },
+  "pinBlockedCountdownInMinutes": "Заблокировано. Повторите через {time}",
+  "@pinBlockedCountdownInMinutes": {
+    "description": "Ошибка под точками PIN, когда есть блокировка. В {time} подставляется обратный отсчёт в минутах — например, «5:42» или «2:15»",
+    "placeholders": {
+      "time": { "type": "String", "example": "1:30" }
+    }
+  },
+
+  "pinWelcome": "С возвращением!",
+  "@pinWelcome": {
+    "description": "Заголовок на экране блокировки (вход по PIN-коду), если имя пользователя неизвестно или отсутствует."
+  },
+  "pinEnterCode": "Введи код для доступа",
+  "@pinEnterCode": {
+    "description": "Подзаголовок на экране блокировки, объясняющий, что нужно сделать."
+  },
+  "pinBiometricHint": "или используй биометрию",
+  "@pinBiometricHint": {
+    "description": "Текст-подсказка на экране блокировки, если у пользователя включена биометрия (Face ID / Touch ID)."
+  },
+  "pinForgotButton": "Забыл код?",
+  "@pinForgotButton": {
+    "description": "Текст кликабельной кнопки на экране блокировки для запуска процесса сброса PIN-кода."
+  },
+  "pinForgotTitle": "Забыл PIN?",
+  "@pinForgotTitle": {
+    "description": "Заголовок диалогового окна, которое открывается при нажатии на 'Забыли код?'."
+  },
+  "pinForgotContentOnline": "Для сброса нужно будет снова войти в аккаунт. Данные восстановятся из облака.",
+  "@pinForgotContentOnline": {
+    "description": "Текст диалога сброса PIN-кода, если пользователь авторизован (онлайн). Объясняет, что произойдет выход из аккаунта."
+  },
+  "pinForgotContentOffline": "Восстановить PIN для офлайн-пользователя невозможно. Удали приложение и установи заново. К сожалению, данные восстановить не получится.",
+  "@pinForgotContentOffline": {
+    "description": "Текст диалога сброса PIN-кода, если пользователь офлайн. Предупреждает о безвозвратном удалении данных."
+  },
+  "pinForgotConfirmOnline": "Сбросить",
+  "@pinForgotConfirmOnline": {
+    "description": "Кнопка подтверждения в диалоге сброса PIN-кода для онлайн-пользователя (красная, destructive)."
+  },
+  "pinForgotConfirmOffline": "Окей",
+  "@pinForgotConfirmOffline": {
+    "description": "Кнопка подтверждения в диалоге сброса PIN-кода для офлайн-пользователя (выделенная, primary)."
+  },
+  "pinForgotCancel": "Отмена",
+  "@pinForgotCancel": {
+    "description": "Универсальная кнопка отмены действия. Используется в диалогах."
   }
 }
