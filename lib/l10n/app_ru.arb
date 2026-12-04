@@ -353,7 +353,7 @@
   "@profileAuthButton": {
     "description": "Кнопка авторизации в разделе профиль"
   },
-  "profileProtectionTitle": "Защита",
+  "profileProtectionTitle": "Доступ и защита",
   "@profileProtectionTitle": {
     "description": "Заголовок пункта меню в профиле, открывающего страницу настроек защиты"
   },
@@ -471,9 +471,41 @@
     "description": "Кнопка отмены выхода из аккаунта"
   },
 
-  "securityHeader": "Защита",
+  "securityHeader": "Доступ и защита",
   "@securityHeader": {
     "description": "Заголовок страницы Защита"
+  },
+  "securityAppAccessSectionTitle": "Доступ в приложение",
+  "@securityAppAccessSectionTitle": {
+    "description": "Заголовок секции в настройках защиты, объединяющей тумблер PIN и пункты управления PIN/биометрией"
+  },
+  "securityPinToggleTitle": "PIN-код при входе",
+  "@securityPinToggleTitle": {
+    "description": "Заголовок тумблера включения/отключения PIN-кода в настройках защиты"
+  },
+  "securityDisablePinDialogTitle": "Отключить PIN-код?",
+  "@securityDisablePinDialogTitle": {
+    "description": "Заголовок диалога подтверждения отключения PIN-кода"
+  },
+  "securityDisablePinDialogContent": "После этого ты сможешь войти в приложение без PIN-кода. Данные не будут защищены от нежелательного входа.",
+  "@securityDisablePinDialogContent": {
+    "description": "Описание в диалоге отключения PIN-кода. Предупреждает, что вход в приложение станет свободным"
+  },
+  "securityDisablePinCancel": "Отмена",
+  "@securityDisablePinCancel": {
+    "description": "Кнопка отмены в диалоге отключения PIN-кода (серая)"
+  },
+  "securityDisablePinConfirm": "Отключить",
+  "@securityDisablePinConfirm": {
+    "description": "Кнопка подтверждения в диалоге отключения PIN-кода (красная, destructive)"
+  },
+  "securityChangePinTitle": "Изменить PIN-код",
+  "@securityChangePinTitle": {
+    "description": "Заголовок пункта меню в настройках защиты, открывающего экран смены PIN-кода"
+  },
+  "securityBiometricToggleTitle": "Использовать биометрию",
+  "@securityBiometricToggleTitle": {
+    "description": "Заголовок тумблера включения/отключения входа по Face ID / Touch ID в настройках защиты"
   },
   "securityActionsTitle": "Защита от случайных действий",
   "@securityActionsTitle": {

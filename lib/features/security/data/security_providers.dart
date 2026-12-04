@@ -23,3 +23,7 @@ final pinAttemptsServiceProvider = Provider<PinAttemptsService>(
 final biometricServiceProvider = Provider<BiometricService>(
   (_) => BiometricService(),
 );
+
+final biometricAvailabilityProvider = FutureProvider<bool>(
+  (ref) => ref.read(biometricServiceProvider).isAvailable(),
+);

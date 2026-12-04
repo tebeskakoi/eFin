@@ -29,7 +29,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   void initState() {
     super.initState();
     _startBlockedTicker();
-    _onBiometrics();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onBiometrics());
   }
 
   @override
@@ -59,8 +59,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   }
 
   Future<void> _onBiometrics() async {
-    final state = ref.watch(appLockProvider).value;
-    if (state == null || !state.isBiometricEnabled || state.isBlocked) return;
+    final state = await ref.read(appLockProvider.future);
+    if (!mounted) return;
+    if (!state.isBiometricEnabled || state.isBlocked) return;
 
     await ref
         .read(appLockProvider.notifier)
