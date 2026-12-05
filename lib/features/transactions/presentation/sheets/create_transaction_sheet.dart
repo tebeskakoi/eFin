@@ -5,7 +5,6 @@ import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/amount_input_formatter.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
-import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
@@ -17,9 +16,9 @@ import 'package:fintuck/features/categories/domain/category_constants.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/funds/presentation/widgets/fund_choice.dart';
-import 'package:fintuck/features/funds/presentation/widgets/fund_share_row.dart';
 import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
+import 'package:fintuck/features/transactions/presentation/sheets/transaction_distribution_sheet.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
 import 'package:fintuck/shared/widgets/composite/app_date_time_field.dart';
 import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
@@ -29,8 +28,6 @@ import 'package:fintuck/shared/widgets/layout/modal_form_sheet.dart';
 import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-enum _Step { main, distribution }
 
 class CreateTransactionSheet extends ConsumerStatefulWidget {
   const CreateTransactionSheet({super.key});
@@ -45,13 +42,11 @@ class _CreateTransactionSheetState
   final _amountController = AppFormFieldController();
   final _counterpartyController = AppFormFieldController();
   final _categoryController = AppFormFieldController();
-  final _percentControllers = <String, AppFormFieldController>{};
 
   TransactionType _type = TransactionType.expense;
   String? _selectedAccountUuid;
   Fund? _selectedFund;
   DateTime? _date;
-  _Step _step = _Step.main;
   bool _isSubmitting = false;
 
   List<EnrichedAccount> _existingAccounts = [];
@@ -67,10 +62,6 @@ class _CreateTransactionSheetState
 
   @override
   void dispose() {
-    for (final controller in _percentControllers.values) {
-      controller.dispose();
-    }
-    _percentControllers.clear();
     super.dispose();
   }
 
@@ -95,10 +86,6 @@ class _CreateTransactionSheetState
 
     if (_existingAccounts.isNotEmpty) {
       _selectedAccountUuid ??= _existingAccounts.first.uuid;
-    }
-
-    for (final fund in _existingFunds) {
-      _percentControllers[fund.uuid] = AppFormFieldController();
     }
 
     if (mounted) setState(() {});
@@ -145,17 +132,6 @@ class _CreateTransactionSheetState
     Navigator.of(context).pop();
   }
 
-  Future<void> _onSave() async {
-    _distributionFunds.clear();
-    _selectedFund = null;
-    for (final fund in _existingFunds) {
-      final parsed = _percentControllers[fund.uuid]?.text.toScaledInt() ?? 0;
-      if (parsed == 0) continue;
-      _distributionFunds[fund.uuid] = parsed;
-    }
-    setState(() => _step = _Step.main);
-  }
-
   bool get _canCreate {
     final hasAccount = _selectedAccountUuid != null;
     final hasAmount = (_amountController.text.toScaledInt() ?? 0) > 0;
@@ -169,15 +145,7 @@ class _CreateTransactionSheetState
   @override
   Widget build(BuildContext context) {
     return ModalFormSheet(
-      child: _step == _Step.main
-          ? KeyedSubtree(
-              key: const ValueKey('view-income-expenses'),
-              child: _buildIncomeAndExpenses(),
-            )
-          : KeyedSubtree(
-              key: const ValueKey('view-distribute-funds'),
-              child: _buildDistributeFunds(),
-            ),
+      child: _buildIncomeAndExpenses(),
     );
   }
 
@@ -234,8 +202,7 @@ class _CreateTransactionSheetState
               transactionType: _type,
               amount: _amountController.text.toScaledInt() ?? 0,
               onChoice: (fund) => setState(() => _selectedFund = fund),
-              onTapDistributeFunds: () =>
-                  setState(() => _step = _Step.distribution),
+              onTapDistributeFunds: _onDistributeFunds,
               funds: _existingFunds,
               selectedFund: _selectedFund,
               distributionFunds: _distributionFunds,
@@ -254,43 +221,20 @@ class _CreateTransactionSheetState
     );
   }
 
-  Widget _buildDistributeFunds() {
-    final l10n = context.l10n;
-
-    final buttonListenables = <Listenable>[..._percentControllers.values];
-
-    return SheetLayout(
-      key: const ValueKey('distribution_step'),
-      title: l10n.transactionDistributeTitle,
-      description: l10n.transactionDistributeDescription,
-      action: ListenableBuilder(
-        listenable: Listenable.merge(buttonListenables),
-        builder: (_, _) {
-          final sum = buttonListenables.fold<int>(
-            0,
-            (acc, c) =>
-                acc + ((c as AppFormFieldController).text.toScaledInt() ?? 0),
-          );
-
-          return AppButton(
-            l10n.transactionDistributeSaveButton,
-            sum == FundConstants.maxPercent ? _onSave : null,
-          );
-        },
+  Future<void> _onDistributeFunds() async {
+    final result = await context.showAppBottomSheet<Map<String, int>>(
+      (_) => TransactionDistributionSheet(
+        funds: _existingFunds,
+        initialDistribution: _distributionFunds,
       ),
-      children: [
-        Column(
-          spacing: AppSpacing.s8,
-          children: _existingFunds
-              .map(
-                (fund) => FundShareRow(
-                  fundName: fund.name,
-                  controller: _percentControllers[fund.uuid]!,
-                ),
-              )
-              .toList(),
-        ),
-      ],
     );
+    if (!mounted || result == null) return;
+
+    setState(() {
+      _distributionFunds
+        ..clear()
+        ..addAll(result);
+      _selectedFund = null;
+    });
   }
 }
