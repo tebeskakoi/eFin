@@ -33,6 +33,7 @@ class AppShell extends StatelessWidget {
         activeTab: defaultTab,
         extendBodyBehindAppBar: true,
         screenHandlesInsets: true,
+        showAppBar: false,
         onFabPressed: () =>
             context.showAppBottomSheet((_) => const CreateTransactionSheet()),
       );
@@ -97,13 +98,15 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         extendBody: true,
         extendBodyBehindAppBar: config.extendBodyBehindAppBar,
-        appBar: AppBar(
-          leadingWidth: AppSizes.appBarLeadingWidth,
-          leading: config.showBackButton
-              ? AppIconButton(onTap: context.pop, icon: Icons.chevron_left)
-              : null,
-          title: AppText('${config.title} 🎄', style: AppTypography.textH2),
-        ),
+        appBar: config.showAppBar
+            ? AppBar(
+                leadingWidth: AppSizes.appBarLeadingWidth,
+                leading: config.showBackButton
+                    ? AppIconButton(onTap: context.pop, icon: Icons.chevron_left)
+                    : null,
+                title: AppText('${config.title} 🎄', style: AppTypography.textH2),
+              )
+            : null,
         body: config.screenHandlesInsets
             ? _navigationShell
             : SingleChildScrollView(
@@ -149,6 +152,7 @@ class ShellConfig {
     this.extendBodyBehindAppBar = false,
     this.screenHandlesInsets = false,
     this.onFabPressed,
+    this.showAppBar = true,
     this.showBackButton = false,
     this.showBottomNavigationBar = true,
   });
@@ -158,6 +162,7 @@ class ShellConfig {
   final bool extendBodyBehindAppBar;
   final bool screenHandlesInsets;
   final VoidCallback? onFabPressed;
+  final bool showAppBar;
   final bool showBackButton;
   final bool showBottomNavigationBar;
 }

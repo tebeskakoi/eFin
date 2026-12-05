@@ -23,96 +23,102 @@ class HomeScreen extends ConsumerWidget {
     final balanceAsync = ref.watch(totalBalanceProvider);
     final transactionsListAsync = ref.watch(transactionsListProvider);
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: EdgeInsets.only(
-              left: AppSpacing.s16,
-              right: AppSpacing.s16,
-              bottom: AppSpacing.s32,
-              top: MediaQuery.paddingOf(context).top + AppSpacing.s32,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.only(
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+            bottom: AppSpacing.s16,
+            top: MediaQuery.paddingOf(context).top + AppSpacing.s16,
+          ),
+          decoration: BoxDecoration(
+            color: context.colors.primary,
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(AppRadii.lg),
             ),
-            decoration: BoxDecoration(
-              color: context.colors.primary,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(AppRadii.lg),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              AppText(
+                context.l10n.homeNewYearGreeting,
+                color: context.colors.onPrimary,
               ),
-            ),
+              balanceAsync.when(
+                data: (balanceResult) {
+                  if (balanceResult.isFailure) {
+                    debugPrint(balanceResult.errorOrNull.toString());
+                    return Text(
+                      context.l10n.commonLoadError,
+                      style: AppTypography.textBody.copyWith(
+                        color: context.colors.onPrimary,
+                      ),
+                    );
+                  }
+                  return AppText(
+                    '${NumberFormatting.format(balanceResult.valueOrNull!)} ₽',
+                    style: AppTypography.numberDisplay,
+                    color: context.colors.onPrimary,
+                  );
+                },
+                error: (_, _) => Text(context.l10n.commonLoadError),
+                loading: () => const CircularProgressIndicator(),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppText(
-                  context.l10n.homeTotalBalanceLabel,
-                  style: AppTypography.textOverline,
-                  color: context.colors.onPrimary,
-                ),
-                balanceAsync.when(
-                  data: (balanceResult) {
-                    if (balanceResult.isFailure) {
-                      debugPrint(balanceResult.errorOrNull.toString());
-                      return Text(
-                        context.l10n.commonLoadError,
-                        style: AppTypography.textBody.copyWith(
-                          color: context.colors.onPrimary,
-                        ),
-                      );
-                    }
-                    return AppText(
-                      '${NumberFormatting.format(balanceResult.valueOrNull!)} ₽',
-                      style: AppTypography.numberDisplay,
-                      color: context.colors.onPrimary,
-                    );
-                  },
-                  error: (_, _) => Text(context.l10n.commonLoadError),
-                  loading: () => const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s16),
+                const AccountsCarousel(),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.s16,
+                    right: AppSpacing.s16,
+                    bottom: AppSpacing.s192,
+                    top: AppSpacing.s16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.s8,
+                    children: transactionsListAsync.when(
+                      loading: () => [const CircularProgressIndicator()],
+                      error: (_, _) => [AppText(context.l10n.commonLoadError)],
+                      data: (transactionsResult) {
+                        if (transactionsResult.isFailure) {
+                          debugPrint(transactionsResult.errorOrNull.toString());
+                          return [AppText(context.l10n.commonLoadError)];
+                        }
+                        final txs = transactionsResult.valueOrNull!;
+                        if (txs.isEmpty) return [const SizedBox.shrink()];
+
+                        return [
+                          AppSectionHeader(
+                            title: context.l10n.homeLastTransactionsTitle,
+                            actions: [
+                              AppIconButton(
+                                onTap: () => context.go(AppRoute.transactions.path),
+                                icon: Icons.east_rounded,
+                                hasBackground: false,
+                              ),
+                            ],
+                          ),
+                          TransactionListView(transactions: txs.take(5).toList()),
+                        ];
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.s16),
-          const AccountsCarousel(),
-          Padding(
-            padding: const EdgeInsets.only(
-              left: AppSpacing.s16,
-              right: AppSpacing.s16,
-              bottom: AppSpacing.s192,
-              top: AppSpacing.s16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s8,
-              children: transactionsListAsync.when(
-                loading: () => [const CircularProgressIndicator()],
-                error: (_, _) => [AppText(context.l10n.commonLoadError)],
-                data: (transactionsResult) {
-                  if (transactionsResult.isFailure) {
-                    debugPrint(transactionsResult.errorOrNull.toString());
-                    return [AppText(context.l10n.commonLoadError)];
-                  }
-                  final txs = transactionsResult.valueOrNull!;
-                  if (txs.isEmpty) return [const SizedBox.shrink()];
-
-                  return [
-                    AppSectionHeader(
-                      title: context.l10n.homeLastTransactionsTitle,
-                      actions: [
-                        AppIconButton(
-                          onTap: () => context.go(AppRoute.transactions.path),
-                          icon: Icons.east_rounded,
-                          hasBackground: false,
-                        ),
-                      ],
-                    ),
-                    TransactionListView(transactions: txs.take(5).toList()),
-                  ];
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
