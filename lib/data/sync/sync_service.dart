@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drift/drift.dart';
-import 'package:fintuck/core/analytics/app_analytics.dart';
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -49,7 +50,7 @@ class SyncService extends BaseRepository {
     this._transactionFundDao,
   );
 
-  final AppAnalytics _analytics;
+  final Analytics _analytics;
   final CloudDao _cloudDao;
   final PendingOperationDao _pendingOperationDao;
   final UserDao _userDao;
@@ -145,11 +146,9 @@ class SyncService extends BaseRepository {
 
       try {
         await _cloudDao.writeBatch(pending);
-      } on FirebaseException catch (e) {
-        _analytics.logSyncFailed(e.code);
+      } on FirebaseException {
         return Failure(DatabaseError());
       } catch (e, st) {
-        _analytics.logSyncFailed(e.toString());
         debugPrint('syncNow err: $e\n$st');
         return Failure(DatabaseError());
       }
@@ -265,12 +264,15 @@ class SyncService extends BaseRepository {
     final trace = FirebasePerformance.instance.newTrace('sync_full');
     await trace.start();
 
+    unawaited(_analytics.track(const SyncStarted()));
+
     try {
       final push = await syncNow();
       final pull = await pullChanges();
       return push.isFailure ? push : pull;
     } finally {
       _isSyncing = false;
+      unawaited(_analytics.track(const SyncCompleted()));
       await trace.stop();
     }
   }

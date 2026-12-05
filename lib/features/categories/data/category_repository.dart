@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
+import 'package:fintuck/core/analytics/events/financial_events.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -11,13 +16,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 class CategoryRepository extends BaseRepository {
-  CategoryRepository(super._appStateDao, this._syncService, this._categoryDao);
+  CategoryRepository(
+    super._appStateDao,
+    this._syncService,
+    this._categoryDao,
+    this._analytics,
+  );
 
   final SyncService _syncService;
   final CategoryDao _categoryDao;
+  final Analytics _analytics;
 
   Future<Result<Category>> create(String name, {bool enqueue = true}) async {
     logAction('Create category');
+    unawaited(_analytics.track(const CategoryCreated()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -92,5 +104,6 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
     ref.read(appStateDaoProvider),
     ref.read(syncServiceProvider),
     ref.read(categoryDaoProvider),
+    ref.read(analyticsProvider),
   );
 });

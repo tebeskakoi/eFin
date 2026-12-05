@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
-import 'package:fintuck/core/analytics/app_analytics.dart';
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
+import 'package:fintuck/core/analytics/events/financial_events.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -25,7 +29,7 @@ class FundRepository extends BaseRepository {
     this._transactionFundDao,
   );
 
-  final AppAnalytics _analytics;
+  final Analytics _analytics;
   final SyncService _syncService;
   final FundDao _fundDao;
   final TransactionFundDao _transactionFundDao;
@@ -37,6 +41,7 @@ class FundRepository extends BaseRepository {
     bool enqueue = true,
   }) async {
     logAction('Create fund');
+    unawaited(_analytics.track(const FundCreated()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -79,8 +84,6 @@ class FundRepository extends BaseRepository {
       await _syncService.enqueue(entityType: 'funds', action: 'create');
     }
 
-    _analytics.logFundCreated();
-
     return Success(fund);
   }
 
@@ -91,6 +94,7 @@ class FundRepository extends BaseRepository {
     bool enqueue = true,
   }) async {
     logAction('Edit fund');
+    unawaited(_analytics.track(const FundEdited()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -128,8 +132,6 @@ class FundRepository extends BaseRepository {
     final fundUpdates = percentUpdates?.valueOrNull ?? [];
 
     await safeWrite(() => _fundDao.bulkUpdate([updatedFund, ...fundUpdates]));
-
-    _analytics.logFundEdited();
 
     return enqueue
         ? _syncService.enqueue(entityType: 'funds', action: 'edit')

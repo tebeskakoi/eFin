@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
 import 'package:fintuck/features/security/data/security_providers.dart';
 import 'package:fintuck/features/security/domain/app_lock_error.dart';
 import 'package:fintuck/features/security/domain/security_constants.dart';
@@ -189,6 +191,10 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
   Future<SecurityResult<bool>> enableBiometrics({
     required String reason,
   }) async {
+    unawaited(
+      ref.read(analyticsProvider).track(const AppLockBiometricEnabled()),
+    );
+
     final current = state.value;
     if (current == null || !current.hasPin) {
       return const SecurityFailure(AppLockError.pinNotSet);
@@ -216,6 +222,8 @@ class AppLockNotifier extends AsyncNotifier<AppLockState> {
   }
 
   Future<void> savePin(String pin) async {
+    unawaited(ref.read(analyticsProvider).track(const AppLockPinEnabled()));
+
     await ref.read(pinServiceProvider).setPin(pin);
     await ref.read(pinAttemptsServiceProvider).resetAttempts();
     final bio = await ref.read(pinServiceProvider).isBiometricEnabled();

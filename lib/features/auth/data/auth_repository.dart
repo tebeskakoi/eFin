@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:fintuck/core/analytics/app_analytics.dart';
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
@@ -37,7 +38,7 @@ class AuthRepository extends BaseRepository {
     this._onboardingRepo,
   );
 
-  final AppAnalytics _analytics;
+  final Analytics _analytics;
   final CloudDao _cloudDao;
   final SyncService _syncService;
   final PendingOperationDao _pendingOperationDao;
@@ -62,6 +63,12 @@ class AuthRepository extends BaseRepository {
     final trace = FirebasePerformance.instance.newTrace('auth_google_sign_in');
     await trace.start();
 
+    unawaited(
+      _analytics.track(
+        const AuthMethodChosen(method: AnalyticsAuthMethod.google),
+      ),
+    );
+
     try {
       await GoogleSignIn.instance.initialize();
 
@@ -76,9 +83,13 @@ class AuthRepository extends BaseRepository {
       final uid = firebaseUser.uid;
 
       if (await _cloudDao.hasCloudData(uid)) {
+        unawaited(_analytics.track(const AuthSucceeded()));
+
         final downloadResult = await _syncService.downloadAllData(uid);
         if (downloadResult.isFailure) return downloadResult;
       } else {
+        unawaited(_analytics.track(const UserRegistered()));
+
         final userResult = await safeRead(
           () => _userDao.getByEmptyFirebaseUid(),
         );
@@ -119,7 +130,6 @@ class AuthRepository extends BaseRepository {
 
       FirebaseCrashlytics.instance.setUserIdentifier(uid);
       FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
-      _analytics.logAuthMethodChosen('google');
 
       return const Success(null);
     } on GoogleSignInException catch (e) {
@@ -140,6 +150,12 @@ class AuthRepository extends BaseRepository {
   Future<Result<AppError?>> continueOffline({
     required List<({String name, int percent})> initialFunds,
   }) async {
+    unawaited(
+      _analytics.track(
+        const AuthMethodChosen(method: AnalyticsAuthMethod.offline),
+      ),
+    );
+
     final activeUserResult = await safeRead(() => appStateDao.getActiveUser());
     if (activeUserResult.isFailure) {
       return Failure(activeUserResult.errorOrNull!);
@@ -171,7 +187,6 @@ class AuthRepository extends BaseRepository {
 
       FirebaseCrashlytics.instance.setUserIdentifier('offline_user');
       FirebaseCrashlytics.instance.setCustomKey('is_authenticated', true);
-      _analytics.logAuthMethodChosen('offline');
 
       return const Success(null);
     }

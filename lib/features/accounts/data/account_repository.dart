@@ -1,4 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
+import 'package:fintuck/core/analytics/events/financial_events.dart';
 import 'package:fintuck/core/enums/account_type.dart';
 import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/core/error/app_error.dart';
@@ -27,12 +32,14 @@ class AccountRepository extends BaseRepository {
     this._accountDao,
     this._transactionDao,
     this._fundDao,
+    this._analytics,
   );
 
   final SyncService _syncService;
   final AccountDao _accountDao;
   final FundDao _fundDao;
   final TransactionDao _transactionDao;
+  final Analytics _analytics;
 
   Future<Result<Account>> create({
     AccountType accountType = AccountConstants.defaultType,
@@ -42,6 +49,7 @@ class AccountRepository extends BaseRepository {
     bool enqueue = true,
   }) async {
     logAction('Create account');
+    unawaited(_analytics.track(const AccountCreated()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -162,6 +170,7 @@ class AccountRepository extends BaseRepository {
     bool enqueue = true,
   }) async {
     logAction('Edit account');
+    unawaited(_analytics.track(const AccountEdited()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -306,5 +315,6 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
     ref.read(accountDaoProvider),
     ref.read(transactionDaoProvider),
     ref.read(fundDaoProvider),
+    ref.read(analyticsProvider),
   );
 });

@@ -1,4 +1,8 @@
-import 'package:fintuck/core/analytics/app_analytics.dart';
+import 'dart:async';
+
+import 'package:fintuck/core/analytics/analytics.dart';
+import 'package:fintuck/core/analytics/analytics_provider.dart';
+import 'package:fintuck/core/analytics/events/financial_events.dart';
 import 'package:fintuck/core/enums/transaction_type.dart';
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
@@ -35,7 +39,7 @@ class TransactionRepository extends BaseRepository {
     this._transactionFundDao,
   );
 
-  final AppAnalytics _analytics;
+  final Analytics _analytics;
   final SyncService _syncService;
   final AccountDao _accountDao;
   final FundDao _fundDao;
@@ -55,6 +59,14 @@ class TransactionRepository extends BaseRepository {
     bool enqueue = true,
   }) async {
     logAction('Create transaction');
+    unawaited(
+      _analytics.track(
+        TransactionCreated(
+          transactionType: transactionType,
+          fundsCount: divisionByFunds.length,
+        ),
+      ),
+    );
 
     final trace = FirebasePerformance.instance.newTrace('transaction_create');
     await trace.start();
@@ -179,11 +191,6 @@ class TransactionRepository extends BaseRepository {
       if (result.isFailure) return Failure(result.valueOrNull!);
 
       if (enqueue) await _enqueue('create', tx.uuid, transactionFunds);
-
-      _analytics.logTransactionCreated(
-        type: transactionType.name,
-        fundsCount: nonZeroDivisions.length,
-      );
 
       return Success(tx);
     } finally {
@@ -347,6 +354,7 @@ class TransactionRepository extends BaseRepository {
 
   Future<Result<AppError?>> delete(String uuid, {bool enqueue = true}) async {
     logAction('Delete transaction');
+    unawaited(_analytics.track(const TransactionDeleted()));
 
     final wsResult = await requireWorkspace();
     if (wsResult.isFailure) return Failure(wsResult.errorOrNull!);
@@ -370,8 +378,6 @@ class TransactionRepository extends BaseRepository {
     if (result.isFailure) return result;
 
     if (enqueue) await _enqueue('delete', uuid, tfs);
-
-    _analytics.logTransactionDeleted();
 
     return result;
   }
