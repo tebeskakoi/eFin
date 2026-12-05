@@ -20,65 +20,73 @@ class UserProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return UserDataBuilder(
-      builder: (_, user, pendingCount) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppCard(
-              child: Column(
-                spacing: AppSpacing.s8,
-                children: [
-                  const UserAvatar(size: AppSizes.lUserAvatarSize),
-                  AppText(
-                    user.name ?? context.l10n.userNameDefault,
-                    style: AppTypography.textBodyLargeBold,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    context.l10n.userProfileSyncCardHeader,
-                    style: AppTypography.textBodyLargeBold,
-                  ),
-                  UserSyncStatus(user: user, pendingCount: pendingCount),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            if (user.firebaseUid == null)
-              AppButton(
-                context.l10n.profileAuthButton,
-                () => context.showAppBottomSheet((_) => const AuthSheet()),
-              )
-            else
-              AppButton(
-                context.l10n.userProfileSignOutButton,
-                style: AppButtonStyle.destructive,
-                () => AppAlertDialog.show(
-                  context,
-                  title: context.l10n.userProfileSignOutAlertDialogTitle,
-                  content: context.l10n.userProfileSignOutAlertDialogContent,
-                  firstButtonBuilder: (_) => AppDialogButton(
-                    context.l10n.userProfileSignOutAlertDialogConfirm,
-                    type: AppDialogButtonType.destructive,
-                    action: () => ref.read(authRepositoryProvider).signOut(),
-                  ),
-                  secondButtonBuilder: (_) => AppDialogButton(
-                    context.l10n.userProfileSignOutAlertDialogCancel,
-                    type: AppDialogButtonType.cancel,
-                  ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s128,
+      ),
+      child: UserDataBuilder(
+        builder: (_, user, pendingCount) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppCard(
+                child: Column(
+                  spacing: AppSpacing.s8,
+                  children: [
+                    const UserAvatar(size: AppSizes.lUserAvatarSize),
+                    AppText(
+                      user.name ?? context.l10n.userNameDefault,
+                      style: AppTypography.textBodyLargeBold,
+                    ),
+                  ],
                 ),
               ),
-          ],
-        );
-      },
+              const SizedBox(height: AppSpacing.s8),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText(
+                      context.l10n.userProfileSyncCardHeader,
+                      style: AppTypography.textBodyLargeBold,
+                    ),
+                    UserSyncStatus(user: user, pendingCount: pendingCount),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              if (user.firebaseUid == null)
+                AppButton(
+                  context.l10n.profileAuthButton,
+                  () => context.showAppBottomSheet((_) => const AuthSheet()),
+                )
+              else
+                AppButton(
+                  context.l10n.userProfileSignOutButton,
+                  style: AppButtonStyle.destructive,
+                  () => AppAlertDialog.show(
+                    context,
+                    title: context.l10n.userProfileSignOutAlertDialogTitle,
+                    content: context.l10n.userProfileSignOutAlertDialogContent,
+                    firstButtonBuilder: (_) => AppDialogButton(
+                      context.l10n.userProfileSignOutAlertDialogConfirm,
+                      type: AppDialogButtonType.destructive,
+                      action: () => ref.read(authRepositoryProvider).signOut(),
+                    ),
+                    secondButtonBuilder: (_) => AppDialogButton(
+                      context.l10n.userProfileSignOutAlertDialogCancel,
+                      type: AppDialogButtonType.cancel,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

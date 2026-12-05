@@ -1,4 +1,5 @@
 import 'package:fintuck/core/enums/onboarding_step.dart';
+import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/navigation/app_route.dart';
 import 'package:fintuck/core/navigation/app_shell.dart';
 import 'package:fintuck/features/accounts/data/accounts_list_provider.dart';
@@ -17,6 +18,7 @@ import 'package:fintuck/features/transactions/presentation/transactions_screen.d
 import 'package:fintuck/features/user/data/active_user_provider.dart';
 import 'package:fintuck/features/user/domain/user_extensions.dart';
 import 'package:fintuck/features/user/presentation/user_profile_screen.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -130,23 +132,53 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: AppRoute.userProfile.path.split('/').last,
-                    builder: (_, _) => const UserProfileScreen(),
+                    pageBuilder: (context, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ColoredBox(
+                        color: context.colors.background,
+                        child: const UserProfileScreen(),
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoute.appearance.path.split('/').last,
-                    builder: (_, _) => const AppearanceSettingsScreen(),
+                    pageBuilder: (context, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ColoredBox(
+                        color: context.colors.background,
+                        child: const AppearanceSettingsScreen(),
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoute.security.path.split('/').last,
-                    builder: (_, _) => const SecuritySettingsScreen(),
+                    pageBuilder: (context, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ColoredBox(
+                        color: context.colors.background,
+                        child: const SecuritySettingsScreen(),
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoute.pinSetup.path.split('/').last,
-                    builder: (_, _) => const PinSetupScreen(),
+                    pageBuilder: (context, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ColoredBox(
+                        color: context.colors.background,
+                        child: const PinSetupScreen(),
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: AppRoute.aboutApp.path.split('/').last,
-                    builder: (_, _) => const AboutAppScreen(),
+                    pageBuilder: (context, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ColoredBox(
+                        color: context.colors.background,
+                        child: const AboutAppScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),

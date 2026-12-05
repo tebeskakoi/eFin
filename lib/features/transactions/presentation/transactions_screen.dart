@@ -20,43 +20,51 @@ class TransactionsScreen extends ConsumerWidget {
     final now = DateTime.now();
     final lastMonth = DateTime(now.year, now.month - 1);
 
-    return Column(
-      spacing: AppSpacing.s8,
-      children: [
-        Row(
-          spacing: AppSpacing.s8,
-          children: [
-            Expanded(
-              child: QuickStatsCard(
-                title: _monthLabel(context, now),
-                month: now,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s192,
+      ),
+      child: Column(
+        spacing: AppSpacing.s8,
+        children: [
+          Row(
+            spacing: AppSpacing.s8,
+            children: [
+              Expanded(
+                child: QuickStatsCard(
+                  title: _monthLabel(context, now),
+                  month: now,
+                ),
               ),
-            ),
-            Expanded(
-              child: QuickStatsCard(
-                title: _monthLabel(context, lastMonth),
-                month: lastMonth,
+              Expanded(
+                child: QuickStatsCard(
+                  title: _monthLabel(context, lastMonth),
+                  month: lastMonth,
+                ),
               ),
-            ),
-          ],
-        ),
-        ref
-            .watch(transactionsListProvider)
-            .when(
-              data: (transactions) {
-                if (transactions.isFailure) {
-                  debugPrint(transactions.errorOrNull.toString());
-                }
-                return TransactionListView(
-                  transactions: transactions.valueOrNull ?? [],
-                  onDelete: (tx) => _deleteTransaction(context, ref, tx),
-                  showDateDividers: true,
-                );
-              },
-              error: (error, stackTrace) => const SizedBox.shrink(),
-              loading: () => const SizedBox.shrink(),
-            ),
-      ],
+            ],
+          ),
+          ref
+              .watch(transactionsListProvider)
+              .when(
+                data: (transactions) {
+                  if (transactions.isFailure) {
+                    debugPrint(transactions.errorOrNull.toString());
+                  }
+                  return TransactionListView(
+                      transactions: transactions.valueOrNull ?? [],
+                      onDelete: (tx) => _deleteTransaction(context, ref, tx),
+                      showDateDividers: true,
+                    );
+                },
+                error: (error, stackTrace) => const SizedBox.shrink(),
+                loading: () => const SizedBox.shrink(),
+              ),
+        ],
+      ),
     );
   }
 

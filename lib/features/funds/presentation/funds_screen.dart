@@ -14,32 +14,40 @@ class FundsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final fundsListAsync = ref.watch(fundsListProvider);
 
-    return Column(
-      spacing: AppSpacing.s8,
-      children: [
-        AppSectionHeader(title: context.l10n.fundsActiveListTitle),
-        fundsListAsync.when(
-          data: (fundsResult) {
-            if (fundsResult.isFailure) {
-              debugPrint(fundsResult.errorOrNull.toString());
-              return Text(context.l10n.commonLoadError);
-            }
-            final sorted = [...fundsResult.valueOrNull!]
-              ..sort(
-                (a, b) =>
-                    b.distributionPercent.compareTo(a.distributionPercent),
-              );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s192,
+      ),
+      child: Column(
+        spacing: AppSpacing.s8,
+        children: [
+          AppSectionHeader(title: context.l10n.fundsActiveListTitle),
+          fundsListAsync.when(
+            data: (fundsResult) {
+              if (fundsResult.isFailure) {
+                debugPrint(fundsResult.errorOrNull.toString());
+                return Text(context.l10n.commonLoadError);
+              }
+              final sorted = [...fundsResult.valueOrNull!]
+                ..sort(
+                  (a, b) =>
+                      b.distributionPercent.compareTo(a.distributionPercent),
+                );
 
-            return FundsGrid(
-              sorted,
-              onTapCard: (fund) =>
-                  context.showAppBottomSheet((_) => FundSheet(fund: fund)),
-            );
-          },
-          error: (_, _) => Text(context.l10n.commonLoadError),
-          loading: () => const CircularProgressIndicator(),
-        ),
-      ],
+              return FundsGrid(
+                sorted,
+                onTapCard: (fund) =>
+                    context.showAppBottomSheet((_) => FundSheet(fund: fund)),
+              );
+            },
+            error: (_, _) => Text(context.l10n.commonLoadError),
+            loading: () => const CircularProgressIndicator(),
+          ),
+        ],
+      ),
     );
   }
 }

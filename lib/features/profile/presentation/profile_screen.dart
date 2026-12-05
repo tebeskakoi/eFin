@@ -18,67 +18,75 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        UserDataBuilder(
-          builder: (_, user, pendingCount) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.s8,
-              children: [
-                UserCard(
-                  user,
-                  pendingCount: pendingCount,
-                  onTap: () => context.go(AppRoute.userProfile.path),
-                ),
-                if (user.firebaseUid == null)
-                  AppButton(
-                    l10n.profileAuthButton,
-                    () => context.showAppBottomSheet((_) => const AuthSheet()),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s128,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          UserDataBuilder(
+            builder: (_, user, pendingCount) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.s8,
+                children: [
+                  UserCard(
+                    user,
+                    pendingCount: pendingCount,
+                    onTap: () => context.push(AppRoute.userProfile.path),
                   ),
-                const SizedBox(height: AppSpacing.s8),
-                AppSettingsGroup(
-                  children: [
-                    AppSettingsTile(
-                      icon: Icons.contrast_rounded,
-                      title: l10n.appearanceHeader,
-                      onTap: () => context.push(AppRoute.appearance.path),
+                  if (user.firebaseUid == null)
+                    AppButton(
+                      l10n.profileAuthButton,
+                      () => context.showAppBottomSheet((_) => const AuthSheet()),
                     ),
-                    AppSettingsTile(
-                      icon: Icons.fingerprint_rounded,
-                      title: l10n.profileProtectionTitle,
-                      onTap: () => context.push(AppRoute.security.path),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                AppSettingsGroup(
-                  children: [
-                    AppSettingsTile(
-                      icon: Icons.help_outline_rounded,
-                      title: l10n.profileHelpFundsTitle,
-                      subtitle: l10n.profileHelpFundsSubtitle,
-                      iconStyle: AppTileIconStyle.yellow,
-                      onTap: () => context.push(
-                        AppRoute.onboardingFunds.path,
-                        extra: 'help',
+                  const SizedBox(height: AppSpacing.s8),
+                  AppSettingsGroup(
+                    children: [
+                      AppSettingsTile(
+                        icon: Icons.contrast_rounded,
+                        title: l10n.appearanceHeader,
+                        onTap: () => context.push(AppRoute.appearance.path),
                       ),
-                    ),
-                    AppSettingsTile(
-                      icon: Icons.info_outline_rounded,
-                      title: l10n.profileAboutAppTitle,
-                      subtitle: l10n.profileAboutAppSubtitle,
-                      onTap: () => context.push(AppRoute.aboutApp.path),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-      ],
+                      AppSettingsTile(
+                        icon: Icons.fingerprint_rounded,
+                        title: l10n.profileProtectionTitle,
+                        onTap: () => context.push(AppRoute.security.path),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  AppSettingsGroup(
+                    children: [
+                      AppSettingsTile(
+                        icon: Icons.help_outline_rounded,
+                        title: l10n.profileHelpFundsTitle,
+                        subtitle: l10n.profileHelpFundsSubtitle,
+                        iconStyle: AppTileIconStyle.yellow,
+                        onTap: () => context.push(
+                          AppRoute.onboardingFunds.path,
+                          extra: 'help',
+                        ),
+                      ),
+                      AppSettingsTile(
+                        icon: Icons.info_outline_rounded,
+                        title: l10n.profileAboutAppTitle,
+                        subtitle: l10n.profileAboutAppSubtitle,
+                        onTap: () => context.push(AppRoute.aboutApp.path),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

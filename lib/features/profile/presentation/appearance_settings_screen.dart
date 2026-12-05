@@ -15,21 +15,29 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final mode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(l10n.appearanceThemeSectionTitle, style: AppTypography.textH3),
-        const SizedBox(height: AppSpacing.s16),
-        AppSegmentedControl(
-          segments: {
-            ThemeMode.system: l10n.appearanceThemeModeSystem,
-            ThemeMode.light: l10n.appearanceThemeModeLight,
-            ThemeMode.dark: l10n.appearanceThemeModeDark,
-          },
-          activeSegment: mode,
-          onSelectionChanged: ref.read(themeModeProvider.notifier).set,
-        ),
-      ],
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s128,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(l10n.appearanceThemeSectionTitle, style: AppTypography.textH3),
+          const SizedBox(height: AppSpacing.s16),
+          AppSegmentedControl(
+            segments: {
+              ThemeMode.system: l10n.appearanceThemeModeSystem,
+              ThemeMode.light: l10n.appearanceThemeModeLight,
+              ThemeMode.dark: l10n.appearanceThemeModeDark,
+            },
+            activeSegment: mode,
+            onSelectionChanged: ref.read(themeModeProvider.notifier).set,
+          ),
+        ],
+      ),
     );
   }
 }

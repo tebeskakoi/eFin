@@ -60,95 +60,103 @@ Session UUID: $sessionUuid
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          spacing: AppSpacing.s16,
-          children: [
-            ClipRRect(
-              borderRadius: AppRadii.mdAll,
-              child: Image.asset(
-                AppImages.appIconForeground,
-                width: AppSizes.appLogoSize,
-                height: AppSizes.appLogoSize,
-                fit: BoxFit.contain,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.s16,
+        right: AppSpacing.s16,
+        top: AppSpacing.s16,
+        bottom: AppSpacing.s128,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: AppSpacing.s16,
+            children: [
+              ClipRRect(
+                borderRadius: AppRadii.mdAll,
+                child: Image.asset(
+                  AppImages.appIconForeground,
+                  width: AppSizes.appLogoSize,
+                  height: AppSizes.appLogoSize,
+                  fit: BoxFit.contain,
+                ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(l10n.appTitle, style: AppTypography.textH2),
-                  AppText(
-                    l10n.aboutVersion(
-                      AppInfo.version,
-                      AppInfo.buildNumber.toString(),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText(l10n.appTitle, style: AppTypography.textH2),
+                    AppText(
+                      l10n.aboutVersion(
+                        AppInfo.version,
+                        AppInfo.buildNumber.toString(),
+                      ),
+                      style: AppTypography.textCaption,
+                      color: context.colors.textSecondary,
                     ),
-                    style: AppTypography.textCaption,
-                    color: context.colors.textSecondary,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s32),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s32),
 
-        AppText(l10n.aboutContactHeader, style: AppTypography.textH3),
-        const SizedBox(height: AppSpacing.s8),
-        AppSettingsGroup(
-          children: [
-            AppSettingsTile(
-              icon: Icons.email_rounded,
-              title: LegalUrls.emailSupport,
-              trailingType: AppTileTrailing.externalLink,
-              onTap: () => context.launchUrlSafe(
-                'mailto:${LegalUrls.emailSupport}',
-                mode: LaunchMode.externalApplication,
+          AppText(l10n.aboutContactHeader, style: AppTypography.textH3),
+          const SizedBox(height: AppSpacing.s8),
+          AppSettingsGroup(
+            children: [
+              AppSettingsTile(
+                icon: Icons.email_rounded,
+                title: LegalUrls.emailSupport,
+                trailingType: AppTileTrailing.externalLink,
+                onTap: () => context.launchUrlSafe(
+                  'mailto:${LegalUrls.emailSupport}',
+                  mode: LaunchMode.externalApplication,
+                ),
               ),
-            ),
-            AppSettingsTile(
-              icon: Icons.telegram_rounded,
-              title: l10n.aboutTelegramName,
-              subtitle: LegalUrls.telegramSupportHandle,
-              trailingType: AppTileTrailing.externalLink,
-              onTap: () => context.launchUrlSafe(LegalUrls.telegramSupport),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s24),
+              AppSettingsTile(
+                icon: Icons.telegram_rounded,
+                title: l10n.aboutTelegramName,
+                subtitle: LegalUrls.telegramSupportHandle,
+                trailingType: AppTileTrailing.externalLink,
+                onTap: () => context.launchUrlSafe(LegalUrls.telegramSupport),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s24),
 
-        AppText(l10n.aboutDocumentsHeader, style: AppTypography.textH3),
-        const SizedBox(height: AppSpacing.s8),
-        AppFilesGroup(
-          children: [
-            AppFileTile(
-              title: l10n.aboutPrivacyPolicy,
-              onTap: () => context.launchUrlSafe(LegalUrls.privacyPolicy),
-            ),
-            AppFileTile(
-              title: l10n.aboutTermsOfUse,
-              onTap: () => context.launchUrlSafe(LegalUrls.termsOfUse),
-            ),
-            AppFileTile(
-              title: l10n.aboutDataConsent,
-              onTap: () => context.launchUrlSafe(LegalUrls.dataConsent),
-            ),
-            AppFileTile(
-              title: l10n.aboutOpenSourceLicenses,
-              onTap: () =>
-                  showLicensePage(context: context, useRootNavigator: true),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s32),
+          AppText(l10n.aboutDocumentsHeader, style: AppTypography.textH3),
+          const SizedBox(height: AppSpacing.s8),
+          AppFilesGroup(
+            children: [
+              AppFileTile(
+                title: l10n.aboutPrivacyPolicy,
+                onTap: () => context.launchUrlSafe(LegalUrls.privacyPolicy),
+              ),
+              AppFileTile(
+                title: l10n.aboutTermsOfUse,
+                onTap: () => context.launchUrlSafe(LegalUrls.termsOfUse),
+              ),
+              AppFileTile(
+                title: l10n.aboutDataConsent,
+                onTap: () => context.launchUrlSafe(LegalUrls.dataConsent),
+              ),
+              AppFileTile(
+                title: l10n.aboutOpenSourceLicenses,
+                onTap: () =>
+                    showLicensePage(context: context, useRootNavigator: true),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s32),
 
-        AppButton(
-          _isCopied ? l10n.aboutCopied : l10n.aboutCopySupportData,
-          _copySupportData,
-        ),
-      ],
+          AppButton(
+            _isCopied ? l10n.aboutCopied : l10n.aboutCopySupportData,
+            _copySupportData,
+          ),
+        ],
+      ),
     );
   }
 }

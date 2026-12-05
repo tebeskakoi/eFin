@@ -32,7 +32,6 @@ class AppShell extends StatelessWidget {
         title: defaultTitle,
         activeTab: defaultTab,
         extendBodyBehindAppBar: true,
-        screenHandlesInsets: true,
         showAppBar: false,
         onFabPressed: () =>
             context.showAppBottomSheet((_) => const CreateTransactionSheet()),
@@ -74,7 +73,6 @@ class AppShell extends StatelessWidget {
         title: l10n.pinSetupHeader,
         showBackButton: true,
         showBottomNavigationBar: false,
-        screenHandlesInsets: true,
       );
     }
 
@@ -107,19 +105,7 @@ class AppShell extends StatelessWidget {
                 title: AppText('${config.title} 🎄', style: AppTypography.textH2),
               )
             : null,
-        body: config.screenHandlesInsets
-            ? _navigationShell
-            : SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  left: AppSpacing.s16,
-                  right: AppSpacing.s16,
-                  top: AppSpacing.s16,
-                  bottom: config.onFabPressed == null
-                      ? AppSpacing.s128
-                      : AppSpacing.s192,
-                ),
-                child: _navigationShell,
-              ),
+        body: _navigationShell,
         floatingActionButton: config.onFabPressed != null
             ? AppFab(
                 icon: Icons.add_rounded,
@@ -150,7 +136,6 @@ class ShellConfig {
     required this.title,
     this.activeTab,
     this.extendBodyBehindAppBar = false,
-    this.screenHandlesInsets = false,
     this.onFabPressed,
     this.showAppBar = true,
     this.showBackButton = false,
@@ -160,7 +145,6 @@ class ShellConfig {
   final String title;
   final NavTab? activeTab;
   final bool extendBodyBehindAppBar;
-  final bool screenHandlesInsets;
   final VoidCallback? onFabPressed;
   final bool showAppBar;
   final bool showBackButton;
