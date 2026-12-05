@@ -60,6 +60,10 @@ class AppShell extends StatelessWidget {
       return ShellConfig(title: l10n.userProfileHeader, showBackButton: true);
     }
 
+    if (location == AppRoute.appearance.path) {
+      return ShellConfig(title: l10n.appearanceHeader, showBackButton: true);
+    }
+
     if (location == AppRoute.security.path) {
       return ShellConfig(title: l10n.securityHeader, showBackButton: true);
     }

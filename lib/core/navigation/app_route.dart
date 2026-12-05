@@ -8,6 +8,7 @@ enum AppRoute {
   funds('/funds'),
   profile('/profile'),
   userProfile('/profile/user-profile'),
+  appearance('/profile/appearance'),
   security('/profile/security'),
   pinSetup('/profile/pin-setup'),
   aboutApp('/profile/about');

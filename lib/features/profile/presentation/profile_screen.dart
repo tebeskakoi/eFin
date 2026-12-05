@@ -42,6 +42,11 @@ class ProfileScreen extends ConsumerWidget {
                 AppSettingsGroup(
                   children: [
                     AppSettingsTile(
+                      icon: Icons.contrast_rounded,
+                      title: l10n.appearanceHeader,
+                      onTap: () => context.push(AppRoute.appearance.path),
+                    ),
+                    AppSettingsTile(
                       icon: Icons.fingerprint_rounded,
                       title: l10n.profileProtectionTitle,
                       onTap: () => context.push(AppRoute.security.path),

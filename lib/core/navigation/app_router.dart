@@ -8,6 +8,7 @@ import 'package:fintuck/features/onboarding/presentation/account_onboarding_scre
 import 'package:fintuck/features/onboarding/presentation/auth_onboarding_screen.dart';
 import 'package:fintuck/features/onboarding/presentation/funds_onboarding_screen.dart';
 import 'package:fintuck/features/profile/presentation/about_app_screen.dart';
+import 'package:fintuck/features/profile/presentation/appearance_settings_screen.dart';
 import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/profile/presentation/security_settings_screen.dart';
 import 'package:fintuck/features/security/presentation/pin_setup_screen.dart';
@@ -130,6 +131,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoute.userProfile.path.split('/').last,
                     builder: (_, _) => const UserProfileScreen(),
+                  ),
+                  GoRoute(
+                    path: AppRoute.appearance.path.split('/').last,
+                    builder: (_, _) => const AppearanceSettingsScreen(),
                   ),
                   GoRoute(
                     path: AppRoute.security.path.split('/').last,

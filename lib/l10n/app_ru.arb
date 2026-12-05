@@ -773,5 +773,26 @@
   "pinForgotCancel": "Отмена",
   "@pinForgotCancel": {
     "description": "Универсальная кнопка отмены действия. Используется в диалогах."
+  },
+
+  "appearanceHeader": "Оформление",
+  "@appearanceHeader": {
+    "description": "Заголовок экрана настроек оформления (в AppBar). Управляет темой приложения"
+  },
+  "appearanceThemeSectionTitle": "Тема приложения",
+  "@appearanceThemeSectionTitle": {
+    "description": "Заголовок секции в настройках оформления над переключателем темы"
+  },
+  "appearanceThemeModeLight": "Светлая",
+  "@appearanceThemeModeLight": {
+    "description": "Опция переключателя темы: всегда светлая, независимо от системной настройки"
+  },
+  "appearanceThemeModeDark": "Тёмная",
+  "@appearanceThemeModeDark": {
+    "description": "Опция переключателя темы: всегда тёмная, независимо от системной настройки"
+  },
+  "appearanceThemeModeSystem": "Системная",
+  "@appearanceThemeModeSystem": {
+    "description": "Опция переключателя темы: следовать настройке оформления операционной системы"
   }
 }
