@@ -103,8 +103,9 @@ class AuthRepository extends BaseRepository {
           if (result.isFailure) return result;
         } else {
           final initializeResult = await _onboardingRepo.initializeNewUser(
-            firebaseUid: firebaseUser.uid,
             initialFunds: initialFunds,
+            userName: googleUser.displayName,
+            firebaseUid: firebaseUser.uid,
           );
           if (initializeResult.isFailure) return initializeResult;
         }
