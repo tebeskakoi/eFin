@@ -37,11 +37,8 @@ class AppTheme {
         foregroundColor: colors.textPrimary,
         scrolledUnderElevation: AppSizes.elevationDefault,
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.bottomLgAll),
-        centerTitle: false,
+        centerTitle: true,
         toolbarHeight: AppSizes.appBarHeight,
-        titleTextStyle: AppTypography.textH1.copyWith(
-          color: colors.textPrimary,
-        ),
       ),
 
       bottomSheetTheme: BottomSheetThemeData(

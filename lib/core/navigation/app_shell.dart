@@ -98,12 +98,11 @@ class AppShell extends StatelessWidget {
         extendBody: true,
         extendBodyBehindAppBar: config.extendBodyBehindAppBar,
         appBar: AppBar(
-          titleSpacing: config.showBackButton ? AppSpacing.s4 : AppSpacing.s32,
           leadingWidth: AppSizes.appBarLeadingWidth,
           leading: config.showBackButton
               ? AppIconButton(onTap: context.pop, icon: Icons.chevron_left)
               : null,
-          title: AppText('${config.title} 🎄', style: AppTypography.textH1),
+          title: AppText('${config.title} 🎄', style: AppTypography.textH2),
         ),
         body: config.screenHandlesInsets
             ? _navigationShell
