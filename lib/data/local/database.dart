@@ -26,6 +26,7 @@ import 'package:fintuck/data/local/tables/workspace_table.dart';
 import 'package:fintuck/features/funds/domain/fund_constants.dart';
 import 'package:fintuck/features/user/domain/user_constants.dart';
 import 'package:fintuck/features/workspaces/domain/workspace_constants.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 
 part 'database.g.dart';
 
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'fintuck_db'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +107,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await m.dropColumn(accounts, 'initial_balance');
+      }
+      if (from < 5) {
+        await m.addColumn(appState, appState.themeMode);
       }
     },
     beforeOpen: (details) async {

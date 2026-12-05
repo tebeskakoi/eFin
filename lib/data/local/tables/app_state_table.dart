@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:fintuck/data/local/tables/user_table.dart';
 import 'package:fintuck/data/local/tables/workspace_table.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 
 class AppState extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
@@ -15,6 +16,8 @@ class AppState extends Table {
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
   BoolColumn get askBeforeDeleteTransaction =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get themeMode =>
+      textEnum<ThemeMode>().withDefault(const Constant('system'))();
 
   @override
   Set<Column> get primaryKey => {id};

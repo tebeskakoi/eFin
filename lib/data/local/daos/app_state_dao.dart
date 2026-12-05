@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/tables/app_state_table.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/material.dart';
 
 part 'app_state_dao.g.dart';
 
@@ -92,5 +93,13 @@ class AppStateDao extends DatabaseAccessor<AppDatabase>
           id: const Value(1),
           askBeforeDeleteTransaction: Value(value),
         ),
+      );
+
+  Future<ThemeMode> getThemeMode() async =>
+      (await select(appState).getSingleOrNull())?.themeMode ?? ThemeMode.system;
+
+  Future<void> setThemeMode(ThemeMode value) => into(appState)
+      .insertOnConflictUpdate(
+        AppStateCompanion.insert(id: const Value(1), themeMode: Value(value)),
       );
 }
