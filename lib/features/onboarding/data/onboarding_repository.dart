@@ -1,6 +1,7 @@
 import 'package:fintuck/core/error/app_error.dart';
 import 'package:fintuck/core/repositories/base_repository.dart';
 import 'package:fintuck/core/result/result.dart';
+import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/database_providers.dart';
 import 'package:fintuck/features/funds/data/fund_repository.dart';
 import 'package:fintuck/features/user/data/user_repository.dart';
@@ -20,8 +21,9 @@ class OnboardingRepository extends BaseRepository {
   final FundRepository _fundRepo;
 
   Future<Result<AppError?>> initializeNewUser({
-    String? firebaseUid,
     required List<({String name, int percent})> initialFunds,
+    String? firebaseUid,
+    String? userName,
   }) async {
     logAction('Initialize new user');
 
@@ -30,7 +32,14 @@ class OnboardingRepository extends BaseRepository {
       return const Success(null);
     }
 
-    final userResult = await _userRepo.create(firebaseUid: firebaseUid);
+    Result<User> userResult = await _userRepo.create(
+      firebaseUid: firebaseUid,
+      name: userName,
+    );
+    if (userResult.errorOrNull is EmptyUserName ||
+        userResult.errorOrNull is UserNameTooLong) {
+      userResult = await _userRepo.create(firebaseUid: firebaseUid);
+    }
     if (userResult.isFailure) return Failure(userResult.errorOrNull!);
 
     final wsResult = await _workspaceRepo.create(enqueue: false);
