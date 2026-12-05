@@ -41,6 +41,7 @@ class OnboardingLayout extends StatelessWidget {
                     AppText(
                       context.l10n.appTitle,
                       style: AppTypography.textBodyLargeBold,
+                      color: context.colors.onPrimary,
                     ),
                     if (onSkip != null)
                       Align(

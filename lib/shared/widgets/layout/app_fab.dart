@@ -30,7 +30,7 @@ class AppFab extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               borderRadius: AppRadii.fullAll,
-              child: Icon(icon, color: context.colors.background),
+              child: Icon(icon, color: context.colors.onBottomNav),
             ),
           ),
         ),

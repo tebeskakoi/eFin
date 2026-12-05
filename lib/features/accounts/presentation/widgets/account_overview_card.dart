@@ -46,7 +46,7 @@ class AccountOverviewCard extends StatelessWidget {
                           : Icons.account_balance_wallet_rounded,
                       iconColor: isDebit
                           ? colors.textInverse
-                          : colors.textPrimary,
+                          : colors.onPrimary,
                       backgroundColor: isDebit
                           ? colors.backgroundInverse
                           : colors.primary,

@@ -73,11 +73,13 @@ class _IncomeVisualization extends StatelessWidget {
           AppText(
             l10n.onboardingFundsExampleIncomeLabel,
             style: AppTypography.textCaption,
+            color: context.colors.onPrimary,
             textAlign: TextAlign.center,
           ),
           AppText(
             '+${NumberFormatting.format(mockHousing.balance! + mockFood.balance!)} ₽',
             style: AppTypography.numberHero,
+            color: context.colors.onPrimary,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s16),

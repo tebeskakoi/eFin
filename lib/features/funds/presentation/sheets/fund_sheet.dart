@@ -50,7 +50,11 @@ class FundSheet extends StatelessWidget {
                 Row(
                   spacing: AppSpacing.s8,
                   children: [
-                    AppText(fund.name, style: AppTypography.textBodyLarge),
+                    AppText(
+                      fund.name,
+                      style: AppTypography.textBodyLarge,
+                      color: context.colors.onPrimary,
+                    ),
                     AppText(
                       '${NumberFormatting.format(fund.distributionPercent)}%',
                       style: AppTypography.numberSmall,
@@ -63,6 +67,7 @@ class FundSheet extends StatelessWidget {
                   child: AppText(
                     '${NumberFormatting.format(fund.balance ?? 0)} ₽',
                     style: AppTypography.numberHero,
+                    color: context.colors.onPrimary,
                   ),
                 ),
               ],

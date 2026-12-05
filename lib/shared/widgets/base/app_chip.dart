@@ -27,7 +27,9 @@ class AppChip extends StatelessWidget {
         style: selected
             ? AppTypography.textCaptionBold
             : AppTypography.textCaption,
-        color: labelColor,
+        color:
+            labelColor ??
+            (selected ? context.colors.onPrimary : context.colors.textPrimary),
       ),
       onSelected: onSelected,
       selected: selected,

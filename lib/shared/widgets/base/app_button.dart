@@ -14,11 +14,11 @@ enum AppButtonStyle {
     return switch (this) {
       AppButtonStyle.standart => (
         background: c.primary,
-        foreground: c.textPrimary,
+        foreground: c.onPrimary,
       ),
       AppButtonStyle.destructive => (
         background: c.negative,
-        foreground: c.textInverse,
+        foreground: c.onNegative,
       ),
     };
   }

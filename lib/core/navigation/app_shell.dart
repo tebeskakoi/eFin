@@ -99,7 +99,7 @@ class AppShell extends StatelessWidget {
           leading: config.showBackButton
               ? AppIconButton(onTap: context.pop, icon: Icons.chevron_left)
               : null,
-          title: AppText(config.title, style: AppTypography.textH1),
+          title: AppText('${config.title} 🎄', style: AppTypography.textH1),
         ),
         body: config.screenHandlesInsets
             ? _navigationShell

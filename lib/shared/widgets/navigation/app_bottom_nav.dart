@@ -94,13 +94,13 @@ class _AppBottomItem extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: context.colors.textInverse,
+              color: context.colors.onBottomNav,
               size: AppSizes.lIconSize,
             ),
             AppText(
               label,
               style: AppTypography.textMicro,
-              color: context.colors.textInverse,
+              color: context.colors.onBottomNav,
               maxLines: 1,
             ),
           ],

@@ -16,7 +16,7 @@ enum AppTileIconStyle {
     return switch (this) {
       AppTileIconStyle.yellow => (
         background: c.primary,
-        foreground: c.textPrimary,
+        foreground: c.onPrimary,
       ),
       AppTileIconStyle.black => (
         background: c.backgroundInverse,

@@ -46,16 +46,23 @@ class HomeScreen extends ConsumerWidget {
                 AppText(
                   context.l10n.homeTotalBalanceLabel,
                   style: AppTypography.textOverline,
+                  color: context.colors.onPrimary,
                 ),
                 balanceAsync.when(
                   data: (balanceResult) {
                     if (balanceResult.isFailure) {
                       debugPrint(balanceResult.errorOrNull.toString());
-                      return Text(context.l10n.commonLoadError);
+                      return Text(
+                        context.l10n.commonLoadError,
+                        style: AppTypography.textBody.copyWith(
+                          color: context.colors.onPrimary,
+                        ),
+                      );
                     }
                     return AppText(
                       '${NumberFormatting.format(balanceResult.valueOrNull!)} ₽',
                       style: AppTypography.numberDisplay,
+                      color: context.colors.onPrimary,
                     );
                   },
                   error: (_, _) => Text(context.l10n.commonLoadError),

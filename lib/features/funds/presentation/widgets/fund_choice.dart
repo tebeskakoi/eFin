@@ -108,7 +108,8 @@ class FundChoice extends StatelessWidget {
   ) {
     final isNegative = (fund.balance ?? 0) < 0;
     final isUnselected = selected == null || selected.uuid != fund.uuid;
-    return isNegative && isUnselected ? colors.background : colors.textPrimary;
+    if (selected != null && selected.uuid == fund.uuid) return colors.onPrimary;
+    return isNegative && isUnselected ? colors.onNegative : colors.textPrimary;
   }
 
   List<Widget> _buildInfluenceCards(Fund? selected) {
