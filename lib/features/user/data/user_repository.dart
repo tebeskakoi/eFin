@@ -22,7 +22,7 @@ class UserRepository extends BaseRepository {
   final SyncService _syncService;
   final UserDao _userDao;
 
-  Future<Result<User>> create({String? firebaseUid}) async {
+  Future<Result<User>> create({String? firebaseUid, String? name}) async {
     logAction('Create user');
 
     final usersResult = await safeRead(() => _userDao.getAll());
@@ -38,10 +38,21 @@ class UserRepository extends BaseRepository {
     }
 
     final now = DateTime.now();
+    final trimmedName = name?.trim();
+
+    if (trimmedName != null && trimmedName.isEmpty) {
+      return Failure(EmptyUserName());
+    }
+    if (trimmedName != null &&
+        trimmedName.length > UserConstants.maxNameLength) {
+      return Failure(UserNameTooLong());
+    }
+
     final user = User(
       uuid: const Uuid().v4(),
       firebaseUid: firebaseUid,
       tag: _randomTag(),
+      name: trimmedName,
       dateFormat: UserConstants.defaultDateFormat,
       timeFormat: UserConstants.defaultTimeFormat,
       firstDayOfWeek: UserConstants.defaultFirstDayOfWeek,

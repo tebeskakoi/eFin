@@ -47,6 +47,10 @@ final class InvalidLimit extends ValidationError {}
 
 final class InvalidOffset extends ValidationError {}
 
+final class EmptyUserName extends ValidationError {}
+
+final class UserNameTooLong extends ValidationError {}
+
 final class NothingToUpdate extends ValidationError {}
 
 final class EmptyFundName extends ValidationError {}

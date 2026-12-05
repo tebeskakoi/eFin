@@ -6,6 +6,8 @@ class UserConstants {
   static const lettersAndDigits = 'abcdefghijklmnopqrstuvwxyz0123456789';
   static const tagLength = 12;
 
+  static const maxNameLength = 50;
+
   static const defaultDateFormat = 'D MMMM YYYY';
   static const defaultTimeFormat = UserTimeFormat.h24;
   static const defaultFirstDayOfWeek = UserFirstDayOfWeek.monday;
