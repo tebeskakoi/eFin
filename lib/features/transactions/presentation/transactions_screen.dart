@@ -10,12 +10,16 @@ import 'package:fintuck/shared/widgets/base/app_dialog_button.dart';
 import 'package:fintuck/shared/widgets/layout/app_alert_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final lastMonth = DateTime(now.year, now.month - 1);
+
     return Column(
       spacing: AppSpacing.s8,
       children: [
@@ -24,14 +28,14 @@ class TransactionsScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: QuickStatsCard(
-                title: context.l10n.statsCurrentMonthTitle,
-                month: DateTime.now(),
+                title: _monthLabel(context, now),
+                month: now,
               ),
             ),
             Expanded(
               child: QuickStatsCard(
-                title: context.l10n.statsPreviousMonthTitle,
-                month: DateTime(DateTime.now().year, DateTime.now().month - 1),
+                title: _monthLabel(context, lastMonth),
+                month: lastMonth,
               ),
             ),
           ],
@@ -54,6 +58,13 @@ class TransactionsScreen extends ConsumerWidget {
             ),
       ],
     );
+  }
+
+  String _monthLabel(BuildContext context, DateTime date) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final raw = DateFormat('LLLL', locale).format(date);
+    final capitalized = raw[0].toUpperCase() + raw.substring(1);
+    return '$capitalized ${date.year}';
   }
 
   Future<void> _deleteTransaction(

@@ -32,7 +32,8 @@ class QuickStatsCard extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppText(title, style: AppTypography.textBodyBold),
+              AppText(title, style: AppTypography.textH4),
+              const SizedBox(height: AppSpacing.s4),
               AppText(
                 '+${NumberFormatting.format(stats.income)} ₽',
                 style: AppTypography.numberCaption,
@@ -43,7 +44,7 @@ class QuickStatsCard extends ConsumerWidget {
                 style: AppTypography.numberCaption,
                 color: context.colors.negative,
               ),
-              const SizedBox(height: AppSpacing.s12),
+              const SizedBox(height: AppSpacing.s16),
               _StatsProgressBar(stats: stats),
             ],
           );

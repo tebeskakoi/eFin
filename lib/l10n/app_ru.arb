@@ -671,15 +671,6 @@
     "description": "Подсказка в поле начального баланса"
   },
 
-  "statsCurrentMonthTitle": "Этот месяц",
-  "@statsCurrentMonthTitle": {
-    "description": "Заголовок карточки статистики за текущий месяц на экране операций"
-  },
-  "statsPreviousMonthTitle": "Прошлый месяц",
-  "@statsPreviousMonthTitle": {
-    "description": "Заголовок карточки статистики за прошлый месяц на экране операций"
-  },
-
   "accountOnboardingTitle": "Первый счёт",
   "@accountOnboardingTitle": {
     "description": "Заголовок онбординга создания первого счета"
