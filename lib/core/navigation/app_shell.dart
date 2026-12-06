@@ -6,7 +6,6 @@ import 'package:fintuck/core/theme/tokens/app_sizes.dart';
 import 'package:fintuck/core/theme/tokens/app_spacing.dart';
 import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/features/funds/presentation/sheets/create_fund_sheet.dart';
-import 'package:fintuck/features/transactions/presentation/sheets/create_transaction_sheet.dart';
 import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
 import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/layout/app_fab.dart';
@@ -33,8 +32,7 @@ class AppShell extends StatelessWidget {
         activeTab: defaultTab,
         extendBodyBehindAppBar: true,
         showAppBar: false,
-        onFabPressed: () =>
-            context.showAppBottomSheet((_) => const CreateTransactionSheet()),
+        onFabPressed: () => context.push(AppRoute.createTransaction.path),
       );
     }
 
@@ -42,8 +40,7 @@ class AppShell extends StatelessWidget {
       return ShellConfig(
         title: defaultTitle,
         activeTab: defaultTab,
-        onFabPressed: () =>
-            context.showAppBottomSheet((_) => const CreateTransactionSheet()),
+        onFabPressed: () => context.push(AppRoute.createTransaction.path),
       );
     }
 

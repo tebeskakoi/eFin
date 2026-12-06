@@ -5,6 +5,7 @@ enum AppRoute {
   onboardingFunds('/onboarding-funds'),
   home('/home'),
   transactions('/transactions'),
+  createTransaction('/transactions/create'),
   funds('/funds'),
   profile('/profile'),
   userProfile('/profile/user-profile'),

@@ -14,6 +14,7 @@ import 'package:fintuck/features/profile/presentation/profile_screen.dart';
 import 'package:fintuck/features/profile/presentation/security_settings_screen.dart';
 import 'package:fintuck/features/security/presentation/pin_setup_screen.dart';
 import 'package:fintuck/features/splash/presentation/splash_screen.dart';
+import 'package:fintuck/features/transactions/presentation/create_transaction_screen.dart';
 import 'package:fintuck/features/transactions/presentation/transactions_screen.dart';
 import 'package:fintuck/features/user/data/active_user_provider.dart';
 import 'package:fintuck/features/user/domain/user_extensions.dart';
@@ -95,6 +96,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final isFromOnboarding = state.extra != 'help';
           return FundsOnboardingScreen(isFromOnboarding: isFromOnboarding);
         },
+      ),
+      GoRoute(
+        path: AppRoute.createTransaction.path,
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const CreateTransactionScreen(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

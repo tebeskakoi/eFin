@@ -5,6 +5,9 @@ import 'package:fintuck/core/extensions/context_extensions.dart';
 import 'package:fintuck/core/formatters/amount_input_formatter.dart';
 import 'package:fintuck/core/formatters/number_formatting.dart';
 import 'package:fintuck/core/parsers/scaled_int_parser.dart';
+import 'package:fintuck/core/theme/tokens/app_sizes.dart';
+import 'package:fintuck/core/theme/tokens/app_spacing.dart';
+import 'package:fintuck/core/theme/tokens/app_typography.dart';
 import 'package:fintuck/data/local/database.dart';
 import 'package:fintuck/data/local/models/enriched_account.dart';
 import 'package:fintuck/data/local/models/enriched_fund.dart';
@@ -20,25 +23,26 @@ import 'package:fintuck/features/transactions/data/transaction_repository.dart';
 import 'package:fintuck/features/transactions/domain/transaction_constants.dart';
 import 'package:fintuck/features/transactions/presentation/sheets/transaction_distribution_sheet.dart';
 import 'package:fintuck/shared/widgets/base/app_button.dart';
+import 'package:fintuck/shared/widgets/base/app_icon_button.dart';
+import 'package:fintuck/shared/widgets/base/app_text.dart';
 import 'package:fintuck/shared/widgets/composite/app_date_time_field.dart';
 import 'package:fintuck/shared/widgets/composite/app_form_field.dart';
 import 'package:fintuck/shared/widgets/composite/app_form_field_controller.dart';
 import 'package:fintuck/shared/widgets/composite/app_segmented_control.dart';
-import 'package:fintuck/shared/widgets/layout/modal_form_sheet.dart';
-import 'package:fintuck/shared/widgets/layout/sheet_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class CreateTransactionSheet extends ConsumerStatefulWidget {
-  const CreateTransactionSheet({super.key});
+class CreateTransactionScreen extends ConsumerStatefulWidget {
+  const CreateTransactionScreen({super.key});
 
   @override
-  ConsumerState<CreateTransactionSheet> createState() =>
-      _CreateTransactionSheetState();
+  ConsumerState<CreateTransactionScreen> createState() =>
+      _CreateTransactionScreenState();
 }
 
-class _CreateTransactionSheetState
-    extends ConsumerState<CreateTransactionSheet> {
+class _CreateTransactionScreenState
+    extends ConsumerState<CreateTransactionScreen> {
   final _amountController = AppFormFieldController();
   final _counterpartyController = AppFormFieldController();
   final _categoryController = AppFormFieldController();
@@ -144,80 +148,105 @@ class _CreateTransactionSheetState
 
   @override
   Widget build(BuildContext context) {
-    return ModalFormSheet(
-      child: _buildIncomeAndExpenses(),
-    );
-  }
-
-  Widget _buildIncomeAndExpenses() {
     final l10n = context.l10n;
 
-    return SheetLayout(
-      key: const ValueKey('main_step'),
-      title: l10n.transactionFormCreateTitle,
-      action: ListenableBuilder(
-        listenable: _amountController,
-        builder: (_, _) => AppButton(
-          l10n.transactionFormCreateButton,
-          _canCreate ? _onCreate : null,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        extendBody: true,
+        appBar: AppBar(
+          leadingWidth: AppSizes.appBarLeadingWidth,
+          leading: AppIconButton(onTap: context.pop, icon: Icons.clear_rounded),
+          title: AppText(l10n.transactionFormCreateTitle, style: AppTypography.textH2),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+            top: AppSpacing.s16,
+            bottom: AppSpacing.s128,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.s16,
+            children: [
+              AppSegmentedControl(
+                segments: {
+                  TransactionType.expense: l10n.transactionFormTypeExpense,
+                  TransactionType.income: l10n.transactionFormTypeIncome,
+                },
+                activeSegment: _type,
+                onSelectionChanged: (value) => setState(() => _type = value),
+              ),
+              AccountSelector(
+                accounts: _existingAccounts,
+                selectedUuid: _selectedAccountUuid,
+                onAccountSelected: (account) {
+                  setState(() => _selectedAccountUuid = account.uuid);
+                },
+              ),
+              AppFormField(
+                label: l10n.transactionFormAmountLabel,
+                controller: _amountController,
+                hintText: l10n.transactionFormAmountHint,
+                suffixText: '₽',
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [AmountInputFormatter()],
+                lostFocusFormatter: (s) =>
+                    NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
+              ),
+              AppFormField(
+                label: l10n.transactionFormCounterpartyLabel,
+                description: l10n.transactionFormCounterpartyDescription,
+                controller: _counterpartyController,
+                hintText: l10n.transactionFormCounterpartyHint,
+                maxLength: TransactionConstants.maxCounterpartyLength,
+              ),
+              ListenableBuilder(
+                listenable: Listenable.merge([_amountController]),
+                builder: (_, _) {
+                  return FundChoice(
+                    transactionType: _type,
+                    amount: _amountController.text.toScaledInt() ?? 0,
+                    onChoice: (fund) => setState(() => _selectedFund = fund),
+                    onTapDistributeFunds: _onDistributeFunds,
+                    funds: _existingFunds,
+                    selectedFund: _selectedFund,
+                    distributionFunds: _distributionFunds,
+                  );
+                },
+              ),
+              AppFormField(
+                label: l10n.transactionFormCategoryLabel,
+                hintText: l10n.transactionFormCategoryHint,
+                maxLength: CategoryConstants.maxNameLength,
+                controller: _categoryController,
+                fastInputChips: _existingCategories.map((c) => c.name).toList(),
+              ),
+              AppDateTimeField(onDateChanged: (dateTime) => _date = dateTime),
+            ],
+          ),
+        ),
+        bottomNavigationBar: Container(
+          padding: const EdgeInsets.only(
+            right: AppSpacing.s16,
+            left: AppSpacing.s16,
+            top: AppSpacing.s16,
+            bottom: AppSpacing.s32,
+          ),
+          decoration: BoxDecoration(
+            color: context.colors.background,
+          ),
+          child: ListenableBuilder(
+            listenable: _amountController,
+            builder: (_, _) => AppButton(
+              l10n.transactionFormCreateButton,
+              _canCreate ? _onCreate : null,
+            ),
+          ),
         ),
       ),
-      children: [
-        AppSegmentedControl(
-          segments: {
-            TransactionType.expense: l10n.transactionFormTypeExpense,
-            TransactionType.income: l10n.transactionFormTypeIncome,
-          },
-          activeSegment: _type,
-          onSelectionChanged: (value) => setState(() => _type = value),
-        ),
-        AccountSelector(
-          accounts: _existingAccounts,
-          selectedUuid: _selectedAccountUuid,
-          onAccountSelected: (account) {
-            setState(() => _selectedAccountUuid = account.uuid);
-          },
-        ),
-        AppFormField(
-          label: l10n.transactionFormAmountLabel,
-          controller: _amountController,
-          hintText: l10n.transactionFormAmountHint,
-          suffixText: '₽',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [AmountInputFormatter()],
-          lostFocusFormatter: (s) =>
-              NumberFormatting.format(s.toScaledInt() ?? 0, useGrouping: false),
-        ),
-        AppFormField(
-          label: l10n.transactionFormCounterpartyLabel,
-          description: l10n.transactionFormCounterpartyDescription,
-          controller: _counterpartyController,
-          hintText: l10n.transactionFormCounterpartyHint,
-          maxLength: TransactionConstants.maxCounterpartyLength,
-        ),
-        ListenableBuilder(
-          listenable: Listenable.merge([_amountController]),
-          builder: (_, _) {
-            return FundChoice(
-              transactionType: _type,
-              amount: _amountController.text.toScaledInt() ?? 0,
-              onChoice: (fund) => setState(() => _selectedFund = fund),
-              onTapDistributeFunds: _onDistributeFunds,
-              funds: _existingFunds,
-              selectedFund: _selectedFund,
-              distributionFunds: _distributionFunds,
-            );
-          },
-        ),
-        AppFormField(
-          label: l10n.transactionFormCategoryLabel,
-          hintText: l10n.transactionFormCategoryHint,
-          maxLength: CategoryConstants.maxNameLength,
-          controller: _categoryController,
-          fastInputChips: _existingCategories.map((c) => c.name).toList(),
-        ),
-        AppDateTimeField(onDateChanged: (dateTime) => _date = dateTime),
-      ],
     );
   }
 
